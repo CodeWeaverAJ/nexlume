@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #090714;
+  --surface: #120e26;
+  --surface2: #1d1740;
+  --text: #f4f2ff;
+  --muted: #a49ec7;
+  --border: #2a2352;
+  --accent: #8b5cf6;
+  --accent2: #22d3ee;
+}
+html.light {
+  --bg: #f6f4ff;
+  --surface: #ffffff;
+  --surface2: #ece7ff;
+  --text: #17122e;
+  --muted: #5d567e;
+  --border: #ddd6f5;
+  --accent: #7c3aed;
+  --accent2: #0891b2;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+::selection { background: #8b5cf6; color: #fff; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; }
+.card:hover { border-color: var(--accent); }
+.tile { display: inline-flex; align-items: center; justify-content: center; height: 2.75rem; width: 2.75rem; flex-shrink: 0; border-radius: 0.75rem; background: linear-gradient(135deg, #8b5cf6, #6d28d9 60%, #22d3ee); color: #fff; font-weight: 800; font-size: 0.85rem; letter-spacing: 0.02em; }
+.tile-sm { height: 2rem; width: 2rem; font-size: 0.65rem; border-radius: 0.5rem; }
+.pill { display: inline-flex; align-items: center; border-radius: 9999px; padding: 0.15rem 0.6rem; font-size: 0.72rem; font-weight: 600; }
+.pill-free { background: rgba(34, 211, 238, 0.14); color: var(--accent2); }
+.pill-paid { background: rgba(139, 92, 246, 0.16); color: #c4b5fd; }
+.btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; border-radius: 9999px; background: var(--accent); color: #fff; font-weight: 600; transition: opacity 0.15s; }
+.btn-primary:hover { opacity: 0.9; }
+.btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; border-radius: 9999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 600; }
+.btn-ghost:hover { border-color: var(--accent); }
+
+.bubble-user { background: var(--accent); color: #fff; border-radius: 1.1rem 1.1rem 0.25rem 1.1rem; padding: 0.65rem 0.9rem; }
+.bubble-nyra { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 1.1rem 1.1rem 1.1rem 0.25rem; padding: 0.65rem 0.9rem; }
+.typing-dots { display: inline-flex; gap: 4px; align-items: center; padding: 0.8rem 1rem; }
+.typing-dots span { width: 7px; height: 7px; border-radius: 9999px; background: var(--muted); animation: blink 1.2s infinite; }
+.typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+.typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+
+/* NYRA orb — pure CSS graphic, never a stock photo */
+.nyra-orb { width: 64px; height: 64px; flex-shrink: 0; border-radius: 9999px;
+  background: radial-gradient(circle at 32% 28%, #e9d5ff 0%, #a78bfa 22%, #7c3aed 48%, #1e1b4b 78%, #0b0618 100%);
+  box-shadow: 0 0 24px rgba(139, 92, 246, 0.55), inset 0 0 18px rgba(34, 211, 238, 0.35);
+  animation: orbFloat 5s ease-in-out infinite; }
+.nyra-orb-sm { width: 40px; height: 40px; }
+.nyra-orb-xs { width: 30px; height: 30px; animation: none; box-shadow: 0 0 12px rgba(255,255,255,0.35), inset 0 0 10px rgba(34,211,238,0.4); }
+@keyframes orbFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+/* Lightweight hero beams (cheap CSS animation, no canvas) */
+.hero-beams { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.hero-beams::before, .hero-beams::after { content: ""; position: absolute; width: 60vw; height: 60vw; border-radius: 9999px; filter: blur(90px); opacity: 0.28; }
+.hero-beams::before { background: #7c3aed; top: -25vw; left: -10vw; animation: drift 14s ease-in-out infinite alternate; }
+.hero-beams::after { background: #0891b2; bottom: -30vw; right: -12vw; animation: drift 18s ease-in-out infinite alternate-reverse; }
+@keyframes drift { from { transform: translate(0, 0); } to { transform: translate(4vw, 3vw); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .nyra-orb, .hero-beams::before, .hero-beams::after { animation: none; }
+}
