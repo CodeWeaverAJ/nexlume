@@ -76,7 +76,7 @@ const SECTION_KEYWORDS: Record<string, string[]> = {
 // Intent/generic words carry no matching signal ("play" must not match games,
 // "free" is a filter, not a match term — it already filters the pool).
 const STOP_TOKENS = new Set([
-  "free", "play", "listen", "watch", "song", "songs", "music", "video", "videos",
+  "free", "play", "listen", "watch", "song", "songs", "music",
   "news", "website", "websites", "site", "sites", "best", "top", "show", "find",
   "get", "please", "the", "a", "an", "for", "to", "of", "and", "or", "in", "on",
   "me", "my", "i", "want", "need", "some", "any", "is", "are", "can", "you",
