@@ -6,10 +6,10 @@ export default function NyraPage() {
       <div className="card overflow-hidden">
         <NyraChat />
       </div>
-      <p className="mt-3 text-center text-xs text-[var(--muted)]">
-        NYRA only recommends real sites from the NexLume catalog and never invents links.
-        Her tone shifts with how you talk to her — be kind and she warms up.
-      </p>
+      {/* The disclaimer lives inside the chat card, right under the
+        composer (ChatGPT-style), and hides while typing — it used to sit
+        here in the page flow, cluttering the gap between the input and
+        the bottom nav when the keyboard opened. */}
     </div>
   );
 }

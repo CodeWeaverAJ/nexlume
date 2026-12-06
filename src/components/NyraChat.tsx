@@ -151,6 +151,34 @@ export function NyraChat({ compact = false, onClose }: { compact?: boolean; onCl
   useEffect(() => { lsSet(HISTORY_KEY, messages.slice(-40)); }, [messages]);
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [messages, typing]);
 
+  // ── Phone keyboard tracking (artifact App.tsx) ──
+  // When the on-screen keyboard opens, the LAYOUT viewport (and so
+  // 100dvh) does not shrink — only the VISUAL viewport does. While the
+  // keyboard is open the chat is sized to the visible area instead
+  // (vvHeight − 84: 60px site header + 24px page padding), so the
+  // newest messages and the composer sit just above the keys instead
+  // of hiding behind them — the exact bug in AJ's phone screenshots.
+  const [vvHeight, setVvHeight] = useState<number | null>(null);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const update = () => setVvHeight(Math.round(vv.height));
+    update();
+    vv.addEventListener("resize", update);
+    vv.addEventListener("scroll", update);
+    return () => { vv.removeEventListener("resize", update); vv.removeEventListener("scroll", update); };
+  }, []);
+  const keyboardOpen = vvHeight !== null && window.innerHeight - vvHeight > 120;
+  // Re-pin to the newest message as the keyboard settles, so the latest
+  // reply is never left hidden behind it (artifact NyraChatBox).
+  useEffect(() => {
+    if (!keyboardOpen) return;
+    scrollToEnd();
+    const t = window.setTimeout(scrollToEnd, 200);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keyboardOpen]);
+
   async function send(text: string) {
     const msg = text.trim();
     if (!msg || typing) return;
@@ -198,8 +226,17 @@ export function NyraChat({ compact = false, onClose }: { compact?: boolean; onCl
     setTimeout(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 120);
   }
 
+  // Root height is an exact fit so the page never scrolls on /nyra and
+  // the chat header can never scroll away: mobile 60px site header +
+  // 24px page padding + 96px main bottom padding = 180px; desktop
+  // 72 + 24 + 32 = 128px. (The old calc(100dvh-125px) left ~95px of
+  // page scroll, which is how the header slid out of view.) While the
+  // keyboard is open the height is the visible area instead (see above).
   return (
-    <div className={`flex flex-col ${compact ? "h-[70dvh]" : "h-[calc(100dvh-125px-env(safe-area-inset-bottom))] min-h-[480px] lg:h-[calc(100dvh-72px)]"}`}>
+    <div
+      className={`flex flex-col ${compact ? "h-[70dvh]" : "h-[calc(100dvh-180px-env(safe-area-inset-bottom))] min-h-[420px] lg:h-[calc(100dvh-128px)]"}`}
+      style={!compact && keyboardOpen && vvHeight !== null ? { height: Math.max(240, vvHeight - 84), minHeight: 0 } : undefined}
+    >
       {/* Canonical chat header: back arrow (full page) or NyraMark
         * (floating), 42px orb, NYRA in lavender + LIVE AI chip, subtitle
         * full width below, Clear pill only when messages exist, 18+ lock
@@ -247,11 +284,13 @@ export function NyraChat({ compact = false, onClose }: { compact?: boolean; onCl
       {/* Message column, max-w-3xl, own scroll box scrolling to the end.
         *  Canonical: no suggestion chips anywhere — the empty state is
         *  only the orb + "Hi — ask me anything." + "Your intelligent
-        *  companion." */}
+        *  companion." The empty state is vertically centred (my-auto in
+        *  a min-h-full flex column), not top-aligned — top-aligned left
+        *  a big empty dark gap below it on phones. */}
       <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-5 sm:px-4">
-        <div className="mx-auto w-full max-w-3xl space-y-6">
+        <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col space-y-6">
           {messages.length === 0 && !typing ? (
-            <div className="flex flex-col items-center pt-10 text-center">
+            <div className="my-auto flex flex-col items-center py-6 text-center">
               <div className="nyra-orb" style={{ width: 76, height: 76 }} aria-hidden="true" />
               <p className="font-display mt-5 text-2xl font-black text-[var(--text)]">Hi — ask me anything.</p>
               <p className="mt-1 max-w-sm text-[15px] text-[var(--muted)]">Your intelligent companion.</p>
@@ -326,9 +365,12 @@ export function NyraChat({ compact = false, onClose }: { compact?: boolean; onCl
 
       {/* Composer: pill form, auto-growing textarea (max 132px), lavender
         * 44px circle send button with a black up arrow. Enter sends,
-        * Shift+Enter is a newline. */}
+        * Shift+Enter is a newline. Focus is a slim lavender border + soft
+        * halo hugging the pill — never a thick offset rectangle (the
+        * textarea's outline-none wins over the global :where() focus
+        * rule, exactly as in the original). */}
       <div className="border-t border-[var(--border)] p-3">
-        <form className="mx-auto flex w-full max-w-3xl items-end gap-2 rounded-[26px] border border-[var(--border)] bg-[var(--surface)] p-2 shadow-[0_1px_2px_rgb(4_2_12/0.5),0_10px_28px_-14px_rgb(4_2_12/0.75)] focus-within:border-[var(--lavender)]/70"
+        <form className="mx-auto flex w-full max-w-3xl items-end gap-2 rounded-[26px] border border-[var(--border)] bg-[var(--surface)] p-2 shadow-[0_1px_2px_rgb(4_2_12/0.5),0_10px_28px_-14px_rgb(4_2_12/0.75)] focus-within:border-[var(--lavender)]/70 focus-within:shadow-[0_0_0_3px_rgb(192_132_252/0.15)]"
           onSubmit={(e) => { e.preventDefault(); send(input); }}>
           <textarea
             ref={inputRef}
@@ -346,6 +388,16 @@ export function NyraChat({ compact = false, onClose }: { compact?: boolean; onCl
             ↑
           </button>
         </form>
+        {/* Disclaimer, ChatGPT-style, right under the composer inside
+          the card — it used to sit below the card in the page flow,
+          cluttering the space between the input and the bottom nav when
+          the keyboard opened. Hidden while typing (also via .kb-open). */}
+        {!compact && !keyboardOpen && (
+          <p className="nyra-disclaimer mx-auto mt-2.5 w-full max-w-3xl px-2 text-center text-xs leading-relaxed text-[var(--muted)]">
+            NYRA only recommends real sites from the NexLume catalog and never invents links.
+            Her tone shifts with how you talk to her — be kind and she warms up.
+          </p>
+        )}
       </div>
     </div>
   );
@@ -376,9 +428,18 @@ export function FloatingNyra() {
   useEffect(() => {
     const vv = window.visualViewport;
     if (!vv) return;
-    const onResize = () => setKb(Math.max(0, window.innerHeight - vv.height));
+    const onResize = () => {
+      const kb = Math.max(0, window.innerHeight - vv.height);
+      setKb(kb);
+      // Phone keyboard open (threshold 120px, as in the original):
+      // hide the fixed chrome — bottom tab bar, back-to-top — via the
+      // kb-open class, otherwise it floats over the keyboard and hides
+      // the newest messages. The launcher itself is lifted by --kb.
+      document.documentElement.classList.toggle("kb-open", kb > 120);
+    };
+    onResize();
     vv.addEventListener("resize", onResize);
-    return () => vv.removeEventListener("resize", onResize);
+    return () => { vv.removeEventListener("resize", onResize); document.documentElement.classList.remove("kb-open"); };
   }, []);
   if (pathname === "/nyra" || menuOpen) return null;
   return (

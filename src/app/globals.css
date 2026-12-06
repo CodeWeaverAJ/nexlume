@@ -58,7 +58,24 @@ main h1, main h2, main section[id] { scroll-margin-top: 6rem; }
 body { background: var(--bg); color: var(--text); font-family: var(--font-body), "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 .font-display { font-family: var(--font-display), "Archivo", ui-sans-serif, system-ui, sans-serif; }
 ::selection { background: #8b5cf6; color: #fff; }
-:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+/* Depth + feedback: every interactive element gets a visible focus ring,
+   and links/buttons ease between states instead of snapping.
+   NOTE: this must stay a :where() rule (zero specificity, as in the
+   original) — a plain :focus-visible rule beats Tailwind's outline-none
+   on the NYRA composer textarea and draws the thick offset cyan
+   rectangle AJ reported on his phone. With :where(), outline-none wins
+   on the textarea and the composer shows only its slim lavender
+   focus-within border. */
+:where(a, button, input, select, [tabindex]):focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+/* Phone keyboard open (visualViewport shrank >120px — see FloatingNyra):
+   hide the fixed chrome that would otherwise float over the keyboard —
+   the bottom tab bar and the back-to-top button — and collapse the
+   NYRA disclaimer + main bottom padding so the chat fills exactly the
+   visible area above the keys, like a native chat app. */
+.kb-open .mobile-nav, .kb-open .back-to-top { display: none !important; }
+.kb-open main { padding-bottom: 0 !important; }
+.kb-open .nyra-disclaimer { display: none !important; }
 button:active, a:active { transform: scale(0.98); }
 
 /* Gradient wordmark text: "Explore Beyond Limits." */
@@ -122,8 +139,24 @@ a.card:hover, .card-hover:hover { transform: translateY(-3px); }
 .dice-reveal { animation: diceReveal 280ms ease-out; }
 @keyframes diceReveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
-/* Ludo token pop */
-.ludo-token { animation: ludoToken 170ms ease-out; }
+/* Ludo token pop — plus the artifact's glow ring so the token stands
+ * out on any square: dark drop shadow, white ring, violet halo. */
+.ludo-token { animation: ludoToken 170ms ease-out; box-shadow: 0 2px 8px rgb(0 0 0 / .55), 0 0 0 2px #ffffff, 0 0 14px 2px rgb(139 92 246 / .65); }
+
+/* Soft entrance for pages/sections, as in the original theme. */
+.rise { animation: nlRise 420ms ease both; }
+@keyframes nlRise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Card depth (original .card-shadow) and chip hover lift. */
+.card-shadow { box-shadow: 0 18px 40px -18px rgb(4 2 12 / .8), 0 2px 8px rgb(4 2 12 / .5); }
+@media (hover: hover) {
+  .chip-lift:hover { border-color: color-mix(in srgb, var(--cyan) 55%, var(--border)); color: var(--text); }
+}
+
+/* 18+ warning panel: red gradient standing clear of the purple theme. */
+.adult-warn { background: linear-gradient(160deg, var(--warn-deep) 0%, var(--warn-panel) 100%); border: 2px solid var(--warn); color: #ffffff; box-shadow: 0 10px 30px -12px rgb(220 38 38 / .55); }
+.adult-warn-btn { background: #ffffff; color: var(--warn-deep); box-shadow: 0 8px 20px -8px rgb(0 0 0 / .5); }
+@media (hover: hover) { .adult-warn-btn:hover { background: #fee2e2; } }
 @keyframes ludoToken { 0% { transform: scale(0.55); } 60% { transform: scale(1.28); } 100% { transform: scale(1); } }
 .badge-pop { animation: badgePop 480ms ease-out; }
 @keyframes badgePop { 0% { opacity: 0; transform: scale(0.6); } 60% { transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); } }

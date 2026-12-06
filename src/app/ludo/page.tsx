@@ -1,10 +1,16 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { SiteCard, type SiteLite } from "../../components/SiteCard";
+import { useEffect, useRef, useState, type ComponentType } from "react";
+import Link from "next/link";
 import { SiteLogo } from "../../components/SiteLogo";
-import { getLudo, saveLudo, isAdultUnlocked, type LudoProgress } from "../../lib/store";
+import type { SiteLite } from "../../components/SiteCard";
+import { getLudo, saveLudo, isAdultUnlocked, getBookmarks, toggleBookmark, type LudoProgress } from "../../lib/store";
 import { DiceFace, useDiceTumble } from "../../components/DiceFace";
-import { LockIcon, TrophyIcon } from "../../components/Icons";
+import {
+  LockIcon, TrophyIcon, DiceIcon, CompassIcon, TagIcon, GiftIcon, FlagIcon,
+  StarIcon, StarFilled, BotIcon, FilmIcon, MusicIcon, SparkleIcon, BookIcon,
+  PanelsIcon, GameIcon, GridIcon, NewsIcon, GradIcon, BagIcon, ClocheIcon,
+  SendIcon, BriefcaseIcon, ImageIcon, DownloadIcon,
+} from "../../components/Icons";
 import { AdultUnlockModal } from "../../components/AdultGate";
 
 /**
@@ -14,6 +20,11 @@ import { AdultUnlockModal } from "../../components/AdultGate";
  * Every landing discovers a real site from that square's category;
  * a full lap earns a Discovery badge. The four corner yards and the
  * coloured home arms are decoration, like the original board.
+ *
+ * Looks match the original exactly: proper yard panels with 2×2 token
+ * circles, section GLYPH icons on the category squares (never letters),
+ * rounded 3px squares, a spanning FINISH centre, a tappable dice, and a
+ * single centred column — no sidebar.
  */
 
 // Classic 52-square Ludo ring (row, col), starting at the red start square.
@@ -29,23 +40,33 @@ const GIFT = new Set([4, 17, 30, 43]); // hidden gem (a site that is not a top p
 const ADULT = new Set([12, 25, 38]); // locked until the 18+ unlock
 // Canonical ring colours: category squares cycle these hues.
 const HUES = [262, 210, 190, 330, 150, 20, 285, 175, 240, 350, 95, 200, 310, 130, 45, 225, 275, 160, 15];
+// Home-column cells (the four arms leading to the centre) — decorative
+// tinted cells, one tint per arm, like the classic board's home runs.
 const HOME_ARMS: Record<string, string> = {};
-for (const c of [1, 2, 3, 4, 5]) HOME_ARMS[`7,${c}`] = "background:rgb(139 92 246 / .35)";
-for (const r of [1, 2, 3, 4, 5]) HOME_ARMS[`${r},7`] = "background:rgb(34 211 238 / .28)";
-for (const c of [9, 10, 11, 12, 13]) HOME_ARMS[`7,${c}`] = "background:rgb(192 132 252 / .32)";
-for (const r of [9, 10, 11, 12, 13]) HOME_ARMS[`${r},7`] = "background:rgb(124 58 237 / .38)";
-const YARD_TINT: Record<string, string> = {};
-for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) YARD_TINT[`${r},${c}`] = "background:rgb(139 92 246 / .16)";
-for (let r = 0; r < 6; r++) for (let c = 9; c < 15; c++) YARD_TINT[`${r},${c}`] = "background:rgb(34 211 238 / .10)";
-for (let r = 9; r < 15; r++) for (let c = 0; c < 6; c++) YARD_TINT[`${r},${c}`] = "background:rgb(192 132 252 / .12)";
-for (let r = 9; r < 15; r++) for (let c = 9; c < 15; c++) YARD_TINT[`${r},${c}`] = "background:rgb(124 58 237 / .16)";
+for (const c of [1, 2, 3, 4, 5]) HOME_ARMS[`7,${c}`] = "rgb(139 92 246 / 0.35)";
+for (const r of [1, 2, 3, 4, 5]) HOME_ARMS[`${r},7`] = "rgb(34 211 238 / 0.28)";
+for (const c of [9, 10, 11, 12, 13]) HOME_ARMS[`7,${c}`] = "rgb(192 132 252 / 0.32)";
+for (const r of [9, 10, 11, 12, 13]) HOME_ARMS[`${r},7`] = "rgb(124 58 237 / 0.38)";
+// The four corner yards: big tinted panels, each holding a 2×2 grid of
+// token circles in a rounded surface panel — exactly like the original.
+const YARD_PANELS: { row: string; col: string; tint: string }[] = [
+  { row: "1 / span 6", col: "1 / span 6", tint: "rgb(139 92 246 / 0.16)" },
+  { row: "1 / span 6", col: "10 / span 6", tint: "rgb(34 211 238 / 0.10)" },
+  { row: "10 / span 6", col: "1 / span 6", tint: "rgb(192 132 252 / 0.12)" },
+  { row: "10 / span 6", col: "10 / span 6", tint: "rgb(124 58 237 / 0.16)" },
+];
+// One glyph per section, as in the original — the board squares show the
+// section's icon, never a letter.
+type IconComp = ComponentType<{ size?: number; className?: string }>;
+const SECTION_GLYPH: Record<string, IconComp> = {
+  ai: BotIcon, movies: FilmIcon, music: MusicIcon, anime: SparkleIcon,
+  books: BookIcon, novels: BookIcon, manga: PanelsIcon, manhwa: BookIcon, manhua: PanelsIcon,
+  games: GameIcon, software: GridIcon, news: NewsIcon, learn: GradIcon,
+  shopping: BagIcon, sports: TrophyIcon, food: ClocheIcon, travel: SendIcon,
+  jobs: BriefcaseIcon, images: ImageIcon, downloads: DownloadIcon, adult: LockIcon,
+};
 
 type SectionMeta = { id: string; title: string };
-
-const YARD_CIRCLES = new Set([
-  "2,2", "2,3", "3,2", "3,3", "2,11", "2,12", "3,11", "3,12",
-  "11,2", "11,3", "12,2", "12,3", "11,11", "11,12", "12,11", "12,12",
-]);
 
 export default function LudoPage() {
   const [progress, setProgress] = useState<LudoProgress>(() => (typeof window === "undefined" ? { laps: 0, discovered: [], badges: [], gamesPlayed: 0 } : getLudo()));
@@ -56,6 +77,7 @@ export default function LudoPage() {
   const lapsRef = useRef(typeof window === "undefined" ? 0 : getLudo().laps);
   const [message, setMessage] = useState("Roll the dice to start. Every landing discovers a real site.");
   const [found, setFound] = useState<SiteLite | null>(null);
+  const [foundSaved, setFoundSaved] = useState(false);
   const [phase, setPhase] = useState<"idle" | "rolling" | "moving">("idle");
   const [freeOnly, setFreeOnly] = useState(false);
   const [sections, setSections] = useState<SectionMeta[]>([]);
@@ -73,6 +95,10 @@ export default function LudoPage() {
       .then((d) => setSections((d.sections ?? []).filter((s: SectionMeta) => s.id !== "adult")))
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (found) setFoundSaved(getBookmarks().includes(found.slug));
+  }, [found]);
 
   function sectionForCell(i: number): SectionMeta | undefined {
     if (sections.length === 0) return undefined;
@@ -203,174 +229,320 @@ export default function LudoPage() {
     });
   }
 
+  function toggleFoundBookmark() {
+    if (!found) return;
+    setFoundSaved(toggleBookmark(found.slug).includes(found.slug));
+  }
+
+  // The note icon for the reveal card: star / gift / flag / lock, or the
+  // landed square's section glyph — same as the original.
+  function noteIconFor(at: number) {
+    if (STAR.has(at)) return <StarFilled size={16} />;
+    if (GIFT.has(at)) return <GiftIcon size={16} />;
+    if (at === 0) return <FlagIcon size={16} />;
+    if (ADULT.has(at)) return <LockIcon size={16} />;
+    const sec = sectionForCell(at);
+    const G = (sec && SECTION_GLYPH[sec.id]) ?? SparkleIcon;
+    return <G size={16} />;
+  }
+
   const pathIndex = new Map(PATH.map(([r, c], i) => [`${r},${c}`, i]));
-  const cells = [];
+  const isYardCell = (r: number, c: number) => (r < 6 && c < 6) || (r < 6 && c > 8) || (r > 8 && c < 6) || (r > 8 && c > 8);
+  const isCentreCell = (r: number, c: number) => r >= 6 && r <= 8 && c >= 6 && c <= 8;
+  const boardCells: React.ReactNode[] = [];
   for (let r = 0; r < 15; r++) {
     for (let c = 0; c < 15; c++) {
       const key = `${r},${c}`;
+      if (isYardCell(r, c) || isCentreCell(r, c)) continue; // yards + centre render as spanning panels
       const idx = pathIndex.get(key);
-      const isCentre = r >= 6 && r <= 8 && c >= 6 && c <= 8;
-      const isYard = YARD_TINT[key] !== undefined;
-      const isArm = HOME_ARMS[key] !== undefined;
-      let style: React.CSSProperties = {};
-      let label: React.ReactNode = null;
       if (idx !== undefined) {
         const hue = HUES[idx % HUES.length];
+        let bg = "";
+        let content: React.ReactNode = null;
         if (idx === 0) {
-          style = { background: "var(--accent)" };
-          label = <span className="text-[11px] font-black leading-none text-white">⚑</span>;
+          bg = "var(--accent)";
+          content = <span className="text-white"><FlagIcon size={11} /></span>;
         } else if (ADULT.has(idx)) {
-          style = { background: adultUnlocked ? "rgb(220 38 38 / .45)" : "rgb(127 29 29 / .65)" };
-          label = <LockIcon size={10} className="text-white" />;
+          bg = adultUnlocked ? "rgb(220 38 38 / .45)" : "rgb(127 29 29 / .65)";
+          content = <span className="text-white"><LockIcon size={10} /></span>;
         } else if (STAR.has(idx)) {
-          style = { background: "rgb(34 211 238 / .30)" };
-          label = <span className="text-[11px] font-black leading-none text-cyan-200">★</span>;
+          bg = "rgb(34 211 238 / .30)";
+          content = <span className="text-[var(--cyan)]"><StarFilled size={11} /></span>;
         } else if (GIFT.has(idx)) {
-          style = { background: "rgb(192 132 252 / .32)" };
-          label = <span className="text-[11px] font-black leading-none text-purple-200">✦</span>;
+          bg = "rgb(192 132 252 / .32)";
+          content = <span className="text-[var(--lavender)]"><GiftIcon size={11} /></span>;
         } else {
-          style = { background: `hsl(${hue} 45% 26%)` };
+          bg = `hsl(${hue} 45% 26%)`;
           const sec = sectionForCell(idx);
-          label = sec ? <span className="text-[11px] font-bold leading-none" style={{ color: `hsl(${hue} 85% 78%)` }}>{sec.title.charAt(0)}</span> : null;
+          const G = (sec && SECTION_GLYPH[sec.id]) ?? SparkleIcon;
+          content = <span style={{ color: `hsl(${hue} 85% 78%)` }}><G size={11} /></span>;
         }
-      } else if (isCentre) {
-        style = { background: "linear-gradient(135deg, var(--accent), var(--accent-deep))" };
-      } else if (isArm) {
-        style = { background: HOME_ARMS[key].replace("background:", "") };
-      } else if (isYard) {
-        style = { background: YARD_TINT[key].replace("background:", "") };
-      } else {
-        style = { background: "transparent" };
+        const isHere = pos === idx;
+        boardCells.push(
+          <div
+            key={key}
+            aria-hidden="true"
+            className="relative flex aspect-square items-center justify-center rounded-[3px]"
+            style={{ gridRow: r + 1, gridColumn: c + 1, background: bg, outline: isHere ? "2px solid #ffffff" : undefined, outlineOffset: -1 }}
+          >
+            {content}
+            {isHere && (
+              <span
+                className="ludo-token absolute rounded-full"
+                title="You"
+                style={{
+                  inset: "6%",
+                  background: "radial-gradient(circle at 32% 30%, #e9d5ff 0%, #a78bfa 38%, #7c3aed 78%)",
+                  border: "2px solid #ffffff",
+                }}
+              />
+            )}
+          </div>,
+        );
+      } else if (HOME_ARMS[key] !== undefined) {
+        boardCells.push(
+          <div
+            key={key}
+            aria-hidden="true"
+            className="aspect-square rounded-[3px]"
+            style={{ gridRow: r + 1, gridColumn: c + 1, background: HOME_ARMS[key] }}
+          />,
+        );
       }
-      cells.push(
-        <div key={key} className="relative flex items-center justify-center" style={{ ...style, gridRow: r + 1, gridColumn: c + 1 }}>
-          {isCentre && r === 7 && c === 7 && (
-            <span className="flex flex-col items-center gap-0.5 text-center text-[9px] font-black leading-tight tracking-wide text-white">
-              <TrophyIcon size={12} />FINISH
-            </span>
-          )}
-          {YARD_CIRCLES.has(key) && <span className="h-2.5 w-2.5 rounded-full border border-[var(--accent)]/50 bg-[var(--accent-soft)]" />}
-          {idx !== undefined && (
-            <>
-              {label}
-              {pos === idx && (
-                <span
-                  key={`token-${pos}`}
-                  className="ludo-token absolute rounded-full"
-                  title="You"
-                  style={{
-                    inset: "6%",
-                    background: "radial-gradient(circle at 35% 30%, #e9d5ff 0%, #a78bfa 45%, #7c3aed 100%)",
-                    border: "2px solid #fff",
-                    outline: "2px solid #fff",
-                    outlineOffset: "-1px",
-                  }}
-                />
-              )}
-            </>
-          )}
-        </div>,
-      );
     }
   }
 
+  const foundSectionTitle = found ? (sections.find((s) => s.id === found.sectionId)?.title ?? found.sectionId) : "";
+  const busy = phase !== "idle";
+
   return (
-    <div className="space-y-8 pt-6">
-      <div className="text-center">
-        <h1 className="font-display text-3xl font-black text-[var(--text)]">Ludo Discovery</h1>
-        <p className="mx-auto mt-2 max-w-xl text-[var(--muted)]">
-          One token, one big dice, 52 squares — every square is a category, and every landing discovers a real website.
-          Finish a full lap to earn a Discovery badge.
-        </p>
-        <p className="mx-auto mt-1 max-w-xl text-xs text-[var(--muted)]">
-          Not classic Ludo: any roll moves (no 6 to enter), no capture, no opponent — just you and the board.
-        </p>
+    <div className="rise mx-auto w-full max-w-[560px] pt-6 lg:pt-8">
+      <Link href="/" className="font-bold text-[var(--dim)] hover:text-[var(--text)]">
+        ← Home
+      </Link>
+      <header className="mt-3 flex items-start gap-4">
+        <span className="flex h-14 w-14 flex-none items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]">
+          <DiceIcon size={28} />
+        </span>
+        <div className="min-w-0">
+          <h1 className="font-display text-3xl font-black leading-tight text-[var(--text)]">Ludo Discovery</h1>
+          <p className="mt-1 text-[var(--muted)]">
+            One token, one big dice, 52 squares — every square is a category, and every landing discovers a real website.
+            Finish a full lap to earn a Discovery badge.
+          </p>
+        </div>
+      </header>
+      <p className="mt-2 text-xs text-[var(--muted)]">
+        Not classic Ludo: any roll moves (no 6 to enter), no capture, no opponent — just you and the board.
+      </p>
+
+      {/* Score strip: badges + discoveries + lap progress, saved when signed in. */}
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <span className="flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-bold">
+          <TrophyIcon size={16} /> Discovery badges: <b className="text-[var(--cyan)]">{progress.badges.length}</b>
+        </span>
+        <span className="flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-bold">
+          <CompassIcon size={16} /> Sites discovered: <b className="text-[var(--cyan)]">{progress.discovered.length}</b>
+        </span>
+        <span className="flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-bold">
+          Lap progress: <b className="text-[var(--cyan)]">{pos + 1} / 52</b>
+        </span>
+        <button
+          type="button"
+          aria-pressed={freeOnly}
+          onClick={() => setFreeOnly((v) => !v)}
+          className={`min-h-10 rounded-full px-3.5 text-sm font-bold ${freeOnly ? "bg-[var(--accent)] text-white" : "border border-[var(--border)] bg-[var(--surface)]"}`}
+        >
+          <span className="inline-flex items-center gap-1.5"><TagIcon size={14} />Free only</span>
+        </button>
+      </div>
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--surface-2)]" role="progressbar" aria-valuenow={pos + 1} aria-valuemin={0} aria-valuemax={52}>
+        <div className="h-full rounded-full bg-[var(--accent)] transition-all duration-300" style={{ width: `${((pos + 1) / 52) * 100}%` }} />
       </div>
 
-      {/* Score strip: badges / discovered / lap progress / free-only / bar. */}
-      <div className="mx-auto flex max-w-[560px] flex-wrap items-center justify-center gap-2">
-        <span className="pill pill-free">Discovery badges <b className="text-cyan-300">{progress.badges.length}</b></span>
-        <span className="pill pill-free">Sites discovered <b className="text-cyan-300">{progress.discovered.length}</b></span>
-        <span className="pill">Lap progress <b>{pos + 1}/52</b></span>
-        <label className="inline-flex items-center gap-1.5 text-sm text-[var(--text)]">
-          <input type="checkbox" checked={freeOnly} onChange={(e) => setFreeOnly(e.target.checked)} className="h-4 w-4 accent-[#8b5cf6]" />
-          Free only
-        </label>
-        <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface2)]" role="progressbar" aria-valuenow={pos + 1} aria-valuemin={0} aria-valuemax={52}>
-          <div className="h-full rounded-full bg-[var(--accent)] transition-all duration-300" style={{ width: `${((pos + 1) / 52) * 100}%` }} />
+      {/* THE BOARD — classic 15×15 Ludo grid, NexLume purple. */}
+      <div
+        className="card-shadow mx-auto mt-5 grid w-full max-w-[560px] gap-[2px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2"
+        style={{ gridTemplateColumns: "repeat(15, minmax(0, 1fr))" }}
+        role="img"
+        aria-label={`Ludo board. Your token is on square ${pos + 1} of 52.`}
+      >
+        {YARD_PANELS.map((y, i) => (
+          <div
+            key={`yard-${i}`}
+            aria-hidden="true"
+            className="flex items-center justify-center rounded-lg"
+            style={{ gridRow: y.row, gridColumn: y.col, background: y.tint }}
+          >
+            <div className="grid grid-cols-2 gap-[18%] rounded-[20%] bg-[var(--surface)]/70 p-[16%]" style={{ width: "62%", height: "62%" }}>
+              {[0, 1, 2, 3].map((d) => (
+                <span key={d} className="block rounded-full border-2 border-[var(--accent)]/50 bg-[var(--accent-soft)]" />
+              ))}
+            </div>
+          </div>
+        ))}
+        <div
+          aria-hidden="true"
+          className="flex flex-col items-center justify-center gap-0.5 rounded-md text-white"
+          style={{ gridRow: "7 / span 3", gridColumn: "7 / span 3", background: "linear-gradient(135deg, var(--accent) 0%, var(--accent-deep) 100%)" }}
+        >
+          <TrophyIcon size={20} />
+          <span className="font-display text-[9px] font-black tracking-widest sm:text-[11px]">FINISH</span>
         </div>
+        {boardCells}
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
-        <div className="card flex flex-col items-center p-4 sm:p-6">
-          <div className="grid w-full max-w-[560px] grid-cols-[repeat(15,minmax(0,1fr))] gap-[2px] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2" role="img" aria-label="Ludo Discovery board: 52 squares around a 15 by 15 board">
-            {cells}
-          </div>
-          {/* Big dice + Tap to roll, as in the original. */}
-          <div className="mt-6 flex w-full max-w-[560px] flex-col items-center gap-4">
-            <DiceFace value={face} size={92} rolling={phase === "rolling"} idle={phase === "idle"} />
-            <button type="button" onClick={doRoll} disabled={phase !== "idle"} className="btn-primary min-h-14 w-full px-5 py-3 text-lg disabled:opacity-50">
-              {phase === "rolling" ? "Rolling…" : phase === "moving" ? "Moving…" : "Tap to roll"}
-            </button>
-            <span className="text-sm text-[var(--muted)]">Square {pos + 1} of 52 · Lap {progress.laps + 1}</span>
-          </div>
-          <p className="mt-4 max-w-md text-center text-sm text-[var(--muted)]" aria-live="polite">{message}</p>
-          {adultBlocked && (
-            <div className="mt-4 w-full max-w-md rounded-2xl border border-[#f87171] bg-[#7f1d1d] p-4 text-center" role="alert">
-              <LockIcon size={20} className="mx-auto text-red-300" />
-              <p className="mt-2 font-bold text-white">Adults Only — 18+</p>
-              <p className="mt-1 text-sm text-red-200">This square is locked until you unlock Adults Only for this visit. No site is shown here.</p>
-              <button type="button" onClick={() => setShowUnlock(true)} className="btn-primary mt-3 px-4 py-2 text-sm">I am 18 or older — unlock</button>
-            </div>
-          )}
-          <p className="mt-2 text-center text-xs text-[var(--muted)]">★ Star — bonus roll · ✦ Gift — hidden gem · Adults Only — locked until 18+ unlock · ⚑ Start — finish a lap</p>
-        </div>
+      {/* Legend */}
+      <div className="mx-auto mt-3 flex max-w-[560px] flex-wrap gap-x-4 gap-y-1.5 text-xs font-bold text-[var(--dim)]">
+        <span className="inline-flex items-center gap-1.5"><span className="text-[var(--cyan)]"><StarFilled size={13} /></span> Star — bonus roll</span>
+        <span className="inline-flex items-center gap-1.5"><span className="text-[var(--lavender)]"><GiftIcon size={13} /></span> Gift — hidden gem</span>
+        <span className="inline-flex items-center gap-1.5"><span className="text-[var(--warn)]"><LockIcon size={13} /></span> {adultUnlocked ? "Adults Only — unlocked" : "Adults Only — locked until 18+ unlock"}</span>
+        <span className="inline-flex items-center gap-1.5"><span className="text-[var(--accent)]"><FlagIcon size={13} /></span> Start / finish a lap</span>
+      </div>
 
-        <div className="space-y-4">
-          <div className="card p-5">
-            <h2 className="font-bold text-[var(--text)]">Your progress</h2>
-            <p className="mt-2 text-sm text-[var(--muted)]">Laps completed: <b className="text-[var(--text)]">{progress.laps}</b></p>
-            <p className="text-sm text-[var(--muted)]">Sites discovered: <b className="text-[var(--text)]">{progress.discovered.length}</b></p>
-            <p className="text-sm text-[var(--muted)]">Games finished: <b className="text-[var(--text)]">{progress.gamesPlayed}</b></p>
-            <h3 className="mt-4 text-sm font-semibold text-[var(--text)]">Badges</h3>
-            {progress.badges.length === 0
-              ? <p className="text-sm text-[var(--muted)]">No badges yet — roll the dice!</p>
-              : <div className="mt-2 flex flex-wrap gap-2">{progress.badges.map((b) => <span key={b} className="pill pill-free">{b}</span>)}</div>}
-            <p className="mt-3 text-xs text-[var(--muted)]">Progress is saved on this device (per account when signed in, otherwise as a guest).</p>
-          </div>
-          {lapBadge && (
-            <div className="badge-pop rounded-2xl border border-cyan-400/60 bg-[var(--surface)] p-5 text-center" role="status">
-              <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--accent)] text-white">
-                <TrophyIcon size={30} />
-              </span>
-              <p className="mt-3 font-bold text-[var(--text)]">Discovery badge earned! Lap {lapBadge.lap} complete</p>
-              {lapBadge.sites.length > 0 && (
-                <div className="mt-3 flex flex-wrap justify-center gap-2">
-                  {lapBadge.sites.map((s) => <span key={s.slug} className="pill pill-free">{s.name}</span>)}
-                </div>
-              )}
-            </div>
-          )}
-          {found && (
-            <div>
-              <h2 className="mb-2 font-bold text-[var(--text)]">Discovered!</h2>
-              <SiteCard site={found} />
-            </div>
-          )}
-          {discoveredSites.length > 0 && (
-            <div>
-              <h2 className="mb-2 font-bold text-[var(--text)]">Discovered in this game</h2>
-              <div className="flex flex-wrap gap-2">
-                {discoveredSites.map((s) => (
-                  <span key={s.slug} className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] py-1 pl-1 pr-3 text-xs text-[var(--text)]">
-                    <SiteLogo name={s.name} home={s.home} size="sm" />
+      {/* THE BIG DICE — tap the dice itself, or the button below, to roll. */}
+      <div className="mx-auto mt-5 flex max-w-[560px] flex-col items-center gap-3">
+        <button
+          type="button"
+          onClick={doRoll}
+          disabled={busy}
+          aria-label={busy ? "Rolling" : "Tap the dice to roll"}
+          className="rounded-[22%] transition-transform disabled:opacity-70"
+        >
+          <DiceFace value={face} size={92} rolling={phase === "rolling"} idle={phase === "idle"} />
+        </button>
+        <button
+          type="button"
+          onClick={doRoll}
+          disabled={busy}
+          className="btn-primary min-h-14 w-full rounded-2xl px-6 font-display text-lg font-extrabold text-white disabled:opacity-60"
+        >
+          {phase === "rolling" ? "Rolling…" : phase === "moving" ? "Moving…" : "Tap to roll"}
+        </button>
+        {freeOnly && <p className="text-sm font-bold text-[var(--muted)]">Free only is on — discoveries come from free sites.</p>}
+        <span className="text-sm text-[var(--muted)]">Square {pos + 1} of 52 · Lap {progress.laps + 1}</span>
+      </div>
+
+      {/* Landing message — shown only when there is no reveal card carrying it. */}
+      {!found && !lapBadge && !adultBlocked && (
+        <p className="mx-auto mt-4 max-w-md text-center text-sm text-[var(--muted)]" aria-live="polite">{message}</p>
+      )}
+
+      {/* Locked adult square: the red 18+ warning, never a site. */}
+      {adultBlocked && (
+        <div className="adult-warn mx-auto mt-5 max-w-[560px] rounded-2xl p-5 text-center" role="alert">
+          <LockIcon size={20} className="mx-auto" />
+          <p className="mt-2 font-bold">Adults Only — 18+</p>
+          <p className="mt-1 text-sm opacity-90">This square is locked until you unlock Adults Only for this visit. No site is shown here.</p>
+          <button type="button" onClick={() => setShowUnlock(true)} className="adult-warn-btn mt-3 min-h-12 rounded-xl px-5 font-bold">I am 18 or older — unlock</button>
+          <p className="mt-3 text-sm opacity-90">
+            You landed on an Adults Only square. It stays locked — no adult site is ever shown before the unlock. Unlock above, or just roll again.
+          </p>
+          <button type="button" onClick={doRoll} disabled={busy} className="btn-primary mt-3 min-h-12 w-full rounded-xl font-display font-extrabold text-white disabled:opacity-60">
+            Roll again
+          </button>
+        </div>
+      )}
+
+      {/* BADGE — a full lap finished. */}
+      {lapBadge && (
+        <div className="card-shadow mx-auto mt-5 max-w-[560px] rounded-2xl border border-[var(--cyan)]/60 bg-[var(--surface)] p-5 text-center" role="status">
+          <span className="badge-pop mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--accent)] text-white">
+            <TrophyIcon size={32} />
+          </span>
+          <h2 className="mt-3 font-display text-2xl font-extrabold text-[var(--text)]">Discovery badge earned!</h2>
+          <p className="mt-1 text-[var(--muted)]">
+            Lap {lapBadge.lap} complete — you went all the way round the board.
+          </p>
+          {lapBadge.sites.length > 0 && (
+            <>
+              <p className="mt-4 text-xs font-extrabold uppercase tracking-wider text-[var(--faint)]">Discovered on this lap</p>
+              <div className="mt-2 flex flex-wrap justify-center gap-1.5">
+                {lapBadge.sites.map((s) => (
+                  <Link key={s.slug} href={`/website/${s.slug}`} className="chip-lift rounded-full border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-sm font-bold">
                     {s.name}
-                  </span>
+                  </Link>
                 ))}
               </div>
-            </div>
+            </>
           )}
+          <button type="button" onClick={doRoll} disabled={busy} className="mt-4 min-h-12 rounded-xl border border-[var(--border)] px-5 font-bold disabled:opacity-60">
+            Start the next lap — roll again
+          </button>
         </div>
+      )}
+
+      {/* REVEAL — what the landing square uncovered. */}
+      {found && !lapBadge && (
+        <div className="card-shadow rise mx-auto mt-5 max-w-[560px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4" aria-live="polite">
+          <p className="flex items-center gap-2 text-sm font-bold text-[var(--cyan)]">
+            {noteIconFor(pos)} {message}
+          </p>
+          <div className="mt-3 flex items-start gap-3">
+            <Link href={`/website/${found.slug}`} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+              <SiteLogo name={found.name} home={found.home} size="xl" />
+              <span className="min-w-0">
+                <span className="block truncate font-display text-2xl font-extrabold text-[var(--text)]">{found.name}</span>
+                <span className="block text-sm text-[var(--muted)]">
+                  {foundSectionTitle} · {found.free ? "Free" : "Paid / store"}
+                </span>
+              </span>
+            </Link>
+            <button
+              type="button"
+              onClick={toggleFoundBookmark}
+              aria-label={foundSaved ? `Remove ${found.name} from bookmarks` : `Save ${found.name} to bookmarks`}
+              aria-pressed={foundSaved}
+              className={`flex h-11 w-11 flex-none items-center justify-center rounded-xl border ${foundSaved ? "border-[var(--lavender)] text-[var(--lavender)]" : "border-[var(--border)] text-[var(--faint)]"}`}
+            >
+              {foundSaved ? <StarFilled size={20} /> : <StarIcon size={20} />}
+            </button>
+          </div>
+          <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[var(--muted)]">{found.desc}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <a href={found.home} target="_blank" rel="noreferrer" className="btn-primary min-h-12 rounded-xl px-5 py-3 font-display font-extrabold text-white">
+              Visit →
+            </a>
+            <button type="button" onClick={toggleFoundBookmark} className="min-h-12 rounded-xl border border-[var(--border)] px-5 py-3 font-bold">
+              {foundSaved ? "Bookmarked" : "Bookmark"}
+            </button>
+            <button type="button" onClick={doRoll} disabled={busy} className="min-h-12 rounded-xl border border-[var(--border)] px-5 py-3 font-bold disabled:opacity-60">
+              Roll again
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* This session's discoveries */}
+      {discoveredSites.length > 0 && (
+        <section aria-label="Discovered in this game" className="mx-auto mt-8 max-w-[560px]">
+          <h2 className="font-display text-xl font-extrabold text-[var(--text)]">Discovered in this game</h2>
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {discoveredSites.map((s) => (
+              <Link
+                key={s.slug}
+                href={`/website/${s.slug}`}
+                className="chip-lift flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] py-1.5 pl-2 pr-3 text-sm font-bold"
+              >
+                <SiteLogo name={s.name} home={s.home} size="xs" />
+                {s.name}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Your progress */}
+      <div className="card mx-auto mt-8 max-w-[560px] p-5">
+        <h2 className="font-bold text-[var(--text)]">Your progress</h2>
+        <p className="mt-2 text-sm text-[var(--muted)]">Laps completed: <b className="text-[var(--text)]">{progress.laps}</b></p>
+        <p className="text-sm text-[var(--muted)]">Sites discovered: <b className="text-[var(--text)]">{progress.discovered.length}</b></p>
+        <p className="text-sm text-[var(--muted)]">Games finished: <b className="text-[var(--text)]">{progress.gamesPlayed}</b></p>
+        <h3 className="mt-4 text-sm font-semibold text-[var(--text)]">Badges</h3>
+        {progress.badges.length === 0
+          ? <p className="text-sm text-[var(--muted)]">No badges yet — roll the dice!</p>
+          : <div className="mt-2 flex flex-wrap gap-2">{progress.badges.map((b) => <span key={b} className="pill pill-free">{b}</span>)}</div>}
+        <p className="mt-3 text-xs text-[var(--muted)]">Progress is saved on this device (per account when signed in, otherwise as a guest).</p>
       </div>
       {showUnlock && <AdultUnlockModal onUnlocked={() => { setShowUnlock(false); setAdultUnlocked(true); }} onClose={() => setShowUnlock(false)} />}
     </div>

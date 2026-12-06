@@ -139,9 +139,16 @@ export function DiceRoller({ initialSection, showLudoLink = true }: { initialSec
       )}
 
       {showLudoLink && (
-        <Link href="/ludo" className="mt-6 flex items-center gap-4 rounded-2xl border border-[var(--accent)]/60 bg-[var(--surface)] p-4 text-left hover:border-[var(--accent)]">
-          <span className="dice-idle inline-flex"><DiceFace value={6} size={56} idle /></span>
-          <span className="font-display text-xl font-extrabold text-[var(--text)]">Play Ludo Discovery -&gt;</span>
+        <Link href="/ludo" className="card mt-6 flex w-full items-center gap-4 rounded-2xl border border-[var(--accent)]/60 bg-[var(--surface)] p-4 text-left sm:p-5">
+          <span aria-hidden="true" className="dice-idle flex h-14 w-14 flex-none items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]">
+            <DiceIcon size={30} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-xl font-extrabold text-[var(--text)]">Play Ludo Discovery -&gt;</span>
+            <span className="mt-0.5 block text-sm leading-snug text-[var(--muted)]">
+              The dice as a board game: roll around the Ludo board, every square lands you on a new website to discover. Finish a lap, earn a Discovery badge.
+            </span>
+          </span>
         </Link>
       )}
     </div>
