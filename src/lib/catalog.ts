@@ -135,16 +135,35 @@ function isImageGeneratorSite(site: Site): boolean {
   return site.tags.some((t) => /ai images|image generation/i.test(t));
 }
 
-/** Generator intent: "image generator" / "generate an image" must return
- *  dedicated image generators only — never a general chatbot that happens
- *  to do images on the side. Falls back to the full pool when the catalog
- *  has no generator for the query, so NYRA/search never goes empty. */
+/** Dedicated AI video generators in the catalog: sites tagged "AI video" or
+ *  "Video generation" — Kling AI, Luma Dream Machine and Runway. A video
+ *  host (Dailymotion, tagged "Video") or a music maker (Suno, tagged
+ *  "AI music") is NOT a video generator, even though it scores on the
+ *  "video" token. Adult "Hentai video" tags do not match either. */
+function isVideoGeneratorSite(site: Site): boolean {
+  return site.tags.some((t) => /ai video|video generation/i.test(t));
+}
+
+/** Generator intent: "image generator" / "video generator" / "generate a
+ *  video" must return dedicated generators of that kind only — never a
+ *  general chatbot that happens to do images on the side, and never a
+ *  video host or music maker that happens to match the "video" token.
+ *  Falls back to the full pool when the catalog has no generator for the
+ *  query, so NYRA/search never goes empty. */
 function generatorOnlyPool(pool: Site[], tokens: string[]): Site[] {
   const wantsGenerator = tokens.some((t) => ["generator", "generators", "generate", "generating", "generation"].includes(t));
+  if (!wantsGenerator) return pool;
   const wantsImage = tokens.some((t) => ["image", "images", "picture", "pictures", "photo", "photos", "art", "artwork"].includes(t));
-  if (!wantsGenerator || !wantsImage) return pool;
-  const gens = pool.filter(isImageGeneratorSite);
-  return gens.length > 0 ? gens : pool;
+  const wantsVideo = tokens.some((t) => ["video", "videos", "movie", "movies", "film", "films"].includes(t));
+  if (wantsImage && !wantsVideo) {
+    const gens = pool.filter(isImageGeneratorSite);
+    return gens.length > 0 ? gens : pool;
+  }
+  if (wantsVideo && !wantsImage) {
+    const gens = pool.filter(isVideoGeneratorSite);
+    return gens.length > 0 ? gens : pool;
+  }
+  return pool;
 }
 
 /** Search the catalog. Functional queries like "free coding websites" work:
