@@ -55,12 +55,17 @@ function videoIdOf(item: MediaItem): string | null {
 
 /** A video card that shows the real YouTube thumbnail first and only loads
  *  the iframe when tapped — the iframe on its own renders a black rectangle
- *  until it starts playing. Title is shown in full (wraps, never truncated). */
+ *  until it starts playing. Title is shown in full (wraps, never truncated).
+ *  Capped at 540px wide: the earlier full-bubble width made one card fill
+ *  ~470px of viewport height and dominate the conversation. Thumbnail is
+ *  maxresdefault (16:9) with an mqdefault (also 16:9) fallback — the old
+ *  hqdefault is 4:3, so it cropped inside the 16:9 frame. */
 function VideoCard({ item }: { item: MediaItem }) {
   const [playing, setPlaying] = useState(false);
   const videoId = videoIdOf(item);
+  const [thumb, setThumb] = useState(videoId ? `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg` : "");
   return (
-    <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+    <div className="mx-auto w-full max-w-[540px] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
       {item.kind === "video" && item.embedUrl && videoId && !playing ? (
         <button
           type="button"
@@ -68,7 +73,7 @@ function VideoCard({ item }: { item: MediaItem }) {
           className="relative block aspect-video w-full"
           aria-label={`Play ${item.title}`}
         >
-          <img src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`} alt="" loading="lazy" className="h-full w-full object-cover" />
+          <img src={thumb} alt="" loading="lazy" onError={() => { if (thumb.includes("maxresdefault")) setThumb(`https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`); }} className="h-full w-full object-cover" />
           <span className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
             <span className="flex h-14 w-14 items-center justify-center rounded-full bg-black/60 text-white">
               <PlayIcon size={22} />

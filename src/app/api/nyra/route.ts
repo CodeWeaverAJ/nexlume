@@ -131,29 +131,41 @@ async function videoLookup(query: string): Promise<MediaItem[]> {
 }
 
 async function newsLookup(query: string): Promise<MediaItem[]> {
-  // Google News RSS flakes from Workers egress (roughly 1 in 3 fails), so
-  // retry once before giving up — the honest "couldn't fetch" reply stays
-  // for a real failure.
-  for (let attempt = 0; attempt < 2; attempt++) {
-  try {
-    const res = await fetchWithTimeout(
-      `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=en-IN&gl=IN&ceid=IN:en`,
-      4000,
-      { headers: { "User-Agent": "NexLume-NYRA/1.0" } },
-    );
-    if (!res.ok) continue;
-    const xml = await res.text();
-    const items: MediaItem[] = [];
-    const blocks = xml.match(/<item>[\s\S]*?<\/item>/g) ?? [];
-    for (const b of blocks.slice(0, 3)) {
-      const title = decodeEntities(b.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? "");
-      const link = decodeEntities(b.match(/<link>([\s\S]*?)<\/link>/)?.[1] ?? "");
-      const desc = decodeEntities(b.match(/<description>([\s\S]*?)<\/description>/)?.[1] ?? "");
-      const source = decodeEntities(b.match(/<source[^>]*>([\s\S]*?)<\/source>/)?.[1] ?? "");
-      if (title && link) items.push({ kind: "news", title, url: link, snippet: desc.slice(0, 160) || undefined, source: source || "Google News" });
-    }
-    return items;
-  } catch { /* fall through and retry once */ }
+  // Google News RSS flakes from Workers egress (roughly 1 in 3 fails, and
+  // a retry from the same egress pool does not help — Google rate-limits
+  // Cloudflare's shared egress IPs), so fetch two alternate public RSS
+  // feeds in parallel and take the first source that answers. All three
+  // are free, keyless, and return real current items — verified live from
+  // this VM 6 Dec 2026: BBC 29 items, Times of India 46 items, both with
+  // today's pubDates. decodeEntities already strips CDATA wrappers, so
+  // BBC/TOI titles and links parse cleanly. The honest "couldn't fetch"
+  // reply stays for a real failure of every source.
+  const sources: { url: string; label: string }[] = [
+    { url: `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=en-IN&gl=IN&ceid=IN:en`, label: "Google News" },
+    { url: "https://feeds.bbci.co.uk/news/rss.xml", label: "BBC News" },
+    { url: "https://timesofindia.indiatimes.com/rssfeedstopstories.cms", label: "Times of India" },
+  ];
+  const results = await Promise.allSettled(
+    sources.map(async (s) => {
+      const res = await fetchWithTimeout(s.url, 4000, { headers: { "User-Agent": "NexLume-NYRA/1.0" } });
+      if (!res.ok) return [] as MediaItem[];
+      const xml = await res.text();
+      const blocks = xml.match(/<item>[\s\S]*?<\/item>/g) ?? [];
+      const items: MediaItem[] = [];
+      for (const b of blocks.slice(0, 6)) {
+        const title = decodeEntities(b.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? "");
+        const link = decodeEntities(b.match(/<link>([\s\S]*?)<\/link>/)?.[1] ?? "");
+        const desc = decodeEntities(b.match(/<description>([\s\S]*?)<\/description>/)?.[1] ?? "");
+        const source = decodeEntities(b.match(/<source[^>]*>([\s\S]*?)<\/source>/)?.[1] ?? "");
+        if (title && link) items.push({ kind: "news", title, url: link, snippet: desc.slice(0, 160) || undefined, source: source || s.label });
+      }
+      return items;
+    }),
+  );
+  // Prefer the Google search result (it matches the query); otherwise the
+  // first alternate feed that answered.
+  for (const r of results) {
+    if (r.status === "fulfilled" && r.value.length > 0) return r.value.slice(0, 3);
   }
   return [];
 }
