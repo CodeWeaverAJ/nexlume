@@ -127,6 +127,26 @@ function kindMismatch(site: Site, tokens: string[]): boolean {
   return false;
 }
 
+/** Dedicated image generators in the catalog: sites tagged "AI images" or
+ *  "Image generation" — Bing Image Creator and Leonardo AI. General
+ *  assistants that merely *can* generate images (Gemini, Copilot, Grok —
+ *  tagged "Chat"/"Images") are NOT dedicated generators. */
+function isImageGeneratorSite(site: Site): boolean {
+  return site.tags.some((t) => /ai images|image generation/i.test(t));
+}
+
+/** Generator intent: "image generator" / "generate an image" must return
+ *  dedicated image generators only — never a general chatbot that happens
+ *  to do images on the side. Falls back to the full pool when the catalog
+ *  has no generator for the query, so NYRA/search never goes empty. */
+function generatorOnlyPool(pool: Site[], tokens: string[]): Site[] {
+  const wantsGenerator = tokens.some((t) => ["generator", "generators", "generate", "generating", "generation"].includes(t));
+  const wantsImage = tokens.some((t) => ["image", "images", "picture", "pictures", "photo", "photos", "art", "artwork"].includes(t));
+  if (!wantsGenerator || !wantsImage) return pool;
+  const gens = pool.filter(isImageGeneratorSite);
+  return gens.length > 0 ? gens : pool;
+}
+
 /** Search the catalog. Functional queries like "free coding websites" work:
  *  "free" filters to free sites, section keywords boost the matching section. */
 export function searchSites(query: string, adultUnlocked: boolean, limit = 50): Site[] {
@@ -139,7 +159,7 @@ export function searchSites(query: string, adultUnlocked: boolean, limit = 50): 
     return pool0(freeOnly, adultUnlocked).slice(0, limit);
   }
   const sectionBoost = sectionBoostFor(tokens);
-  const pool = pool0(freeOnly, adultUnlocked).filter((s) => !kindMismatch(s, tokens));
+  const pool = generatorOnlyPool(pool0(freeOnly, adultUnlocked).filter((s) => !kindMismatch(s, tokens)), tokens);
   const scored = pool
     .map((s) => ({ s, score: scoreSite(s, tokens, sectionBoost) }))
     .filter((x) => x.score > 0)
@@ -167,7 +187,7 @@ export function matchSites(message: string, adultUnlocked: boolean, limit = 5): 
   const tokens = tokenize(message);
   if (tokens.length === 0) return [];
   const sectionBoost = sectionBoostFor(tokens);
-  const pool = visibleSites(adultUnlocked).filter((s) => !kindMismatch(s, tokens));
+  const pool = generatorOnlyPool(visibleSites(adultUnlocked).filter((s) => !kindMismatch(s, tokens)), tokens);
   return pool
     .map((s) => ({ s, score: scoreSite(s, tokens, sectionBoost) }))
     .filter((x) => x.score >= 5)

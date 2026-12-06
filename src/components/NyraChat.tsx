@@ -14,6 +14,55 @@ export type NyraMsg = { role: "user" | "nyra"; text: string; picks?: SiteLite[];
 
 const HISTORY_KEY = "nexlume:nyraHistory";
 
+/** YouTube videoId out of a media item (embed URL or watch URL). */
+function videoIdOf(item: MediaItem): string | null {
+  const fromEmbed = item.embedUrl?.match(/\/embed\/([A-Za-z0-9_-]{11})/)?.[1];
+  if (fromEmbed) return fromEmbed;
+  try {
+    const v = new URL(item.url).searchParams.get("v");
+    if (v && /^[A-Za-z0-9_-]{11}$/.test(v)) return v;
+  } catch { /* not a watch URL — no thumbnail available */ }
+  return null;
+}
+
+/** A video card that shows the real YouTube thumbnail first and only loads
+ *  the iframe when tapped — the iframe on its own renders a black rectangle
+ *  until it starts playing. Title is shown in full (wraps, never truncated). */
+function VideoCard({ item }: { item: MediaItem }) {
+  const [playing, setPlaying] = useState(false);
+  const videoId = videoIdOf(item);
+  return (
+    <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+      {item.kind === "video" && item.embedUrl && videoId && !playing ? (
+        <button
+          type="button"
+          onClick={() => setPlaying(true)}
+          className="relative block aspect-video w-full"
+          aria-label={`Play ${item.title}`}
+        >
+          <img src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`} alt="" loading="lazy" className="h-full w-full object-cover" />
+          <span className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-black/60 text-white">
+              <PlayIcon size={22} />
+            </span>
+          </span>
+        </button>
+      ) : item.kind === "video" && item.embedUrl ? (
+        <div className="aspect-video w-full">
+          <iframe src={playing ? `${item.embedUrl}?autoplay=1` : item.embedUrl} title={item.title} className="h-full w-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
+        </div>
+      ) : null}
+      <div className="p-2.5">
+        <p className="break-words text-sm font-semibold text-[var(--text)]">{item.title}</p>
+        {item.snippet && <p className="mt-0.5 break-words text-xs text-[var(--muted)]">{item.snippet}</p>}
+        <a href={item.url} target="_blank" rel="noopener noreferrer" className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)]">
+          {item.kind === "video" ? <><PlayIcon size={13} /> Watch on YouTube</> : <>{item.source ?? "Read more"} <ExternalIcon size={12} /></>}
+        </a>
+      </div>
+    </div>
+  );
+}
+
 export function NyraChat({ compact = false }: { compact?: boolean }) {
   const { t } = useLang();
   const GREETING = "Hey, I'm NYRA — your NexLume companion. Ask me for a website, a song to play, or today's news, and I'll find it for you.";
@@ -93,7 +142,10 @@ export function NyraChat({ compact = false }: { compact?: boolean }) {
       <div className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4">
         {messages.map((m, i) => (
           <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-            <div className={`min-w-0 max-w-[85%] ${m.role === "user" ? "bubble-user" : "bubble-nyra"}`}>
+            {/* Media messages get the full bubble width: a shrink-wrapped
+              * bubble sized itself to the short reply text, squeezing video
+              * cards into a ~300px column on wide screens. */}
+            <div className={`min-w-0 ${m.media && m.media.length > 0 ? "w-full max-w-[85%]" : "max-w-[85%]"} ${m.role === "user" ? "bubble-user" : "bubble-nyra"}`}>
               <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{m.text}</p>
               {m.picks && m.picks.length > 0 && (
                 <div className="mt-3 space-y-2">
@@ -114,20 +166,7 @@ export function NyraChat({ compact = false }: { compact?: boolean }) {
               {m.media && m.media.length > 0 && (
                 <div className="mt-3 space-y-3">
                   {m.media.map((item, j) => (
-                    <div key={j} className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
-                      {item.kind === "video" && item.embedUrl ? (
-                        <div className="aspect-video w-full">
-                          <iframe src={item.embedUrl} title={item.title} className="h-full w-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
-                        </div>
-                      ) : null}
-                      <div className="p-2.5">
-                        <p className="break-words text-sm font-semibold text-[var(--text)]">{item.title}</p>
-                        {item.snippet && <p className="mt-0.5 break-words text-xs text-[var(--muted)]">{item.snippet}</p>}
-                        <a href={item.url} target="_blank" rel="noopener noreferrer" className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)]">
-                          {item.kind === "video" ? <><PlayIcon size={13} /> Watch on YouTube</> : <>{item.source ?? "Read more"} <ExternalIcon size={12} /></>}
-                        </a>
-                      </div>
-                    </div>
+                    <VideoCard key={j} item={item} />
                   ))}
                 </div>
               )}

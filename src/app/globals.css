@@ -20,13 +20,17 @@ html.light {
   --accent: #7c3aed;
   --accent2: #0891b2;
 }
-html { scroll-behavior: smooth; }
+/* scroll-padding-top keeps every scroll target (fragment jumps, scroll
+ * restoration after navigation) clear of the sticky header — scroll-margin
+ * alone only covers fragment jumps, which is why a heading could still
+ * end up half-hidden under the header in some views. */
+html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
 /* No horizontal page scroll on phones: a wide element must never push the
  * header, nav or floating button off-screen or shift tap coordinates. */
 html, body { overflow-x: clip; }
 img { max-width: 100%; }
 /* Sticky header must not hide a heading when jumping to a section/page. */
-main h1, main h2, main section[id] { scroll-margin-top: 5.5rem; }
+main h1, main h2, main section[id] { scroll-margin-top: 6rem; }
 body { background: var(--bg); color: var(--text); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 ::selection { background: #8b5cf6; color: #fff; }
 
