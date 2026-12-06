@@ -10,7 +10,7 @@ import { SiteLogo } from "./SiteLogo";
 
 /** Canonical site detail: back link to the section, main card with a
  *  64px tile, 24/30px title, section link + Free/Paid (+ red 18+ chip),
- *  the bookmark button on its OWN row, cyan badge chip, description,
+ *  the bookmark button on its OWN row, tinted badge pill, description,
  *  tag pills, and Visit / New on / Search-on-site actions. Below:
  *  "Similar websites" — up to 6 from the same section. */
 export function SiteDetailBody({ site, related, sectionTitle }: { site: SiteLite; related: SiteLite[]; sectionTitle: string }) {
@@ -47,7 +47,7 @@ export function SiteDetailBody({ site, related, sectionTitle }: { site: SiteLite
         </div>
 
         {site.badgeText && (
-          <p className="mt-3"><span className="rounded-md bg-[var(--cyan)] px-2 py-0.5 text-xs font-bold text-black">{site.badgeText}</span></p>
+          <p className="mt-3"><span className="pill pill-free">{site.badgeText}</span></p>
         )}
         <p className="mt-3 max-w-2xl leading-relaxed text-[var(--muted)]">{site.desc}</p>
         {site.tags.length > 0 && (
