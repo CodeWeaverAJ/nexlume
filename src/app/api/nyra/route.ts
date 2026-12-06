@@ -5,7 +5,7 @@ import type { Site } from "../../../lib/catalog";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-type MediaItem = { kind: "video" | "news"; title: string; url: string; embedUrl?: string; snippet?: string; source?: string };
+type MediaItem = { kind: "video" | "news"; title: string; url: string; embedUrl?: string; snippet?: string; source?: string; thumbnailUrl?: string; thumbRatio?: "16:9" | "4:3" };
 
 const FREEMODEL_URL = "https://freemodel.in/v1/chat/completions";
 const PRIMARY_MODEL = "claude-haiku-5.5";
@@ -117,9 +117,9 @@ async function youtubeScrapeLookup(query: string): Promise<MediaItem[]> {
 
 async function videoLookup(query: string): Promise<MediaItem[]> {
   const fromInvidious = await invidiousLookup(query);
-  if (fromInvidious.length > 0) return fromInvidious;
+  if (fromInvidious.length > 0) return attachThumbnails(fromInvidious);
   const fromScrape = await youtubeScrapeLookup(query);
-  if (fromScrape.length > 0) return fromScrape;
+  if (fromScrape.length > 0) return attachThumbnails(fromScrape);
   // Fallback: a YouTube search-link card (no invented URLs).
   return [{
     kind: "video",
@@ -128,6 +128,61 @@ async function videoLookup(query: string): Promise<MediaItem[]> {
     snippet: "Video search was unavailable, so here is the YouTube search for it.",
     source: "YouTube",
   }];
+}
+
+/** YouTube videoId out of a media item (embed URL or watch URL). */
+function videoIdOf(item: MediaItem): string | null {
+  const fromEmbed = item.embedUrl?.match(/\/embed\/([A-Za-z0-9_-]{11})/)?.[1];
+  if (fromEmbed) return fromEmbed;
+  try {
+    const v = new URL(item.url).searchParams.get("v");
+    if (v && /^[A-Za-z0-9_-]{11}$/.test(v)) return v;
+  } catch { /* not a watch URL — no thumbnail available */ }
+  return null;
+}
+
+/** Resolve a working thumbnail for a videoId, server-side. YouTube has no
+ *  maxresdefault for some videos (e.g. Bohemian Rhapsody fJ9rUzIMcZQ and
+ *  Faded Live mIxlvVlOIS0: maxres 404, mqdefault 200 — verified with curl
+ *  6 Dec 2026) and serves a 120x90 grey placeholder as the 404 body, so a
+ *  client-side onError alone cannot be trusted: with SSR the <img> can fail
+ *  before React hydrates, so the error fires with no listener attached, and
+ *  on some edges the placeholder even arrives with a 200. Resolve it here,
+ *  where the status is observable, and send the working URL to the client —
+ *  the client keeps its own onError chain only as a second layer. Order:
+ *  maxresdefault (16:9) -> mqdefault (16:9) -> hqdefault (4:3, letterboxed
+ *  by the client inside the 16:9 frame). HEAD checks run in parallel, so
+ *  the whole lookup costs about one round trip. */
+async function resolveThumbnail(videoId: string): Promise<{ url: string; ratio: "16:9" | "4:3" } | null> {
+  const candidates = [
+    { url: `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`, ratio: "16:9" as const },
+    { url: `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`, ratio: "16:9" as const },
+    { url: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`, ratio: "4:3" as const },
+  ];
+  const checks = await Promise.allSettled(
+    candidates.map(async (c) => {
+      try {
+        const res = await fetchWithTimeout(c.url, 1500, { method: "HEAD" });
+        return res.ok ? c : null;
+      } catch { return null; }
+    }),
+  );
+  for (const r of checks) {
+    if (r.status === "fulfilled" && r.value) return r.value;
+  }
+  return null;
+}
+
+async function attachThumbnails(items: MediaItem[]): Promise<MediaItem[]> {
+  const resolved = await Promise.all(
+    items.map(async (item) => {
+      const videoId = videoIdOf(item);
+      if (!videoId) return item;
+      const thumb = await resolveThumbnail(videoId);
+      return thumb ? { ...item, thumbnailUrl: thumb.url, thumbRatio: thumb.ratio } : item;
+    }),
+  );
+  return resolved;
 }
 
 async function newsLookup(query: string): Promise<MediaItem[]> {

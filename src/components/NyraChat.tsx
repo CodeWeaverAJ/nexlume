@@ -9,7 +9,7 @@ import { AdultUnlockModal } from "./AdultGate";
 import { SiteLogo, clampWords } from "./SiteLogo";
 import type { SiteLite } from "./SiteCard";
 
-export type MediaItem = { kind: "video" | "news"; title: string; url: string; embedUrl?: string; snippet?: string; source?: string };
+export type MediaItem = { kind: "video" | "news"; title: string; url: string; embedUrl?: string; snippet?: string; source?: string; thumbnailUrl?: string; thumbRatio?: "16:9" | "4:3" };
 export type NyraMsg = { role: "user" | "nyra"; text: string; picks?: SiteLite[]; media?: MediaItem[] };
 
 const HISTORY_KEY = "nexlume:nyraHistory";
@@ -57,23 +57,55 @@ function videoIdOf(item: MediaItem): string | null {
  *  the iframe when tapped — the iframe on its own renders a black rectangle
  *  until it starts playing. Title is shown in full (wraps, never truncated).
  *  Capped at 540px wide: the earlier full-bubble width made one card fill
- *  ~470px of viewport height and dominate the conversation. Thumbnail is
- *  maxresdefault (16:9) with an mqdefault (also 16:9) fallback — the old
- *  hqdefault is 4:3, so it cropped inside the 16:9 frame. */
-function VideoCard({ item }: { item: MediaItem }) {
-  const [playing, setPlaying] = useState(false);
+ *  ~470px of viewport height and dominate the conversation.
+ *  Thumbnail: the server resolves a working URL (maxresdefault -> mqdefault
+ *  -> hqdefault) and sends it as item.thumbnailUrl — the client trusts that
+ *  first, because a client-only onError is unreliable: with SSR the <img>
+ *  can fail before React hydrates, so the error fires with no listener, and
+ *  on some YouTube edges the grey placeholder even arrives with a 200. The
+ *  onError chain below is only a second layer, plus a mount check for an
+ *  image that already failed before hydration (complete + naturalWidth 0).
+ *  hqdefault is 4:3, so it is letterboxed (object-contain on black) inside
+ *  the 16:9 frame instead of being stretched or cropped.
+ *  Playback: `playing` is owned by the parent (NyraChat), one key for the
+ *  whole chat — starting a card unmounts any other card's iframe, so two
+ *  videos can never play at once. */
+function VideoCard({ item, playing, onPlay }: { item: MediaItem; playing: boolean; onPlay: () => void }) {
   const videoId = videoIdOf(item);
-  const [thumb, setThumb] = useState(videoId ? `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg` : "");
+  // Candidate thumbnails, best first: the server-resolved one, then the
+  // full chain (deduped). The index advances on error / failed mount.
+  const candidates = useRef<{ url: string; ratio: "16:9" | "4:3" }[]>([]);
+  if (candidates.current.length === 0 && videoId) {
+    const chain: { url: string; ratio: "16:9" | "4:3" }[] = [
+      { url: `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`, ratio: "16:9" },
+      { url: `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`, ratio: "16:9" },
+      { url: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`, ratio: "4:3" },
+    ];
+    candidates.current = item.thumbnailUrl
+      ? [{ url: item.thumbnailUrl, ratio: item.thumbRatio ?? "16:9" }, ...chain.filter((c) => c.url !== item.thumbnailUrl)]
+      : chain;
+  }
+  const [thumbIdx, setThumbIdx] = useState(0);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const thumb = candidates.current[thumbIdx];
+  // If the image already failed before hydration, onError never fires —
+  // catch that here and step to the next candidate.
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth === 0 && thumbIdx < candidates.current.length - 1) {
+      setThumbIdx((i) => i + 1);
+    }
+  }, [thumbIdx]);
   return (
     <div className="mx-auto w-full max-w-[540px] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
       {item.kind === "video" && item.embedUrl && videoId && !playing ? (
         <button
           type="button"
-          onClick={() => setPlaying(true)}
+          onClick={onPlay}
           className="relative block aspect-video w-full"
           aria-label={`Play ${item.title}`}
         >
-          <img src={thumb} alt="" loading="lazy" onError={() => { if (thumb.includes("maxresdefault")) setThumb(`https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`); }} className="h-full w-full object-cover" />
+          <img ref={imgRef} src={thumb?.url ?? ""} alt="" loading="lazy" onError={() => { if (thumbIdx < candidates.current.length - 1) setThumbIdx((i) => i + 1); }} className={`h-full w-full bg-black ${thumb?.ratio === "4:3" ? "object-contain" : "object-cover"}`} />
           <span className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
             <span className="flex h-14 w-14 items-center justify-center rounded-full bg-black/60 text-white">
               <PlayIcon size={22} />
@@ -82,7 +114,7 @@ function VideoCard({ item }: { item: MediaItem }) {
         </button>
       ) : item.kind === "video" && item.embedUrl ? (
         <div className="aspect-video w-full">
-          <iframe src={playing ? `${item.embedUrl}?autoplay=1` : item.embedUrl} title={item.title} className="h-full w-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
+          <iframe src={`${item.embedUrl}?autoplay=1`} title={item.title} className="h-full w-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
         </div>
       ) : null}
       <div className="p-2.5">
@@ -114,6 +146,11 @@ export function NyraChat({ compact = false }: { compact?: boolean }) {
   const [typing, setTyping] = useState(false);
   const [locked, setLocked] = useState(() => (typeof window === "undefined" ? true : !isAdultUnlocked()));
   const [showUnlock, setShowUnlock] = useState(false);
+  // The one video currently playing, as "messageIndex:itemIndex" — starting
+  // a card unmounts any other card's iframe, so two videos can never play
+  // at once (both soundtracks overlapping was a real bug: Faded kept
+  // playing while Bohemian Rhapsody started).
+  const [playingKey, setPlayingKey] = useState<string | null>(null);
 
   const endRef = useRef<HTMLDivElement>(null);
   useEffect(() => { lsSet(HISTORY_KEY, messages.slice(-40)); }, [messages]);
@@ -165,7 +202,7 @@ export function NyraChat({ compact = false }: { compact?: boolean }) {
           *  is still one tap. */}
         <button
           type="button"
-          onClick={() => setMessages([{ role: "nyra", text: GREETING }])}
+          onClick={() => { setMessages([{ role: "nyra", text: GREETING }]); setPlayingKey(null); }}
           className="inline-flex shrink-0 items-center rounded-full border border-[var(--border)] px-2 py-1 text-[11px] font-semibold text-[var(--muted)] hover:text-[var(--text)]"
           title="Clear this chat"
         >
@@ -208,9 +245,10 @@ export function NyraChat({ compact = false }: { compact?: boolean }) {
               )}
               {m.media && m.media.length > 0 && (
                 <div className="mt-3 space-y-3">
-                  {m.media.map((item, j) => (
-                    <VideoCard key={j} item={item} />
-                  ))}
+                  {m.media.map((item, j) => {
+                    const key = `${i}:${j}`;
+                    return <VideoCard key={j} item={item} playing={playingKey === key} onPlay={() => setPlayingKey(key)} />;
+                  })}
                 </div>
               )}
             </div>
