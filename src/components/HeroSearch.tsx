@@ -16,14 +16,17 @@ const TRENDING_CHIPS = [
   { slug: "google-news", label: "Top news" },
 ];
 
-/* Canonical rotating placeholders, 2600ms. */
+/* Canonical rotating placeholder examples, 2600ms — the original's
+ * animated overlay: the input's placeholder attribute stays empty and
+ * this overlay floats over the empty box, cycling until typing makes
+ * it vanish. Curly quotes and trailing … exactly as in the original. */
 const PLACEHOLDERS = [
   "Search anything across NexLume…",
-  "Try free horror manga…",
-  "Try AI that makes videos…",
-  "Try live cricket scores…",
-  "Try learn Python for free…",
-  "Try trending anime…",
+  "Try “free horror manga”…",
+  "Try “AI that makes videos”…",
+  "Try “live cricket scores”…",
+  "Try “learn Python for free”…",
+  "Try “trending anime”…",
 ];
 
 type Dot = { x: number; y: number; s: number; c: string };
@@ -65,10 +68,12 @@ export function HeroSearch() {
   const resultsRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
 
+  // The overlay cycles only while the box is empty — typing stops it.
   useEffect(() => {
+    if (q !== "") return;
     const id = setInterval(() => setPh((p) => (p + 1) % PLACEHOLDERS.length), 2600);
     return () => clearInterval(id);
-  }, []);
+  }, [q]);
   useEffect(() => {
     fetch("/api/catalog")
       .then((r) => r.json())
@@ -147,9 +152,17 @@ export function HeroSearch() {
       <form onSubmit={(e) => { e.preventDefault(); go(q); }}
         className="flex items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 shadow-[0_1px_2px_rgb(4_2_12/0.5),0_10px_28px_-14px_rgb(4_2_12/0.75)] focus-within:border-[var(--accent)] focus-within:shadow-[0_0_0_3px_rgb(139_92_246/0.16)]">
         <SearchIcon size={19} className="shrink-0 text-[var(--muted)]" />
-        <input value={q} onChange={(e) => { setQ(e.target.value); if (results) setResults(null); }} placeholder={PLACEHOLDERS[ph]}
-          onFocus={() => setFocused(true)}
-          aria-label={t("search")} className="min-w-0 flex-1 bg-transparent text-[var(--text)] outline-none placeholder:text-[var(--muted)] min-h-[48px] sm:min-h-[56px]" />
+        <div className="relative min-w-0 flex-1">
+          <input value={q} onChange={(e) => { setQ(e.target.value); if (results) setResults(null); }} placeholder=""
+            onFocus={() => setFocused(true)}
+            aria-label={t("search")} className="w-full min-w-0 bg-transparent text-[var(--text)] outline-none min-h-[48px] sm:min-h-[56px]" />
+          {q === "" && (
+            <span key={ph} aria-hidden="true"
+              className="ph-cycle pointer-events-none absolute inset-y-0 left-0 flex items-center truncate text-[var(--muted)]">
+              {PLACEHOLDERS[ph]}
+            </span>
+          )}
+        </div>
         <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label={t("categories")}
           className="hidden max-w-[11rem] shrink-0 truncate rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2 py-2 text-sm text-[var(--text)] sm:block">
           <option value="all">All categories</option>
@@ -307,7 +320,7 @@ export function HeroSearch() {
           )}
         </div>
       )}
-      <style>{`@keyframes particleBurst { from { transform: translate(-50%, -50%) scale(1); opacity: 1; } to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0); opacity: 0; } }`}</style>
+      <style>{`@keyframes particleBurst { from { transform: translate(-50%, -50%) scale(1); opacity: 1; } to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0); opacity: 0; } } .ph-cycle { animation: phCycle 450ms ease; } @keyframes phCycle { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }`}</style>
     </div>
   );
 }

@@ -420,6 +420,7 @@
           "fresh": "https://www.netflix.com/browse",
           "search": "https://www.google.com/search?q=site%3Anetflix.com+{q}",
           "desc": "The biggest subscription streamer — originals, films and series in every language. Paid, no free tier.",
+          "dailyWhy": "The biggest subscription streamer, with originals and films in every language. It's paid only — worth it if you'll actually watch regularly.",
           "tags": [
             "Streaming",
             "Originals",
@@ -870,6 +871,7 @@
           "fresh": "https://www.wattpad.com/stories/new",
           "search": "https://www.wattpad.com/search/{q}",
           "desc": "Free original stories and fanfiction by millions of writers, updated chapter by chapter.",
+          "dailyWhy": "Free original stories and fanfiction from millions of writers, updated chapter by chapter. Many published novels and films started here.",
           "tags": [
             "Stories",
             "Fanfiction"
@@ -923,6 +925,7 @@
           "fresh": "https://www.goodreads.com/book/popular_by_date",
           "search": "https://www.goodreads.com/search?q={q}",
           "desc": "Ratings and reviews for any book — check it before you start, and track your reading.",
+          "dailyWhy": "Ratings and reviews for any book, plus a way to track your own reading. Check it before starting a 600-page commitment.",
           "tags": [
             "Ratings",
             "Reviews"
@@ -1115,6 +1118,7 @@
           "fresh": "https://asurascans.com/",
           "search": "https://www.google.com/search?q=site%3Aasurascans.com+{q}",
           "desc": "High-quality fan translations of Korean manhwa — action, murim and fantasy hits, free to read in English.",
+          "dailyWhy": "High-quality fan translations of Korean manhwa — action, murim and fantasy hits, free in English. Updates are fast and the translations read well.",
           "tags": [
             "Manhwa",
             "English",
@@ -1379,6 +1383,7 @@
           "fresh": "https://f-droid.org/en/packages/",
           "search": "https://search.f-droid.org/?q={q}",
           "desc": "A store of free, open-source Android apps — no ads, no tracking, install the APKs straight from here.",
+          "dailyWhy": "A store of free, open-source Android apps — no ads, no tracking. For privacy-minded users, it's the Play Store alternative that respects you.",
           "tags": [
             "Android",
             "Open source",
@@ -1439,6 +1444,7 @@
           "fresh": "https://www.bbc.com/news",
           "search": "https://www.bbc.co.uk/search?q={q}",
           "desc": "World news, explainers and live coverage from the BBC.",
+          "dailyWhy": "World news, explainers and live coverage from the BBC. Calm, broad and reliable for the big stories.",
           "tags": [
             "World",
             "Live"
@@ -1456,6 +1462,7 @@
           "fresh": "https://www.reuters.com/world/",
           "search": "https://www.reuters.com/search/news?query={q}",
           "desc": "Fast, factual wire reporting — often the first source other outlets copy.",
+          "dailyWhy": "Fast, factual wire reporting — often the first source other outlets copy. When news is breaking, Reuters is usually closest to the facts.",
           "tags": [
             "World",
             "Business"
@@ -1530,6 +1537,7 @@
           "fresh": "https://en.wikipedia.org/wiki/Main_Page",
           "search": "https://en.wikipedia.org/wiki/Special:Search?search={q}",
           "desc": "The free encyclopedia — the fastest first answer on almost any topic.",
+          "dailyWhy": "The free encyclopedia — the fastest first answer on almost any topic. Start here, then follow its references deeper.",
           "tags": [
             "Reference",
             "Free"
@@ -1865,6 +1873,7 @@
           "fresh": "https://www.allrecipes.com/",
           "search": "https://www.allrecipes.com/search?q={q}",
           "desc": "Millions of home-cook recipes with ratings — search by ingredient and make it yourself.",
+          "dailyWhy": "Millions of home-cook recipes with ratings — search by the ingredients you already have. Real people's cooking, tested in real kitchens.",
           "tags": [
             "Recipes",
             "Cooking",
@@ -1890,6 +1899,7 @@
           "fresh": "https://www.skyscanner.com/",
           "search": "https://www.google.com/search?q=site%3Askyscanner.com+{q}",
           "desc": "Compare flight prices across airlines and sites to find the cheapest dates to fly.",
+          "dailyWhy": "Compare flight prices across airlines and sites to find the cheapest dates to fly. Flexible-date search is where the real savings hide.",
           "tags": [
             "Flights",
             "Compare",
@@ -2005,6 +2015,7 @@
           "fresh": "https://www.moneycontrol.com/",
           "search": "https://www.google.com/search?q=site%3Amoneycontrol.com+{q}",
           "desc": "Indian stock markets live — NSE, BSE, mutual funds, and business news as it happens.",
+          "dailyWhy": "Indian stock markets live — NSE, BSE, mutual funds and business news as it happens. The daily dashboard for Indian investors.",
           "tags": [
             "Stocks",
             "India",

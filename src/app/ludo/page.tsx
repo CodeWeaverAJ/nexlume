@@ -50,8 +50,8 @@ const YARD_CIRCLES = new Set([
 export default function LudoPage() {
   const [progress, setProgress] = useState<LudoProgress>(() => (typeof window === "undefined" ? { laps: 0, discovered: [], badges: [], gamesPlayed: 0 } : getLudo()));
   const [pos, setPos] = useState(0);
-  // Refs so the delayed roll (and the star bonus re-roll) always move from
-  // the token's real position, not a stale render closure.
+  // Refs so the delayed roll always moves from the token's real position,
+  // not a stale render closure.
   const posRef = useRef(0);
   const lapsRef = useRef(typeof window === "undefined" ? 0 : getLudo().laps);
   const [message, setMessage] = useState("Roll the dice to start. Every landing discovers a real site.");
@@ -65,7 +65,6 @@ export default function LudoPage() {
   const [lapSites, setLapSites] = useState<SiteLite[]>([]);
   const [lapBadge, setLapBadge] = useState<{ lap: number; sites: SiteLite[] } | null>(null);
   const [discoveredSites, setDiscoveredSites] = useState<SiteLite[]>([]);
-  const bonusChain = useRef(0);
   const { face, tumble } = useDiceTumble(560);
 
   useEffect(() => {
@@ -126,29 +125,23 @@ export default function LudoPage() {
       setAdultBlocked(true);
       setMessage("Adult square — locked. Unlock Adults Only (18+) to discover a site here.");
       setPhase("idle");
-      bonusChain.current = 0;
       return;
     }
     setAdultBlocked(false);
     if (STAR.has(at)) {
-      setMessage("Star square! A random site from the whole hub — and you get a bonus roll.");
+      // The original's exact note. It promises a "bonus roll", but the
+      // original grants no automatic re-roll — the star only widens the
+      // discovery pool to the whole hub, and the player taps Roll again
+      // manually, exactly as on any square.
+      setMessage("Star square! This discovery comes from anywhere in the hub — and you get a bonus roll.");
       revealSite("all");
-      // The bonus roll is real, not just text: roll again automatically.
-      if (bonusChain.current < 3) {
-        bonusChain.current += 1;
-        setPhase("idle");
-        setTimeout(() => doRoll(), 900);
-      } else {
-        bonusChain.current = 0;
-        setPhase("idle");
-      }
+      setPhase("idle");
       return;
     }
     if (GIFT.has(at)) {
       setMessage("Gift square! A hidden gem — a site that is not a top pick.");
       revealSite("gift");
       setPhase("idle");
-      bonusChain.current = 0;
       return;
     }
     const sec = sectionForCell(at);
@@ -165,7 +158,6 @@ export default function LudoPage() {
       setMessage(`You rolled ${value} and moved to square ${at + 1}.`);
     }
     setPhase("idle");
-    bonusChain.current = 0;
   }
 
   function doRoll() {
@@ -203,7 +195,6 @@ export default function LudoPage() {
             });
             setMessage(`Lap ${newLaps} complete — you went all the way round the board! Discovery badge earned.`);
             setPhase("idle");
-            bonusChain.current = 0;
             return;
           }
           resolveLanding(at, value);

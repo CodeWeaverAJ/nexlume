@@ -8,7 +8,7 @@ import { SiteLogo, clampWords } from "./SiteLogo";
 
 export type SiteLite = {
   slug: string; name: string; home: string; fresh: string; search: string;
-  desc: string; tags: string[]; free: boolean; badge: string; badgeText: string;
+  desc: string; dailyWhy?: string; tags: string[]; free: boolean; badge: string; badgeText: string;
   init: string; sectionId: string;
 };
 

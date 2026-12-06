@@ -128,7 +128,9 @@ function DayPanel({ day, index, active, refCb }: { day: DayPick; index: number; 
         {day.sectionTitle} · {day.site.free ? "Free" : "Paid / store"}
         {day.site.sectionId === "adult" && <span className="ml-2 rounded-md bg-[#dc2626] px-1.5 py-0.5 text-xs font-black text-white">18+</span>}
       </p>
-      <p className="mt-2 text-[var(--muted)]">{day.site.desc}</p>
+      {/* The original's hand-written two-sentence DAILY_WHY note when one
+          exists for this site, falling back to the catalog description. */}
+      <p className="mt-2 text-[var(--muted)]">{day.site.dailyWhy ?? day.site.desc}</p>
       <div className="mt-4 flex flex-wrap gap-2">
         <a href={day.site.home} target="_blank" rel="noopener noreferrer" onClick={() => recordClick(day.site.slug)}
           className="btn-primary min-h-12 px-6">Visit {day.site.name} →</a>

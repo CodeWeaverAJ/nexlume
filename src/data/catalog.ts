@@ -4,7 +4,7 @@ import catalogJson from "./catalog.json";
 
 export type Site = {
   slug: string; name: string; home: string; fresh: string; search: string;
-  desc: string; tags: string[]; free: boolean; badge: string; badgeText: string;
+  desc: string; dailyWhy?: string; tags: string[]; free: boolean; badge: string; badgeText: string;
   init: string; sectionId: string;
 };
 export type Section = { id: string; title: string; blurb: string; sites: Site[] };
