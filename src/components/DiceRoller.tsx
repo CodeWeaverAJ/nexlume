@@ -94,7 +94,10 @@ export function DiceRoller({ initialSection, showLudoLink = true }: { initialSec
           Rolling in {sectionTitle(initialSection)} — <Link href="/discover" className="underline">roll from everything instead</Link>
         </p>
       )}
-      <label className="mb-4 inline-flex items-center gap-2 text-sm text-[var(--text)]">
+      {/* Free-only toggle on its own line, so the big Roll button gets
+        *  a full line to itself — on phones the two sat side by side
+        *  and the row looked cramped. */}
+      <label className="mb-4 flex items-center justify-center gap-2 text-sm text-[var(--text)]">
         <input type="checkbox" checked={freeOnly} onChange={(e) => setFreeOnly(e.target.checked)} className="h-4 w-4 accent-[#8b5cf6]" />
         Free sites only
       </label>
@@ -144,7 +147,7 @@ export function DiceRoller({ initialSection, showLudoLink = true }: { initialSec
             <DiceIcon size={30} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block font-display text-xl font-extrabold text-[var(--text)]">Play Ludo Discovery -&gt;</span>
+            <span className="block font-display text-xl font-extrabold text-[var(--text)]">Play Ludo Discovery →</span>
             <span className="mt-0.5 block text-sm leading-snug text-[var(--muted)]">
               The dice as a board game: roll around the Ludo board, every square lands you on a new website to discover. Finish a lap, earn a Discovery badge.
             </span>

@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useLang } from "../../components/LangProvider";
 import { DiceRoller } from "../../components/DiceRoller";
 import { DiceIcon } from "../../components/Icons";
+import { SectionIcon } from "../../components/SectionIcon";
 import { DiceFace } from "../../components/DiceFace";
 import { isAdultUnlocked } from "../../lib/store";
 
@@ -42,9 +43,12 @@ function DiscoverInner() {
           {sections.map((s) => (
             <button key={s.id} type="button" onClick={() => router.push(`/discover?section=${s.id}`)}
               className={`card card-hover flex items-center justify-between gap-2 p-4 text-left ${activeSection === s.id ? "border-[var(--accent)]" : ""}`}>
-              <span>
-                <span className="block font-semibold text-[var(--text)]">{s.title}</span>
-                <span className="text-xs text-[var(--muted)]">{`${s.count} sites`}</span>
+              <span className="flex items-center gap-2.5">
+                <span className="text-[var(--accent)]"><SectionIcon id={s.id} size={19} /></span>
+                <span>
+                  <span className="block font-semibold text-[var(--text)]">{s.title}</span>
+                  <span className="text-xs text-[var(--muted)]">{`${s.count} sites`}</span>
+                </span>
               </span>
               {activeSection === s.id
                 ? <DiceFace value={6} size={24} idle />

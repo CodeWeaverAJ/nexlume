@@ -58,7 +58,7 @@ export function SiteCard({ site, tilt = false }: { site: SiteLite; tilt?: boolea
       {(site.badgeText || !site.free) && (
         <div className="flex flex-wrap gap-1.5">
           {site.badgeText && (
-            <span className="rounded-md bg-[var(--cyan)] px-2 py-0.5 text-xs font-bold text-black">{site.badgeText}</span>
+            <span className="pill pill-free">{site.badgeText}</span>
           )}
           {!site.free && (
             <span className="rounded-md border border-[var(--border)] px-2 py-0.5 text-xs font-bold text-[var(--muted)]">Paid / store</span>

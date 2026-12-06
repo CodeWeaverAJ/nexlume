@@ -56,7 +56,6 @@ export function UseCaseContent({ title, blurb, icon, entries, total }: {
         <p className="mt-2 text-sm text-[var(--muted)]">
           {`Showing ${shown.length} of ${total} sites`}
           {freeOnly ? " · Free only" : ""}{bookmarkedOnly ? " · Bookmarked only" : ""}
-          {shown.length === total ? " — every site here already matches, so the list looks the same" : ""}
         </p>
       </div>
 

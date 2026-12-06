@@ -133,7 +133,7 @@ function DayPanel({ day, index, active, refCb }: { day: DayPick; index: number; 
       <p className="mt-2 text-[var(--muted)]">{day.site.dailyWhy ?? day.site.desc}</p>
       <div className="mt-4 flex flex-wrap gap-2">
         <a href={day.site.home} target="_blank" rel="noopener noreferrer" onClick={() => recordClick(day.site.slug)}
-          className="btn-primary min-h-12 px-6">Visit {day.site.name} →</a>
+          className="btn-primary min-h-12 whitespace-nowrap px-6">Visit {day.site.name} →</a>
         <Link href={`/website/${day.site.slug}`} className="btn-ghost min-h-12 px-4">Details</Link>
         <button type="button" onClick={() => setSaved(toggleBookmark(day.site.slug).includes(day.site.slug))}
           className="btn-ghost min-h-12 px-4">{saved ? "Bookmarked" : "Bookmark"}</button>

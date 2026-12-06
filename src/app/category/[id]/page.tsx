@@ -4,21 +4,12 @@ import { sections, sectionById, codingSites, novelGroups, aiGroups, ADULT_SECTIO
 import { AdultGate } from "../../../components/AdultGate";
 import { AdultCategoryContent } from "../../../components/AdultContent";
 import { CategoryContent } from "../../../components/CategoryContent";
-import { BotIcon, FilmIcon, MusicIcon, BookIcon, GameIcon, GridIcon, NewsIcon, GradIcon, GlobeIcon, TrendIcon, SparkleIcon, CodeIcon, LockIcon, CompassIcon } from "../../../components/Icons";
+import { BookIcon, CodeIcon, LockIcon } from "../../../components/Icons";
+import { SectionIcon } from "../../../components/SectionIcon";
 
 export function generateStaticParams() {
   return [...sections.map((s) => ({ id: s.id })), { id: "coding" }];
 }
-
-const SECTION_ICONS: Record<string, React.ReactNode> = {
-  ai: <BotIcon size={28} />, movies: <FilmIcon size={28} />, music: <MusicIcon size={28} />,
-  anime: <BookIcon size={28} />, books: <BookIcon size={28} />, novels: <BookIcon size={28} />,
-  manga: <BookIcon size={28} />, manhwa: <BookIcon size={28} />, manhua: <BookIcon size={28} />,
-  games: <GameIcon size={28} />, software: <GridIcon size={28} />, news: <NewsIcon size={28} />,
-  learn: <GradIcon size={28} />, shopping: <GridIcon size={28} />, sports: <TrendIcon size={28} />,
-  food: <CompassIcon size={28} />, travel: <GlobeIcon size={28} />, jobs: <TrendIcon size={28} />,
-  images: <SparkleIcon size={28} />, downloads: <CompassIcon size={28} />, adult: <LockIcon size={28} />,
-};
 
 export default async function CategoryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -86,7 +77,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ id: s
     <CategoryContent
       title={section.title}
       blurb={section.blurb}
-      icon={SECTION_ICONS[id] ?? <CompassIcon size={28} />}
+      icon={<SectionIcon id={section.id} size={28} />}
       rollHref={`/discover?section=${section.id}`}
       rollLabel={`Roll in ${section.title}`}
       total={section.sites.length}

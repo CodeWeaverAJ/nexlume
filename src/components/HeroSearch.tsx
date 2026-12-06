@@ -262,7 +262,7 @@ export function HeroSearch() {
       {/* Canonical popular row. */}
       <p className="mt-3 text-center text-sm text-[var(--muted)]">
         Popular: AI · Gaming · Design · Coding&nbsp;&nbsp;|&nbsp;&nbsp;
-        <Link href="/freya" className="font-semibold text-[var(--lavender)] hover:underline">Meet Freya -&gt;</Link>
+        <Link href="/freya" className="whitespace-nowrap font-semibold text-[var(--lavender)] hover:underline">Meet Freya →</Link>
       </p>
 
       {/* Inline search results panel. */}

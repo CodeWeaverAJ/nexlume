@@ -33,8 +33,7 @@ export function CategoryContent({
     : `${total} sites in this category`;
   const liveLine = `Showing ${shownSites.length} of ${total} sites`
     + (freeOnly ? " · Free only" : "")
-    + (bookmarkedOnly ? " · Bookmarked only" : "")
-    + (shownSites.length === total ? " — every site here already matches, so the list looks the same" : "");
+    + (bookmarkedOnly ? " · Bookmarked only" : "");
 
   return (
     <div className="space-y-6 pt-6">

@@ -8,10 +8,7 @@ import { DiceRoller } from "../components/DiceRoller";
 import { SectionDice } from "../components/SectionDice";
 import { T } from "../components/LangProvider";
 import { LockIcon, SparkleIcon, CompassIcon, DiceIcon, BookIcon, CodeIcon, NexMark, StarIcon, BotIcon, TrendIcon, ClockIcon, GridIcon, GradIcon, FilmIcon } from "../components/Icons";
-
-const SECTION_ICONS: Record<string, React.ReactNode> = {
-  ai: <SparkleIcon size={20} />, movies: <CompassIcon size={20} />, music: <CompassIcon size={20} />,
-};
+import { SectionIcon } from "../components/SectionIcon";
 
 const USE_CASE_ICONS: Record<string, React.ReactNode> = {
   sparkle: <SparkleIcon size={22} />, grad: <GradIcon size={22} />, code: <CodeIcon size={22} />,
@@ -106,7 +103,7 @@ export default function Home() {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {sections.map((s) => (
             <Link key={s.id} href={`/category/${s.id}`} className="card card-hover group p-4">
-              <span className="mb-2 inline-flex text-[var(--accent)]">{SECTION_ICONS[s.id] ?? <BookIcon size={20} />}</span>
+            <span className="mb-2 inline-flex text-[var(--accent)]"><SectionIcon id={s.id} size={20} /></span>
               <span className="block font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">{s.title}</span>
               <span className="mt-0.5 block text-xs text-[var(--muted)]">{`${s.sites.length} sites`}</span>
               <span className="mt-1 block text-xs text-[var(--muted)] line-clamp-2">{s.blurb}</span>

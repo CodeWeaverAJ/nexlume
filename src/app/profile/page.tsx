@@ -123,12 +123,11 @@ export default function ProfilePage() {
               )}
             </p>
             <p className="mt-4 text-xs leading-relaxed text-[var(--muted)]">
-              One-tap “Sign in with Google” isn&apos;t available yet — it needs a registered Google sign-in app,
-              which NexLume doesn&apos;t have. Any email works for an account here, Gmail included.
+              Google sign-in isn&apos;t available yet — any email works for an account here, Gmail included.
             </p>
             <p className="mt-2 text-xs leading-relaxed text-[var(--muted)]">
-              No account needed to browse — login is only for personal bookmarks. Your password is stored only as a
-              salted hash, never in plain text. Accounts live on this device for now; cloud sync is coming.
+              No account needed to browse — signing in only saves your bookmarks. Your password is never
+              stored in plain text, and accounts currently live on this device.
             </p>
           </>
         )}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { publicSections, codingSites } from "../../lib/catalog";
-import { LockIcon, BookIcon, CodeIcon } from "../../components/Icons";
+import { LockIcon, CodeIcon } from "../../components/Icons";
+import { SectionIcon } from "../../components/SectionIcon";
 
 export default function CategoriesPage() {
   const sections = publicSections(false);
@@ -14,7 +15,7 @@ export default function CategoriesPage() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {sections.map((s) => (
           <Link key={s.id} href={`/category/${s.id}`} className="card card-hover group p-4">
-            <span className="mb-2 inline-flex text-[var(--accent)]"><BookIcon size={20} /></span>
+            <span className="mb-2 inline-flex text-[var(--accent)]"><SectionIcon id={s.id} size={20} /></span>
             <span className="block font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">{s.title}</span>
             <span className="mt-0.5 block text-xs text-[var(--muted)]">{`${s.sites.length} sites`}</span>
             <span className="mt-1 block text-xs text-[var(--muted)] line-clamp-2">{s.blurb}</span>

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useLang, LANGS } from "./LangProvider";
 import { currentSession, currentDisplayName, signOut } from "../lib/auth";
 import { CompassIcon, GridIcon, SparkleIcon, TrendIcon, BookmarkIcon, UserIcon, SunIcon, MoonIcon, HomeIcon, DiceIcon, MenuIcon, XIcon, ChevronRightIcon, BookIcon, NexMark, NyraMark } from "./Icons";
+import { SectionIcon } from "./SectionIcon";
 
 type SectionMeta = { id: string; title: string; count: number };
 
@@ -131,7 +132,7 @@ export function Header() {
                 ← {t("categories")}
               </button>
               {sections.length === 0 && <p className="px-3 py-2 text-sm text-[var(--muted)]">Loading…</p>}
-              {sections.map((s) => menuItem(`/category/${s.id}`, s.title, <BookIcon size={18} />, `${s.count} sites`))}
+              {sections.map((s) => menuItem(`/category/${s.id}`, s.title, <SectionIcon id={s.id} size={18} />, `${s.count} sites`))}
             </div>
           )}
         </div>
