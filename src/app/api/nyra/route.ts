@@ -21,13 +21,13 @@ const FALLBACK_MODEL = "deepseek-v4.1-flash-1017";
 // still fails from production Cloudflare Workers (live /api/nyra returned
 // the search-link fallback in 1.9s, i.e. the fetch failed fast, not a
 // timeout — the instance evidently blocks Cloudflare egress IPs), so the
-// route must not depend on Invidious alone. Second source is YouTube's own
-// Innertube search API (public WEB client key, no account, no secret),
-// verified live from the VM: "faded alan walker" -> 60ItHLz5WEA first.
-// Piped APIs were all dead too (521/502/timeout), lemnoslife timed out.
+// route must not depend on Invidious alone. Second source is a KEYLESS
+// scrape of youtube.com/results (no API key of any kind, nothing secret):
+// the page embeds ytInitialData with videoRenderer items, verified live
+// from the VM — "faded alan walker" -> 60ItHLz5WEA first. Piped APIs were
+// all dead too (521/502/timeout), lemnoslife timed out. No key is stored
+// anywhere in this file.
 const INVIDIOUS = ["https://yt.chocolatemoo53.com"];
-// Public YouTube WEB client key (used by open-source clients; not a secret).
-const INNERTUBE_URL = "https://www.youtube.com/youtubei/v1/search?key=AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8";
 
 const VIDEO_WORDS = ["play", "listen", "song", "music", "video", "watch", "sing", "tune", "track"];
 const NEWS_WORDS = ["news", "headline", "headlines", "latest news", "breaking", "what happened", "today's news"];
@@ -87,40 +87,39 @@ async function invidiousLookup(query: string): Promise<MediaItem[]> {
   return [];
 }
 
-function innertubeVideos(data: unknown, out: { videoId?: string; title?: string; author?: string }[]): void {
-  if (Array.isArray(data)) { for (const x of data) innertubeVideos(x, out); return; }
-  if (!data || typeof data !== "object") return;
-  const d = data as Record<string, unknown>;
-  const vr = d.videoRenderer as { videoId?: string; title?: { runs?: { text?: string }[] }; longBylineText?: { runs?: { text?: string }[] } } | undefined;
-  if (vr?.videoId) {
-    out.push({
-      videoId: vr.videoId,
-      title: (vr.title?.runs ?? []).map((r) => r.text ?? "").join(""),
-      author: (vr.longBylineText?.runs ?? []).map((r) => r.text ?? "").join(""),
-    });
-  }
-  for (const v of Object.values(d)) innertubeVideos(v, out);
+function unescapeJsonText(s: string): string {
+  try { return JSON.parse(`"${s}"`); } catch { return s; }
 }
 
-async function innertubeLookup(query: string): Promise<MediaItem[]> {
+// Keyless fallback: scrape youtube.com/results and read the videoRenderer
+// items out of the embedded page data. No key, no account, nothing secret.
+// Verified against a real results page: "faded alan walker" gives
+// 60ItHLz5WEA / Alan Walker - Faded first, then the lyrics and live versions.
+async function youtubeScrapeLookup(query: string): Promise<MediaItem[]> {
   try {
-    const res = await fetchWithTimeout(INNERTUBE_URL, 6000, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "User-Agent": "NexLume-NYRA/1.0" },
-      body: JSON.stringify({ context: { client: { clientName: "WEB", clientVersion: "2.20240111.09.00" } }, query }),
-    });
+    const res = await fetchWithTimeout(
+      `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`,
+      6000,
+      { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36", "Accept-Language": "en-US,en;q=0.9" } },
+    );
     if (!res.ok) return [];
+    const html = await res.text();
+    if (!html.includes("ytInitialData")) return [];
+    const re = /"videoRenderer":\{"videoId":"([A-Za-z0-9_-]{11})"[\s\S]{0,4000}?"title":\{"runs":\[\{"text":"((?:[^"\\]|\\.)*)"[\s\S]{0,3000}?"longBylineText":\{"runs":\[\{"text":"((?:[^"\\]|\\.)*)"/g;
     const found: { videoId?: string; title?: string; author?: string }[] = [];
-    innertubeVideos(await res.json(), found);
-    return found.map(toMediaItem).filter((m): m is MediaItem => !!m).slice(0, 3);
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(html)) && found.length < 3) {
+      found.push({ videoId: m[1], title: unescapeJsonText(m[2]), author: unescapeJsonText(m[3]) });
+    }
+    return found.map(toMediaItem).filter((x): x is MediaItem => !!x);
   } catch { return []; }
 }
 
 async function videoLookup(query: string): Promise<MediaItem[]> {
   const fromInvidious = await invidiousLookup(query);
   if (fromInvidious.length > 0) return fromInvidious;
-  const fromInnertube = await innertubeLookup(query);
-  if (fromInnertube.length > 0) return fromInnertube;
+  const fromScrape = await youtubeScrapeLookup(query);
+  if (fromScrape.length > 0) return fromScrape;
   // Fallback: a YouTube search-link card (no invented URLs).
   return [{
     kind: "video",
