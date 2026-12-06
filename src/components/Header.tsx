@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLang, LANGS } from "./LangProvider";
 import { currentSession } from "../lib/auth";
-import { CompassIcon, GridIcon, SparkleIcon, TrendIcon, BookmarkIcon, UserIcon, ChatIcon, SunIcon, MoonIcon, HomeIcon, DiceIcon, MenuIcon, XIcon, ChevronRightIcon, BookIcon } from "./Icons";
+import { CompassIcon, GridIcon, SparkleIcon, TrendIcon, BookmarkIcon, UserIcon, SunIcon, MoonIcon, HomeIcon, DiceIcon, MenuIcon, XIcon, ChevronRightIcon, BookIcon, NexMark, NyraMark } from "./Icons";
 
 type SectionMeta = { id: string; title: string; count: number };
 
@@ -16,10 +16,16 @@ export function Header() {
   const [sections, setSections] = useState<SectionMeta[]>([]);
   // Read at render: Header re-renders on every navigation (usePathname), so
   // the signed-in ring refreshes right after login/logout without an effect.
-  const signedIn = typeof window !== "undefined" && Boolean(currentSession());
+  const session = typeof window !== "undefined" ? currentSession() : null;
+  const signedIn = Boolean(session);
 
   // Close the menu on every navigation.
   useEffect(() => { setMenuOpen(false); setMenuLevel("root"); }, [pathname]);
+  // Tell the floating NYRA button to hide while the phone menu is open
+  // (canonical: the launcher is not shown while the menu is open).
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("nexlume:menu", { detail: { open: menuOpen } }));
+  }, [menuOpen]);
   // Load the section list once, the first time the menu opens.
   useEffect(() => {
     if (!menuOpen || sections.length > 0) return;
@@ -29,8 +35,9 @@ export function Header() {
       .catch(() => {});
   }, [menuOpen, sections.length]);
 
+  // Canonical desktop nav: bold, dim, active = white + accent underline.
   const link = (href: string, label: string, icon: ReactNode) => (
-    <Link key={href} href={href} className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm ${pathname === href ? "bg-[var(--surface2)] text-[var(--text)]" : "text-[var(--muted)] hover:text-[var(--text)]"}`}>
+    <Link key={href} href={href} className={`flex items-center gap-1.5 px-2 py-1.5 text-sm font-bold ${pathname === href ? "text-white underline decoration-[var(--accent)] decoration-2 underline-offset-8" : "text-[var(--dim)] hover:text-[var(--text)]"}`}>
       {icon}<span className="hidden lg:inline">{label}</span>
     </Link>
   );
@@ -42,27 +49,28 @@ export function Header() {
     </Link>
   );
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur">
-      <div className="mx-auto flex min-w-0 max-w-7xl items-center gap-1.5 px-3 py-3 sm:gap-2 sm:px-4">
-        {/* Hamburger — mobile only, like the Muse version. */}
+    <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--nav)] backdrop-blur">
+      <div className="mx-auto flex h-[60px] min-w-0 max-w-[1200px] items-center gap-1.5 px-3 sm:gap-2 sm:px-4 lg:h-[72px]">
+        {/* Hamburger — mobile only. */}
         <button
           type="button"
           onClick={() => { setMenuOpen((v) => !v); setMenuLevel("root"); }}
           aria-label={menuOpen ? "Close menu" : "Menu"}
           aria-expanded={menuOpen}
-          className="shrink-0 rounded-full border border-[var(--border)] p-2 text-[var(--muted)] hover:text-[var(--text)] md:hidden"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border)] text-[var(--muted)] hover:text-[var(--text)] md:hidden"
         >
           {menuOpen ? <XIcon size={18} /> : <MenuIcon size={18} />}
         </button>
         <Link href="/" className="mr-1 flex min-w-0 shrink-0 items-center gap-2">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)] font-black text-white">N</span>
-          <span className="truncate text-lg font-black tracking-wide text-[var(--text)]">NEXLUME</span>
+          <NexMark size={28} />
+          <span className="font-display truncate text-base font-black uppercase tracking-[0.05em] text-[var(--text)] sm:text-lg">Nexlume</span>
         </Link>
         <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
           {link("/discover", t("discover"), <CompassIcon size={16} />)}
           {link("/categories", t("categories"), <GridIcon size={16} />)}
           {link("/category/ai", t("aiTools"), <SparkleIcon size={16} />)}
           {link("/#trending", t("trending"), <TrendIcon size={16} />)}
+          {link("/ludo", t("ludo"), <DiceIcon size={16} />)}
           {link("/bookmarks", t("bookmarks"), <BookmarkIcon size={16} />)}
         </nav>
         <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
@@ -71,20 +79,26 @@ export function Header() {
             {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
           </select>
           <button type="button" onClick={toggleTheme} aria-label={theme === "dark" ? t("lightMode") : t("darkMode")}
-            className="shrink-0 rounded-full border border-[var(--border)] p-2 text-[var(--muted)] hover:text-[var(--text)]">
+            className="hidden shrink-0 rounded-full border border-[var(--border)] p-2 text-[var(--muted)] hover:text-[var(--text)] min-[400px]:block">
             {theme === "dark" ? <SunIcon size={16} /> : <MoonIcon size={16} />}
           </button>
-          <Link href="/nyra" className="btn-primary hidden items-center gap-1.5 px-3 py-1.5 text-sm md:inline-flex">
-            <ChatIcon size={16} /> {t("nyra")}
+          <Link href="/nyra" className="hidden items-center gap-1.5 rounded-xl bg-[var(--lavender)] px-3 py-1.5 text-sm font-extrabold text-black md:inline-flex">
+            <NyraMark size={20} /> <span className="max-[420px]:hidden">NYRA</span>
           </Link>
-          <Link href="/profile" aria-label={t("profile")}
-            className={`shrink-0 rounded-full border p-2 ${signedIn ? "border-[var(--accent)] text-[var(--accent)]" : "border-[var(--border)] text-[var(--muted)] hover:text-[var(--text)]"}`}>
-            <UserIcon size={16} />
-          </Link>
+          {signedIn ? (
+            <Link href="/profile" aria-label={t("profile")} title={session?.email ?? ""}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] font-black text-white">
+              {(session?.email ?? "A").charAt(0).toUpperCase()}
+            </Link>
+          ) : (
+            <Link href="/profile" className="font-display shrink-0 rounded-xl border border-[var(--accent)] px-3 py-1.5 text-sm font-extrabold text-[var(--text)] hover:bg-[var(--accent-soft)]">
+              {t("signIn")}
+            </Link>
+          )}
         </div>
       </div>
 
-      {/* Mobile menu — drill-down panel, like the Muse version. */}
+      {/* Mobile menu — drill-down panel. */}
       {menuOpen && (
         <div className="max-h-[calc(100dvh-60px)] overflow-y-auto border-t border-[var(--border)] bg-[var(--bg)] px-3 py-3 md:hidden">
           {menuLevel === "root" ? (
@@ -100,7 +114,7 @@ export function Header() {
               {menuItem("/#trending", t("trending"), <TrendIcon size={18} />)}
               {menuItem("/ludo", t("ludo"), <DiceIcon size={18} />)}
               {menuItem("/bookmarks", t("bookmarks"), <BookmarkIcon size={18} />)}
-              {menuItem("/nyra", t("chatWithNyra"), <ChatIcon size={18} />)}
+              {menuItem("/nyra", t("chatWithNyra"), <NyraMark size={18} />)}
               {menuItem("/suggest", t("suggestSite"), <BookIcon size={18} />)}
               {menuItem("/profile", signedIn ? t("profile") : t("signIn"), <UserIcon size={18} />)}
             </div>
@@ -122,18 +136,19 @@ export function Header() {
 export function MobileNav() {
   const { t } = useLang();
   const pathname = usePathname();
+  const signedIn = typeof window !== "undefined" && Boolean(currentSession());
   const items = [
     { href: "/", label: t("home"), icon: <HomeIcon size={20} /> },
     { href: "/discover", label: t("discover"), icon: <CompassIcon size={20} /> },
     { href: "/categories", label: t("categories"), icon: <GridIcon size={20} /> },
     { href: "/ludo", label: t("ludo"), icon: <DiceIcon size={20} /> },
-    { href: "/profile", label: t("profile"), icon: <UserIcon size={20} /> },
+    { href: "/profile", label: signedIn ? t("profile") : t("signIn"), icon: <UserIcon size={20} /> },
   ];
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[var(--bg)]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" aria-label="Mobile">
-      <div className="grid grid-cols-5">
+    <nav className="fixed inset-x-0 bottom-0 z-40 h-[52px] border-t border-[var(--border)] bg-[var(--bg)]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" aria-label="Mobile">
+      <div className="grid h-full grid-cols-5">
         {items.map((it) => (
-          <Link key={it.href} href={it.href} className={`flex min-w-0 flex-col items-center gap-0.5 px-1 py-2 text-[11px] ${pathname === it.href ? "text-[var(--accent)]" : "text-[var(--muted)]"}`}>
+          <Link key={it.href} href={it.href} className={`flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-[11px] ${pathname === it.href ? "bg-[var(--accent-soft)] text-[var(--accent)]" : "text-[var(--muted)]"}`}>
             {it.icon}<span className="truncate">{it.label}</span>
           </Link>
         ))}

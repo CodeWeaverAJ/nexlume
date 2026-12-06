@@ -9,6 +9,35 @@ function base(size: number, className: string | undefined, children: ReactNode, 
       className={className} aria-hidden="true">{children}</svg>
   );
 }
+/** NexMark — the original NexLume logo, inline SVG (no image file):
+ *  two vertical pillars + diagonal beam, violet gradient, cyan centre dot. */
+export const NexMark = ({ size = 28, className }: P) => (
+  <svg width={size} height={size} viewBox="0 0 48 48" className={className} aria-hidden="true">
+    <defs>
+      <linearGradient id="nexmark-g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#a78bfa" />
+        <stop offset="0.55" stopColor="#8b5cf6" />
+        <stop offset="1" stopColor="#6d28d9" />
+      </linearGradient>
+    </defs>
+    <rect x="9" y="9" width="7" height="30" rx="3.5" fill="url(#nexmark-g)" />
+    <rect x="32" y="9" width="7" height="30" rx="3.5" fill="url(#nexmark-g)" />
+    <line x1="12.5" y1="15.5" x2="35.5" y2="32.5" stroke="url(#nexmark-g)" strokeWidth="6.5" strokeLinecap="round" />
+    <circle cx="24" cy="24" r="2.6" fill="#22d3ee" />
+  </svg>
+);
+
+/** NyraMark — NYRA's abstract Y mark, deep purple #2a1548 on lavender. */
+export const NyraMark = ({ size = 20, className }: P) => (
+  <svg width={size} height={size} viewBox="0 0 48 48" fill="none" stroke="#2a1548" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <path d="M10 9 L24 25 L38 9" />
+    <path d="M24 25 V39" />
+  </svg>
+);
+
+export const ClockIcon = ({ size = 18, className }: P) => base(size, className, <><circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15.5 14" /></>);
+export const TrophyIcon = ({ size = 18, className }: P) => base(size, className, <><path d="M8 21h8" /><path d="M12 17v4" /><path d="M7 4h10v6a5 5 0 0 1-10 0z" /><path d="M7 6H4a2 2 0 0 0 2 4h1" /><path d="M17 6h3a2 2 0 0 1-2 4h-1" /></>);
+export const BotIcon = ({ size = 18, className }: P) => base(size, className, <><rect x="5" y="8" width="14" height="11" rx="2" /><path d="M12 8V4" /><circle cx="12" cy="4" r="1.2" fill="currentColor" stroke="none" /><circle cx="9" cy="13" r="1.1" fill="currentColor" stroke="none" /><circle cx="15" cy="13" r="1.1" fill="currentColor" stroke="none" /><line x1="9" y1="16" x2="15" y2="16" /></>);
 export const SearchIcon = ({ size = 18, className }: P) => base(size, className, <><circle cx="11" cy="11" r="7" /><line x1="21" y1="21" x2="16.5" y2="16.5" /></>);
 export const MenuIcon = ({ size = 18, className }: P) => base(size, className, <><line x1="4" y1="6" x2="20" y2="6" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="18" x2="20" y2="18" /></>);
 export const ChevronRightIcon = ({ size = 18, className }: P) => base(size, className, <><polyline points="9 5 16 12 9 19" /></>);

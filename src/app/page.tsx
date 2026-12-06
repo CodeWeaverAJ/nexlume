@@ -1,68 +1,97 @@
 import Link from "next/link";
-import { publicSections, featuredSites, recentlyAdded, sectionById, totalSites, codingSites, visibleSites } from "../lib/catalog";
+import { publicSections, featuredSites, recentlyAdded, sectionById, codingSites, visibleSites } from "../lib/catalog";
 import { SiteGrid, SiteCard } from "../components/SiteCard";
 import { HeroSearch } from "../components/HeroSearch";
 import { TrendingSection } from "../components/TrendingSection";
 import { T } from "../components/LangProvider";
-import { LockIcon, SparkleIcon, CompassIcon, DiceIcon, BookIcon, ChatIcon, CodeIcon } from "../components/Icons";
+import { LockIcon, SparkleIcon, CompassIcon, DiceIcon, BookIcon, ChatIcon, CodeIcon, NexMark, StarIcon, BotIcon, TrendIcon, ClockIcon, GridIcon } from "../components/Icons";
 
 const SECTION_ICONS: Record<string, React.ReactNode> = {
   ai: <SparkleIcon size={20} />, movies: <CompassIcon size={20} />, music: <CompassIcon size={20} />,
 };
+
+/** BackgroundBeams — the original hero's 6 SVG beams (violet + cyan
+ *  gradients, dash animation 15–24s); on phones only the first 3 show. */
+function HeroBeams() {
+  const beams: { d: string; g: string; w: number; dur: number; extra?: string }[] = [
+    { d: "M-20 70 C 240 10, 480 150, 760 70 S 1120 130, 1240 60", g: "url(#beam-violet)", w: 1.6, dur: 15 },
+    { d: "M-20 150 C 260 90, 520 210, 800 140 S 1140 200, 1240 140", g: "url(#beam-cyan)", w: 1.3, dur: 19 },
+    { d: "M-20 230 C 280 170, 540 290, 820 220 S 1160 280, 1240 220", g: "url(#beam-violet)", w: 1.5, dur: 22 },
+    { d: "M-20 310 C 300 250, 560 360, 840 300 S 1180 350, 1240 300", g: "url(#beam-cyan)", w: 1.1, dur: 17, extra: "hidden sm:block" },
+    { d: "M-20 380 C 320 330, 580 410, 860 360 S 1180 400, 1240 370", g: "url(#beam-violet)", w: 1.4, dur: 24, extra: "hidden sm:block" },
+    { d: "M-20 30 C 220 90, 500 0, 780 50 S 1100 10, 1240 40", g: "url(#beam-cyan)", w: 1.2, dur: 21, extra: "hidden sm:block" },
+  ];
+  return (
+    <div className="hero-beams" aria-hidden="true">
+      <svg viewBox="0 0 1200 420" preserveAspectRatio="none" fill="none">
+        <defs>
+          <linearGradient id="beam-violet" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#8b5cf6" />
+            <stop offset="1" stopColor="#c084fc" />
+          </linearGradient>
+          <linearGradient id="beam-cyan" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#22d3ee" />
+            <stop offset="1" stopColor="#8b5cf6" />
+          </linearGradient>
+        </defs>
+        {beams.map((b, i) => (
+          <path key={i} d={b.d} stroke={b.g} strokeWidth={b.w} className={b.extra ?? ""} style={{ animationDuration: `${b.dur}s` }} />
+        ))}
+      </svg>
+    </div>
+  );
+}
+
+/** Canonical section heading: 22px stroke glyph + Archivo extrabold h2. */
+function SectionHeading({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <h2 className="font-display flex items-center gap-2 text-2xl font-extrabold text-[var(--text)]">
+      <span className="text-[var(--accent)]">{icon}</span>{children}
+    </h2>
+  );
+}
 
 export default function Home() {
   const sections = publicSections(false);
   const featured = featuredSites(false);
   const recent = recentlyAdded(false);
   const ai = sectionById.get("ai")?.sites.slice(0, 6) ?? [];
-  const popular = ["ChatGPT", "YouTube", "MangaDex", "Royal Road", "Spotify", "GitHub"];
   return (
-    <div className="space-y-16 pt-6">
-      {/* Hero — the beams are a child layer, never the section itself:
-        *  the old `hero-beams` class on the section set pointer-events: none
-        *  on the whole hero, which made the Search button and recent-search
-        *  controls untappable on phones. */}
-      <section className="relative overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] px-4 py-14 text-center">
-        <div className="hero-beams" aria-hidden="true" />
+    <div className="space-y-12 pt-8 lg:space-y-[72px] lg:pt-10">
+      {/* Hero — centred, no card: radial violet wash + beams behind. */}
+      <section className="relative overflow-hidden px-4 py-10 text-center">
+        <div className="hero-glow" aria-hidden="true" />
+        <HeroBeams />
         <div className="relative flex flex-col items-center gap-5">
-          <h1 className="max-w-3xl text-4xl font-black leading-tight tracking-tight text-[var(--text)] sm:text-5xl">
+          <NexMark size={54} />
+          <h1 className="font-display brand-gradient max-w-3xl text-[38px] font-black leading-tight tracking-tight sm:text-5xl lg:text-[56px]">
             <T k="heroTitle" />
           </h1>
           <p className="max-w-xl text-[var(--muted)]"><T k="heroSubtitle" /></p>
           <HeroSearch />
-          <div className="flex flex-wrap items-center justify-center gap-2 text-sm">
-            <span className="text-[var(--muted)]"><T k="popular" />:</span>
-            {popular.map((name) => (
-              <Link key={name} href={`/search?q=${encodeURIComponent(name)}`} className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-3 py-1 text-[var(--text)] hover:border-[var(--accent)]">{name}</Link>
-            ))}
-          </div>
-          <Link href="/nyra" className="btn-ghost mt-1 inline-flex items-center gap-2 px-4 py-2 text-sm">
-            <ChatIcon size={16} /> <T k="meetNyra" />
-          </Link>
-          <p className="text-xs text-[var(--muted)]">{totalSites} websites · 21 sections · Made by AJ</p>
         </div>
       </section>
 
       {/* Explore Categories */}
       <section id="categories" aria-label="Categories">
-        <h2 className="mb-1 text-2xl font-bold text-[var(--text)]"><T k="categories" /></h2>
+        <div className="mb-1"><SectionHeading icon={<GridIcon size={22} />}><T k="categories" /></SectionHeading></div>
         <p className="mb-5 text-sm text-[var(--muted)]">Browse every section. Adults Only stays locked until you unlock it for this visit.</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {sections.map((s) => (
-            <Link key={s.id} href={`/category/${s.id}`} className="card group p-4">
+            <Link key={s.id} href={`/category/${s.id}`} className="card card-hover group p-4">
               <span className="mb-2 inline-flex text-[var(--accent)]">{SECTION_ICONS[s.id] ?? <BookIcon size={20} />}</span>
               <span className="block font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">{s.title}</span>
               <span className="mt-0.5 block text-xs text-[var(--muted)]">{`${s.sites.length} sites`}</span>
               <span className="mt-1 block text-xs text-[var(--muted)] line-clamp-2">{s.blurb}</span>
             </Link>
           ))}
-          <Link href="/category/coding" className="card group p-4">
+          <Link href="/category/coding" className="card card-hover group p-4">
             <span className="mb-2 inline-flex text-[var(--accent)]"><CodeIcon size={20} /></span>
             <span className="block font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">Coding</span>
             <span className="mt-0.5 block text-xs text-[var(--muted)]">{`${codingSites.length} sites`}</span>
             <span className="mt-1 block text-xs text-[var(--muted)] line-clamp-2">A curated collection for developers — chat and code assistants, learning platforms, and dev tools.</span>
           </Link>
-          <Link href="/category/adult" className="card group p-4">
+          <Link href="/category/adult" className="card card-hover group p-4">
             <span className="mb-2 inline-flex text-red-400"><LockIcon size={20} /></span>
             <span className="block font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">Adults Only</span>
             <span className="mt-0.5 block text-xs text-[var(--muted)]">18+ · Locked</span>
@@ -73,7 +102,7 @@ export default function Home() {
 
       {/* Featured Websites */}
       <section aria-label="Featured">
-        <h2 className="mb-5 text-2xl font-bold text-[var(--text)]"><T k="featured" /></h2>
+        <div className="mb-5"><SectionHeading icon={<StarIcon size={22} />}><T k="featured" /></SectionHeading></div>
         <SiteGrid sites={featured.slice(0, 6)} />
       </section>
 
@@ -81,8 +110,8 @@ export default function Home() {
       <section aria-label="Discover AI">
         <div className="mb-5 flex items-end justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-bold text-[var(--text)]"><T k="discoverAi" /></h2>
-            <p className="text-sm text-[var(--muted)]">Chat, write, code and create with AI tools.</p>
+            <SectionHeading icon={<BotIcon size={22} />}><T k="discoverAi" /></SectionHeading>
+            <p className="mt-1 text-sm text-[var(--muted)]">Chat, write, code and create with AI tools.</p>
           </div>
           <Link href="/category/ai" className="btn-ghost shrink-0 px-3 py-1.5 text-sm">See all AI tools</Link>
         </div>
@@ -91,7 +120,7 @@ export default function Home() {
 
       {/* Meet NYRA */}
       <section aria-label="Meet NYRA" className="card flex flex-col items-center gap-5 p-8 text-center sm:flex-row sm:text-left">
-        <div className="nyra-orb" aria-hidden="true" />
+        <div className="nyra-orb" style={{ width: 84, height: 84 }} aria-hidden="true" />
         <div className="min-w-0 flex-1">
           <h2 className="text-2xl font-bold text-[var(--text)]">Meet NYRA</h2>
           <p className="mt-1 text-sm text-[var(--muted)]">
@@ -111,7 +140,7 @@ export default function Home() {
 
       {/* Recently Added */}
       <section aria-label="Recently added">
-        <h2 className="mb-1 text-2xl font-bold text-[var(--text)]"><T k="recentlyAdded" /></h2>
+        <div className="mb-1"><SectionHeading icon={<ClockIcon size={22} />}><T k="recentlyAdded" /></SectionHeading></div>
         <p className="mb-5 text-sm text-[var(--muted)]">The newest sites added to NexLume.</p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {recent.map((s) => <SiteCard key={s.slug} site={s} />)}
