@@ -16,10 +16,11 @@ const HISTORY_KEY = "nexlume:nyraHistory";
 
 export function NyraChat({ compact = false }: { compact?: boolean }) {
   const { t } = useLang();
+  const GREETING = "Hey, I'm NYRA — your NexLume companion. Ask me for a website, a song to play, or today's news, and I'll find it for you.";
   const [messages, setMessages] = useState<NyraMsg[]>(() => {
-    if (typeof window === "undefined") return [{ role: "nyra", text: "Hey, I'm NYRA — your NexLume companion. Ask me for a website, a song to play, or today's news, and I'll find it for you." }];
+    if (typeof window === "undefined") return [{ role: "nyra", text: GREETING }];
     const saved = lsGet<NyraMsg[]>(HISTORY_KEY, []);
-    return saved.length > 0 ? saved : [{ role: "nyra", text: "Hey, I'm NYRA — your NexLume companion. Ask me for a website, a song to play, or today's news, and I'll find it for you." }];
+    return saved.length > 0 ? saved : [{ role: "nyra", text: GREETING }];
   });
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
@@ -70,6 +71,14 @@ export function NyraChat({ compact = false }: { compact?: boolean }) {
           *  Unlocking is NOT a single tap: it opens the age-confirmation
           *  step (date of birth + explicit 18+ confirmation). Locking again
           *  is still one tap. */}
+        <button
+          type="button"
+          onClick={() => setMessages([{ role: "nyra", text: GREETING }])}
+          className="inline-flex shrink-0 items-center rounded-full border border-[var(--border)] px-2 py-1 text-[11px] font-semibold text-[var(--muted)] hover:text-[var(--text)]"
+          title="Clear this chat"
+        >
+          Clear
+        </button>
         <button
           type="button"
           onClick={() => { if (locked) { setShowUnlock(true); } else { setAdultUnlocked(false); setLocked(true); } }}

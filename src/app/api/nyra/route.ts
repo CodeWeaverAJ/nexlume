@@ -10,11 +10,24 @@ type MediaItem = { kind: "video" | "news"; title: string; url: string; embedUrl?
 const FREEMODEL_URL = "https://freemodel.in/v1/chat/completions";
 const PRIMARY_MODEL = "claude-haiku-5.5";
 const FALLBACK_MODEL = "deepseek-v4.1-flash-1017";
-// Verified live 6 Dec 2026 from this VM: yt.chocolatemoo53.com returns real
-// results (Alan Walker — Faded, videoId 60ItHLz5WEA; Bohemian Rhapsody,
-// fJ9rUzIMcZQ). The old instances are dead: nadeko.net "Endpoint disabled",
-// yewtu.be serves a browser-challenge page. Keep them only as last fallbacks.
-const INVIDIOUS = ["https://yt.chocolatemoo53.com", "https://inv.nadeko.net", "https://yewtu.be"];
+// Video search, in order. Verified live 6 Dec 2026 from this VM:
+// yt.chocolatemoo53.com returns real results (Alan Walker — Faded,
+// videoId 60ItHLz5WEA; Bohemian Rhapsody, fJ9rUzIMcZQ). It is the ONLY
+// public Invidious instance with its API enabled (api.invidious.io lists
+// exactly one); nadeko.net has api:false ("Endpoint disabled"), yewtu.be
+// serves a browser-challenge page, and every other known instance tested
+// (privacyredirect, datura, protokolla, projectsegfau, f5.si, puffyan) is
+// dead or captcha-gated — so they are NOT listed here. But chocolatemoo53
+// still fails from production Cloudflare Workers (live /api/nyra returned
+// the search-link fallback in 1.9s, i.e. the fetch failed fast, not a
+// timeout — the instance evidently blocks Cloudflare egress IPs), so the
+// route must not depend on Invidious alone. Second source is YouTube's own
+// Innertube search API (public WEB client key, no account, no secret),
+// verified live from the VM: "faded alan walker" -> 60ItHLz5WEA first.
+// Piped APIs were all dead too (521/502/timeout), lemnoslife timed out.
+const INVIDIOUS = ["https://yt.chocolatemoo53.com"];
+// Public YouTube WEB client key (used by open-source clients; not a secret).
+const INNERTUBE_URL = "https://www.youtube.com/youtubei/v1/search?key=AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8";
 
 const VIDEO_WORDS = ["play", "listen", "song", "music", "video", "watch", "sing", "tune", "track"];
 const NEWS_WORDS = ["news", "headline", "headlines", "latest news", "breaking", "what happened", "today's news"];
@@ -41,32 +54,78 @@ async function fetchWithTimeout(url: string, ms: number, init?: RequestInit): Pr
   }
 }
 
-async function videoLookup(query: string): Promise<MediaItem[]> {
+function toMediaItem(v: { videoId?: string; title?: string; author?: string }): MediaItem | null {
+  if (!v.videoId || !v.title) return null;
+  return {
+    kind: "video",
+    title: v.title,
+    url: `https://www.youtube.com/watch?v=${v.videoId}`,
+    embedUrl: `https://www.youtube-nocookie.com/embed/${v.videoId}`,
+    snippet: v.author ? `by ${v.author}` : undefined,
+    source: "YouTube",
+  };
+}
+
+async function invidiousLookup(query: string): Promise<MediaItem[]> {
   const q = encodeURIComponent(query);
-  for (const base of INVIDIOUS) {
-    try {
+  // All instances in parallel — sequential tries wasted up to 12s in
+  // production while each one failed. Take the first success, in list order.
+  const attempts = await Promise.allSettled(
+    INVIDIOUS.map(async (base) => {
       const res = await fetchWithTimeout(`${base}/api/v1/search?q=${q}&type=video`, 4000, {
-        headers: { "User-Agent": "NexLume-NYRA/1.0" },
+        headers: { "User-Agent": "NexLume-NYRA/1.0", Accept: "application/json" },
       });
-      if (!res.ok) continue;
+      if (!res.ok) return null;
       const data = (await res.json()) as { videoId?: string; title?: string; author?: string }[];
-      const items = (Array.isArray(data) ? data : []).filter((v) => v.videoId && v.title).slice(0, 3);
-      if (items.length === 0) continue;
-      return items.map((v) => ({
-        kind: "video" as const,
-        title: v.title!,
-        url: `https://www.youtube.com/watch?v=${v.videoId}`,
-        embedUrl: `https://www.youtube-nocookie.com/embed/${v.videoId}`,
-        snippet: v.author ? `by ${v.author}` : undefined,
-        source: "YouTube",
-      }));
-    } catch { /* try next instance */ }
+      const items = (Array.isArray(data) ? data : []).map(toMediaItem).filter((m): m is MediaItem => !!m).slice(0, 3);
+      return items.length > 0 ? items : null;
+    }),
+  );
+  for (const a of attempts) {
+    if (a.status === "fulfilled" && a.value) return a.value;
   }
+  return [];
+}
+
+function innertubeVideos(data: unknown, out: { videoId?: string; title?: string; author?: string }[]): void {
+  if (Array.isArray(data)) { for (const x of data) innertubeVideos(x, out); return; }
+  if (!data || typeof data !== "object") return;
+  const d = data as Record<string, unknown>;
+  const vr = d.videoRenderer as { videoId?: string; title?: { runs?: { text?: string }[] }; longBylineText?: { runs?: { text?: string }[] } } | undefined;
+  if (vr?.videoId) {
+    out.push({
+      videoId: vr.videoId,
+      title: (vr.title?.runs ?? []).map((r) => r.text ?? "").join(""),
+      author: (vr.longBylineText?.runs ?? []).map((r) => r.text ?? "").join(""),
+    });
+  }
+  for (const v of Object.values(d)) innertubeVideos(v, out);
+}
+
+async function innertubeLookup(query: string): Promise<MediaItem[]> {
+  try {
+    const res = await fetchWithTimeout(INNERTUBE_URL, 6000, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "User-Agent": "NexLume-NYRA/1.0" },
+      body: JSON.stringify({ context: { client: { clientName: "WEB", clientVersion: "2.20240111.09.00" } }, query }),
+    });
+    if (!res.ok) return [];
+    const found: { videoId?: string; title?: string; author?: string }[] = [];
+    innertubeVideos(await res.json(), found);
+    return found.map(toMediaItem).filter((m): m is MediaItem => !!m).slice(0, 3);
+  } catch { return []; }
+}
+
+async function videoLookup(query: string): Promise<MediaItem[]> {
+  const fromInvidious = await invidiousLookup(query);
+  if (fromInvidious.length > 0) return fromInvidious;
+  const fromInnertube = await innertubeLookup(query);
+  if (fromInnertube.length > 0) return fromInnertube;
   // Fallback: a YouTube search-link card (no invented URLs).
   return [{
     kind: "video",
     title: `Watch “${query}” on YouTube`,
-    url: `https://www.youtube.com/results?search_query=${q}`,
+    url: `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`,
     snippet: "Video search was unavailable, so here is the YouTube search for it.",
     source: "YouTube",
   }];

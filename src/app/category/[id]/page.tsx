@@ -54,7 +54,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ id: s
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-3xl font-black text-[var(--text)]">Novels</h1>
-            <p className="mt-2 max-w-2xl text-[var(--muted)]">Webnovels, light novels, fanfiction and audiobooks — four shelves, one section. Each site appears on one shelf only.</p>
+            <p className="mt-2 max-w-2xl text-[var(--muted)]">Webnovels, light novels, fanfiction, books and audiobooks — five shelves, one section. Each site appears on one shelf only.</p>
           </div>
           <Link href="/discover?section=novels" className="btn-ghost px-4 py-2 text-sm">
             <DiceIcon size={15} /> Roll in Novels
