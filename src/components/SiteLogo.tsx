@@ -2,11 +2,12 @@
 import { useState } from "react";
 import { faviconUrl, siteInitials } from "../lib/siteMeta";
 
-/** Real site logo with a deterministic-initials tile as fallback.
- *  The logo comes from Google's favicon service for the site's real home
- *  domain (verified live: real logo at 128px, 404 for unknown hosts).
- *  If it fails to load, initials computed from the name show instead —
- *  the same site always gets the same initials on every surface. */
+/** Real site logo in a clean circle: ONLY the site's own favicon, no
+ *  coloured tile behind it. The logo comes from Google's favicon service
+ *  for the site's real home domain (verified live: real logo at 128px,
+ *  404 for unknown hosts). If it fails to load, the site's initials show
+ *  in the same clean white circle — never a broken image or an empty
+ *  coloured box. */
 export function SiteLogo({ name, home, size = "md" }: { name: string; home: string; size?: "xs" | "sm" | "md" | "lg" | "xl" | "2xl" }) {
   const [failed, setFailed] = useState(false);
   const url = faviconUrl(home);
@@ -23,7 +24,7 @@ export function SiteLogo({ name, home, size = "md" }: { name: string; home: stri
     );
   }
   return (
-    <span className={`tile overflow-hidden bg-white ${cls}`} aria-hidden="true">
+    <span className={`tile overflow-hidden ${cls}`} aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={url}

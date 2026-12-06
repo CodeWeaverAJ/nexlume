@@ -84,8 +84,14 @@ button:active, a:active { transform: scale(0.98); }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; box-shadow: 0 1px 2px rgb(4 2 12 / .5), 0 10px 28px -14px rgb(4 2 12 / .75); transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
 .card:hover { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
 a.card:hover, .card-hover:hover { transform: translateY(-3px); }
-.tile { display: inline-flex; align-items: center; justify-content: center; height: 2.75rem; width: 2.75rem; flex-shrink: 0; border-radius: 0.75rem; background: linear-gradient(135deg, #8b5cf6, #6d28d9 60%, #22d3ee); color: #fff; font-weight: 800; font-size: 0.85rem; letter-spacing: 0.02em; }
-.tile-sm { height: 2rem; width: 2rem; font-size: 0.65rem; border-radius: 0.5rem; }
+/* Site logo circle: ONLY the site's own real favicon, in a clean round
+ * badge. No gradient, no coloured tile — a plain white disc (favicons are
+ * designed for light backgrounds, and dark logos stay legible on white)
+ * with a thin border so it reads on both themes. The initials fallback
+ * uses the same disc with dark-grey letters — neutral, professional,
+ * never cartoon. */
+.tile { display: inline-flex; align-items: center; justify-content: center; height: 2.75rem; width: 2.75rem; flex-shrink: 0; border-radius: 9999px; background: #ffffff; border: 1px solid var(--border); color: #4a4458; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.02em; }
+.tile-sm { height: 2rem; width: 2rem; font-size: 0.65rem; }
 .pill { display: inline-flex; align-items: center; border-radius: 9999px; padding: 0.15rem 0.6rem; font-size: 0.72rem; font-weight: 600; }
 .pill-free { background: rgba(34, 211, 238, 0.14); color: var(--accent2); }
 .pill-paid { background: rgba(139, 92, 246, 0.16); color: #c4b5fd; }
