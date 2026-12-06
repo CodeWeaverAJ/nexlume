@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useLang } from "./LangProvider";
 import { adjustMood, isAdultUnlocked, lsGet, lsSet, setAdultUnlocked } from "../lib/store";
-import { SendIcon, LockIcon, PlayIcon, ExternalIcon } from "./Icons";
+import { LockIcon, PlayIcon, ExternalIcon, NyraMark, XIcon } from "./Icons";
 import { AdultUnlockModal } from "./AdultGate";
 import { SiteLogo, clampWords } from "./SiteLogo";
 import type { SiteLite } from "./SiteCard";
@@ -39,8 +39,6 @@ function extractFacts(text: string, into: NyraFacts): boolean {
   }
   return changed;
 }
-
-const SUGGESTIONS = ["Play a song", "I'm bored", "Latest news", "Surprise me"];
 
 /** YouTube videoId out of a media item (embed URL or watch URL). */
 function videoIdOf(item: MediaItem): string | null {
@@ -128,19 +126,14 @@ function VideoCard({ item, playing, onPlay }: { item: MediaItem; playing: boolea
   );
 }
 
-export function NyraChat({ compact = false }: { compact?: boolean }) {
+export function NyraChat({ compact = false, onClose }: { compact?: boolean; onClose?: () => void }) {
   const { t } = useLang();
-  const GREETING = (() => {
-    if (typeof window === "undefined") return "Hey, I'm NYRA — your NexLume companion. Ask me for a website, a song to play, or today's news, and I'll find it for you.";
-    const facts = lsGet<NyraFacts>(FACTS_KEY, {});
-    return facts.name
-      ? `Hey ${facts.name}! Good to see you again. Ask me for a website, a song to play, or today's news, and I'll find it for you.`
-      : "Hey, I'm NYRA — your NexLume companion. Ask me for a website, a song to play, or today's news, and I'll find it for you.";
-  })();
+  // Canonical empty state: no seeded greeting message — when there are no
+  // messages the chat shows the centred orb + "Hi — ask me anything."
+  // (see the empty-state block in the message list below).
   const [messages, setMessages] = useState<NyraMsg[]>(() => {
-    if (typeof window === "undefined") return [{ role: "nyra", text: GREETING }];
-    const saved = lsGet<NyraMsg[]>(HISTORY_KEY, []);
-    return saved.length > 0 ? saved : [{ role: "nyra", text: GREETING }];
+    if (typeof window === "undefined") return [];
+    return lsGet<NyraMsg[]>(HISTORY_KEY, []);
   });
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
@@ -188,118 +181,202 @@ export function NyraChat({ compact = false }: { compact?: boolean }) {
     }
   }
 
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  function growInput() {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 132)}px`;
+  }
+
+  // When the keyboard opens on a phone, scroll the latest reply into view
+  // — otherwise the new answer sits hidden behind the keyboard.
+  function scrollToEnd() {
+    setTimeout(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 120);
+  }
+
   return (
-    <div className={`flex flex-col ${compact ? "h-[70vh]" : "h-[calc(100dvh-220px)] min-h-[480px]"}`}>
-      <div className="flex items-center gap-3 border-b border-[var(--border)] px-4 py-3">
-        <div className="nyra-orb nyra-orb-sm" aria-hidden="true" />
-        <div className="min-w-0 flex-1">
-          <p className="font-bold text-[var(--text)]">NYRA <span className="ml-1 rounded-full bg-[var(--surface2)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent)]">LIVE AI</span></p>
-          <p className="truncate text-xs text-[var(--muted)]">Your intelligent companion.</p>
-        </div>
-        {/* Small lock chip only — no big warning panel in chat.
-          *  Unlocking is NOT a single tap: it opens the age-confirmation
-          *  step (date of birth + explicit 18+ confirmation). Locking again
-          *  is still one tap. */}
-        <button
-          type="button"
-          onClick={() => { setMessages([{ role: "nyra", text: GREETING }]); setPlayingKey(null); }}
-          className="inline-flex shrink-0 items-center rounded-full border border-[var(--border)] px-2 py-1 text-[11px] font-semibold text-[var(--muted)] hover:text-[var(--text)]"
-          title="Clear this chat"
-        >
-          Clear
-        </button>
-        <button
-          type="button"
-          onClick={() => { if (locked) { setShowUnlock(true); } else { setAdultUnlocked(false); setLocked(true); } }}
-          className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-1 text-[11px] font-semibold ${locked ? "border-red-500/50 text-red-400" : "border-[var(--accent)] text-[var(--accent)]"}`}
-          title={locked ? "Adults Only is locked for this visit" : "Adults Only unlocked for this visit — tap to lock again"}
-        >
-          <LockIcon size={12} /> {locked ? "18+ locked" : "18+ unlocked"}
-        </button>
-        {showUnlock && <AdultUnlockModal onUnlocked={() => { setShowUnlock(false); setLocked(false); }} onClose={() => setShowUnlock(false)} />}
-      </div>
-
-      <div className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4">
-        {messages.map((m, i) => (
-          <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-            {/* Media messages get the full bubble width: a shrink-wrapped
-              * bubble sized itself to the short reply text, squeezing video
-              * cards into a ~300px column on wide screens. */}
-            <div className={`min-w-0 ${m.media && m.media.length > 0 ? "w-full max-w-[85%]" : "max-w-[85%]"} ${m.role === "user" ? "bubble-user" : "bubble-nyra"}`}>
-              <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{m.text}</p>
-              {m.picks && m.picks.length > 0 && (
-                <div className="mt-3 space-y-2">
-                  {m.picks.map((s) => (
-                    <div key={s.slug} className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2">
-                      <SiteLogo name={s.name} home={s.home} size="sm" />
-                      <span className="min-w-0 flex-1">
-                        <Link href={`/website/${s.slug}`} className="block truncate text-sm font-semibold text-[var(--text)] hover:text-[var(--accent)]">{s.name}</Link>
-                        <span className="block break-words text-xs text-[var(--muted)]">{clampWords(s.desc, 90)}</span>
-                      </span>
-                      <a href={s.home} target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-full bg-[var(--accent)] p-1.5 text-white" aria-label={`Visit ${s.name}`}>
-                        <ExternalIcon size={13} />
-                      </a>
-                    </div>
-                  ))}
-                </div>
-              )}
-              {m.media && m.media.length > 0 && (
-                <div className="mt-3 space-y-3">
-                  {m.media.map((item, j) => {
-                    const key = `${i}:${j}`;
-                    return <VideoCard key={j} item={item} playing={playingKey === key} onPlay={() => setPlayingKey(key)} />;
-                  })}
-                </div>
-              )}
-            </div>
+    <div className={`flex flex-col ${compact ? "h-[70dvh]" : "h-[calc(100dvh-125px-env(safe-area-inset-bottom))] min-h-[480px] lg:h-[calc(100dvh-72px)]"}`}>
+      {/* Canonical chat header: back arrow (full page) or NyraMark
+        * (floating), 42px orb, NYRA in lavender + LIVE AI chip, subtitle
+        * full width below, Clear pill only when messages exist, 18+ lock
+        * pill. Unlocking is NOT a single tap: it opens the age-confirmation
+        * step (date of birth + explicit 18+ confirmation). */}
+      <div className="border-b border-[var(--border)] px-4 py-3">
+        <div className="flex items-center gap-3">
+          {!compact ? (
+            <Link href="/" aria-label="Back" className="shrink-0 rounded-full p-1.5 text-[var(--muted)] hover:text-[var(--text)]">←</Link>
+          ) : (
+            <span className="shrink-0"><NyraMark size={22} /></span>
+          )}
+          <div className="nyra-orb nyra-orb-sm" aria-hidden="true" />
+          <div className="min-w-0 flex-1">
+            <p className="font-display text-xl font-black text-[var(--lavender)]">NYRA <span className="ml-1 rounded-full bg-[var(--lavender)] px-2 py-0.5 align-middle text-[10px] font-black text-black">LIVE AI</span></p>
           </div>
-        ))}
-        {typing && (
-          <div className="flex justify-start"><div className="bubble-nyra typing-dots" aria-label="NYRA is typing"><span /><span /><span /></div></div>
-        )}
-        <div ref={endRef} />
+          {messages.length > 0 && (
+            <button
+              type="button"
+              onClick={() => { setMessages([]); setPlayingKey(null); }}
+              className="inline-flex shrink-0 items-center rounded-full border border-[var(--border)] px-2 py-1 text-[11px] font-semibold text-[var(--muted)] hover:text-[var(--text)]"
+              title="Clear this chat"
+            >
+              Clear chat
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => { if (locked) { setShowUnlock(true); } else { setAdultUnlocked(false); setLocked(true); } }}
+            className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-1 text-[11px] font-semibold ${locked ? "border-red-500/50 text-red-400" : "border-[var(--accent)] text-[var(--accent)]"}`}
+            title={locked ? "Adults Only is locked for this visit" : "Adults Only unlocked for this visit — tap to lock again"}
+          >
+            <LockIcon size={12} /> {locked ? "18+ locked" : "18+ unlocked"}
+          </button>
+          {compact && onClose && (
+            <button type="button" onClick={onClose} aria-label="Close chat" className="shrink-0 rounded-full p-1 text-[var(--muted)] hover:text-[var(--text)]">
+              <XIcon size={18} />
+            </button>
+          )}
+          {showUnlock && <AdultUnlockModal onUnlocked={() => { setShowUnlock(false); setLocked(false); }} onClose={() => setShowUnlock(false)} />}
+        </div>
+        <p className="mt-1 text-sm text-[var(--muted)]">Your intelligent companion.</p>
       </div>
 
-      {messages.length <= 1 && (
-        <div className="flex flex-wrap gap-2 px-3 pb-1 pt-3">
-          {SUGGESTIONS.map((s) => (
-            <button key={s} type="button" onClick={() => send(s)} disabled={typing}
-              className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--text)] disabled:opacity-40">
-              {s}
-            </button>
-          ))}
+      {/* Message column, max-w-3xl, own scroll box scrolling to the end.
+        *  Canonical: no suggestion chips anywhere — the empty state is
+        *  only the orb + "Hi — ask me anything." + "Your intelligent
+        *  companion." */}
+      <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-5 sm:px-4">
+        <div className="mx-auto w-full max-w-3xl space-y-6">
+          {messages.length === 0 && !typing ? (
+            <div className="flex flex-col items-center pt-10 text-center">
+              <div className="nyra-orb" style={{ width: 76, height: 76 }} aria-hidden="true" />
+              <p className="font-display mt-5 text-2xl font-black text-[var(--text)]">Hi — ask me anything.</p>
+              <p className="mt-1 max-w-sm text-[15px] text-[var(--muted)]">Your intelligent companion.</p>
+            </div>
+          ) : (
+            messages.map((m, i) => (
+              m.role === "user" ? (
+                <div key={i} className="flex justify-end">
+                  <div className="bubble-user max-w-[85%] sm:max-w-[75%]">
+                    <p className="whitespace-pre-wrap break-words text-[15.5px] leading-[1.65]">{m.text}</p>
+                  </div>
+                </div>
+              ) : (
+                <div key={i} className="flex items-start gap-2">
+                  <div className="nyra-orb nyra-orb-xs mt-1 shrink-0" aria-hidden="true" />
+                  {/* Media messages get the full bubble width: a
+                    * shrink-wrapped bubble sized itself to the short reply
+                    * text, squeezing video cards into a ~300px column. */}
+                  <div className={`bubble-nyra min-w-0 flex-1 ${m.media && m.media.length > 0 ? "w-full max-w-[640px]" : "max-w-[640px]"}`}>
+                    <p className="whitespace-pre-wrap break-words text-[15.5px] leading-[1.65]">{m.text}</p>
+                    {m.picks && m.picks.length > 0 && (
+                      <div className="mt-3 space-y-2">
+                        {m.picks.map((s) => (
+                          <div key={s.slug} className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2">
+                            <SiteLogo name={s.name} home={s.home} size="sm" />
+                            <span className="min-w-0 flex-1">
+                              <Link href={`/website/${s.slug}`} className="block truncate text-sm font-semibold text-[var(--text)] hover:text-[var(--accent)]">{s.name}</Link>
+                              <span className="block break-words text-xs text-[var(--muted)]">{clampWords(s.desc, 90)}</span>
+                            </span>
+                            <a href={s.home} target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-full bg-[var(--accent)] p-1.5 text-white" aria-label={`Visit ${s.name}`}>
+                              <ExternalIcon size={13} />
+                            </a>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {m.media && m.media.length > 0 && (
+                      <div className="mt-3 space-y-3">
+                        {m.media.map((item, j) => {
+                          const key = `${i}:${j}`;
+                          return <VideoCard key={j} item={item} playing={playingKey === key} onPlay={() => setPlayingKey(key)} />;
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )
+            ))
+          )}
+          {typing && (
+            <div className="flex items-start gap-2">
+              <div className="nyra-orb nyra-orb-xs mt-1 shrink-0" aria-hidden="true" />
+              <div className="bubble-nyra typing-dots" aria-label="NYRA is typing"><span /><span /><span /></div>
+            </div>
+          )}
+          <div ref={endRef} />
         </div>
-      )}
-      <form className="flex gap-2 border-t border-[var(--border)] p-3" onSubmit={(e) => { e.preventDefault(); send(input); }}>
-        <input
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder={t("typeMessage")}
-          aria-label={t("typeMessage")}
-          className="min-w-0 flex-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm text-[var(--text)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--accent)]"
-        />
-        <button type="submit" disabled={!input.trim() || typing} aria-label={t("send")} className="btn-primary shrink-0 rounded-full p-2.5 disabled:opacity-40">
-          <SendIcon size={17} />
-        </button>
-      </form>
+      </div>
+
+      {/* Composer: pill form, auto-growing textarea (max 132px), lavender
+        * 44px circle send button with a black up arrow. Enter sends,
+        * Shift+Enter is a newline. */}
+      <div className="border-t border-[var(--border)] p-3">
+        <form className="mx-auto flex w-full max-w-3xl items-end gap-2 rounded-[26px] border border-[var(--border)] bg-[var(--surface)] p-2 shadow-[0_1px_2px_rgb(4_2_12/0.5),0_10px_28px_-14px_rgb(4_2_12/0.75)] focus-within:border-[var(--lavender)]/70"
+          onSubmit={(e) => { e.preventDefault(); send(input); }}>
+          <textarea
+            ref={inputRef}
+            rows={1}
+            value={input}
+            onChange={(e) => { setInput(e.target.value); growInput(); }}
+            onFocus={scrollToEnd}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); } }}
+            placeholder={t("typeMessage")}
+            aria-label={t("typeMessage")}
+            className="max-h-[132px] min-w-0 flex-1 resize-none bg-transparent px-3 py-2 text-[15.5px] text-[var(--text)] outline-none placeholder:text-[var(--muted)]"
+          />
+          <button type="submit" disabled={!input.trim() || typing} aria-label={t("send")}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--lavender)] text-xl font-black text-black shadow-[0_8px_20px_-8px_rgb(192_132_252/0.8)] disabled:opacity-35">
+            ↑
+          </button>
+        </form>
+      </div>
     </div>
   );
 }
 
-/** Floating NYRA button (bottom-right) opening a compact chat on every page except /nyra. */
+/** Floating NYRA button — canonical: a 54px (60px desktop) lavender
+ *  circle with ONLY the dark NyraMark, no text, no orb, at right-4 /
+ *  bottom calc(96px + safe-area) on phones (above the 5-tab bottom nav)
+ *  and bottom-5 on desktop. Open state shows a black X. Hidden on the
+ *  NYRA page itself and while the phone menu is open. The window sits
+ *  above it: bottom calc(164px + safe-area), w min(92vw, 370px),
+ *  max-h 70vh, rounded-2xl, lavender/60 border.
+ *  Keyboard fix: when the on-screen keyboard opens, the visual viewport
+ *  shrinks — the launcher and window are lifted by that gap, otherwise
+ *  the composer and the newest reply hide behind the keyboard (the exact
+ *  bug in AJ's phone screenshot, where the orb overlapped a Visit button
+ *  and the "Tell me what can you do" reply was never visible). */
 export function FloatingNyra() {
   const [open, setOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [kb, setKb] = useState(0);
   const pathname = usePathname();
-  if (pathname === "/nyra") return null;
+  useEffect(() => {
+    const onMenu = (e: Event) => setMenuOpen((e as CustomEvent<{ open: boolean }>).detail?.open ?? false);
+    window.addEventListener("nexlume:menu", onMenu);
+    return () => window.removeEventListener("nexlume:menu", onMenu);
+  }, []);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const onResize = () => setKb(Math.max(0, window.innerHeight - vv.height));
+    vv.addEventListener("resize", onResize);
+    return () => vv.removeEventListener("resize", onResize);
+  }, []);
+  if (pathname === "/nyra" || menuOpen) return null;
   return (
     <>
-      <button type="button" onClick={() => setOpen((v) => !v)} aria-label="Chat with NYRA"
-        className="fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--accent)] text-white shadow-lg shadow-violet-500/30 md:bottom-6">
-        <span className="nyra-orb nyra-orb-xs" aria-hidden="true" />
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-label={open ? "Close NYRA chat" : "Chat with NYRA"}
+        className="fixed right-4 z-50 flex h-[54px] w-[54px] items-center justify-center rounded-full bg-[var(--lavender)] text-black shadow-[0_12px_30px_-8px_rgb(192_132_252/0.8)] bottom-[calc(96px+env(safe-area-inset-bottom)+var(--kb,0px))] sm:right-6 lg:bottom-[calc(20px+var(--kb,0px))] lg:h-[60px] lg:w-[60px]"
+        style={{ ["--kb" as string]: `${kb}px` }}>
+        {open ? <span className="text-xl font-black">✕</span> : <NyraMark size={30} />}
       </button>
       {open && (
-        <div className="card fixed bottom-36 right-4 z-40 w-[calc(100vw-2rem)] max-w-md overflow-hidden md:bottom-24">
-          <NyraChat compact />
+        <div className="fixed right-4 z-50 w-[min(92vw,370px)] overflow-hidden rounded-2xl border border-[var(--lavender)]/60 bg-[var(--surface)] bottom-[calc(164px+env(safe-area-inset-bottom)+var(--kb,0px))] max-h-[70vh] sm:right-6 lg:bottom-[calc(92px+var(--kb,0px))]"
+          style={{ ["--kb" as string]: `${kb}px` }}>
+          <NyraChat compact onClose={() => setOpen(false)} />
         </div>
       )}
     </>

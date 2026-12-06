@@ -65,24 +65,28 @@ export function AdultUnlockModal({ onUnlocked, onClose }: { onUnlocked: () => vo
   );
 }
 
-/** Locked-state panel for the Adults Only section. No adult names/URLs render here. */
+/** Locked-state panel for the Adults Only section — canonical red
+ *  warning panel (red gradient, 2px red border, white text, white
+ *  button with red text). No adult names/URLs render here. The button
+ *  opens the DOB age-confirmation modal (the approved 18+ improvement),
+ *  never a single-tap unlock. */
 export function AdultLockPanel({ onUnlocked }: { onUnlocked?: () => void }) {
   const [showModal, setShowModal] = useState(false);
   return (
-    <div className="card mx-auto max-w-lg p-8 text-center">
-      <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--surface2)] text-[var(--accent)]">
+    <div className="mx-auto max-w-lg rounded-2xl border-2 border-[#dc2626] bg-gradient-to-b from-[#991b1b] to-[#7f1d1d] p-8 text-center text-white">
+      <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-white/10 text-white">
         <LockIcon size={26} />
       </div>
-      <h2 className="text-xl font-bold text-[var(--text)]">Adults Only — 18+</h2>
-      <p className="mt-2 text-sm text-[var(--muted)]">
+      <h2 className="text-xl font-bold">18+ WARNING — Adults Only</h2>
+      <p className="mt-2 text-sm text-red-100">
         This section is locked. It only contains adult websites for visitors aged 18 or over.
         Unlocking lasts only for this visit — when you close the tab, it locks again.
       </p>
-      <button type="button" className="btn-primary mt-6 px-5 py-2.5" onClick={() => setShowModal(true)}>
-        I am 18 or older — unlock for this visit
+      <button type="button" className="mt-6 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-[#991b1b]" onClick={() => setShowModal(true)}>
+        I&apos;m 18+ — show this section
       </button>
       {showModal && <AdultUnlockModal onUnlocked={() => { setShowModal(false); onUnlocked?.(); }} onClose={() => setShowModal(false)} />}
-      <p className="mt-4 text-xs text-[var(--muted)]">NexLume does not verify your age — this is an honesty gate.</p>
+      <p className="mt-4 text-xs text-red-200">NexLume does not verify your age — this is an honesty gate.</p>
     </div>
   );
 }

@@ -1,22 +1,19 @@
+import { InfoPage } from "../../components/InfoPage";
+
 export default function AboutPage() {
   return (
-    <div className="mx-auto max-w-2xl space-y-5 pt-6">
-      <h1 className="text-3xl font-black text-[var(--text)]">About NexLume</h1>
-      <p className="text-[var(--muted)]">
-        NexLume is a personal discovery site made by AJ. It collects 147 hand-picked websites —
-        movies, AI tools, novels, manga, manhwa, music, games, learning and more — in one place,
-        so you can find something worth opening instead of scrolling a search engine.
+    <InfoPage title="About NexLume">
+      <p>
+        NexLume is a personal discovery platform: a hand-picked directory of websites, AI tools, platforms and
+        services, organised so you can find the right site in seconds instead of digging through search results.
       </p>
-      <p className="text-[var(--muted)]">
-        Every site listed is a real website that AJ or the NexLume catalog has checked. There are no
-        fake ratings, no invented visitor counts, and no paid placements. &ldquo;Free&rdquo; and
-        &ldquo;Paid&rdquo; labels come from the catalog itself.
+      <p>
+        NYRA, the built-in live AI, knows the whole catalog and can check the live web — ask her what&apos;s trending,
+        for a live score, or for the right website for a job.
       </p>
-      <p className="text-[var(--muted)]">
-        NYRA is the site&apos;s assistant. She only recommends sites from this catalog and never invents links.
-        The Adults Only section is locked behind an 18+ honesty gate that resets every visit.
+      <p>
+        NexLume is a finder, not a host: every Visit button opens the real website in full, in a new tab.
       </p>
-      <p className="text-[var(--muted)]">Made by AJ · © 2026 NEXLUME · EXPLORE BEYOND LIMITS</p>
-    </div>
+    </InfoPage>
   );
 }

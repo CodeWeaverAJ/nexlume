@@ -34,6 +34,6 @@ export function AdultSiteContent({ slug }: { slug: string }) {
 }
 
 function AdultSiteDetail({ site }: { site: SiteLite }) {
-  return <SiteDetailBody site={site} related={[]} />;
+  return <SiteDetailBody site={site} related={[]} sectionTitle="Adults Only" />;
 }
 

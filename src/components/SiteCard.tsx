@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useLang } from "./LangProvider";
 import { getBookmarks, toggleBookmark, recordClick } from "../lib/store";
@@ -7,22 +7,42 @@ import { StarIcon, StarFilled, ExternalIcon } from "./Icons";
 import { SiteLogo, clampWords } from "./SiteLogo";
 
 export type SiteLite = {
-  slug: string; name: string; home: string; desc: string; tags: string[];
-  free: boolean; badge: string; badgeText: string; init: string; sectionId: string;
+  slug: string; name: string; home: string; fresh: string; search: string;
+  desc: string; tags: string[]; free: boolean; badge: string; badgeText: string;
+  init: string; sectionId: string;
 };
 
-export function SiteCard({ site }: { site: SiteLite }) {
+/** Canonical site card: 44px tile, name (text-lg extrabold, links to the
+ *  Details page), top-right star (40px), cyan badge chip and/or "Paid /
+ *  store" outline chip, description, tag pills, and Visit → / Details /
+ *  New (cyan dot, when the site has a separate fresh/new URL) buttons.
+ *  Featured cards add the original's 3D tilt (perspective 900px, ±7deg
+ *  toward the cursor) via the `tilt` prop. */
+export function SiteCard({ site, tilt = false }: { site: SiteLite; tilt?: boolean }) {
   const { t } = useLang();
   // Lazy init (client-only read): server renders unsaved, client corrects on first render.
   const [saved, setSaved] = useState(() => typeof window === "undefined" ? false : getBookmarks().includes(site.slug));
+  const cardRef = useRef<HTMLElement>(null);
+  const [tiltStyle, setTiltStyle] = useState<React.CSSProperties>({});
+
+  function onMove(e: React.MouseEvent) {
+    if (!tilt || !cardRef.current || typeof window === "undefined" || !window.matchMedia("(pointer: fine)").matches) return;
+    const r = cardRef.current.getBoundingClientRect();
+    const rx = ((e.clientY - r.top) / r.height - 0.5) * -14;
+    const ry = ((e.clientX - r.left) / r.width - 0.5) * 14;
+    setTiltStyle({ transform: `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)` });
+  }
+
+  const hasNew = site.fresh && site.fresh !== site.home;
   return (
-    <article className="card group flex flex-col gap-2 p-4">
+    <article ref={cardRef} onMouseMove={onMove} onMouseLeave={() => setTiltStyle({})}
+      className="card card-hover group flex flex-col gap-2 p-4" style={tiltStyle}>
       <div className="flex items-start justify-between gap-2">
-        <Link href={`/website/${site.slug}`} className="flex items-center gap-3 min-w-0">
+        <Link href={`/website/${site.slug}`} className="flex min-w-0 items-center gap-3">
           <SiteLogo name={site.name} home={site.home} />
           <span className="min-w-0">
-            <span className="block truncate font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">{site.name}</span>
-            <span className="block text-xs text-[var(--muted)]">{site.badgeText || (site.free ? t("free") : t("paid"))}</span>
+            <span className="font-display block truncate text-lg font-extrabold leading-tight text-[var(--text)] group-hover:text-[var(--accent)]">{site.name}</span>
+            <span className="block text-xs text-[var(--muted)]">{site.free ? t("free") : t("paid")}</span>
           </span>
         </Link>
         <button
@@ -30,27 +50,50 @@ export function SiteCard({ site }: { site: SiteLite }) {
           aria-label={saved ? `Remove ${site.name} from bookmarks` : `Bookmark ${site.name}`}
           aria-pressed={saved}
           onClick={() => setSaved(toggleBookmark(site.slug).includes(site.slug))}
-          className="shrink-0 rounded-full p-1.5 text-[var(--accent)] hover:bg-[var(--surface2)]"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--accent)] hover:bg-[var(--surface2)]"
         >
           {saved ? <StarFilled size={18} /> : <StarIcon size={18} />}
         </button>
       </div>
+      {(site.badgeText || !site.free) && (
+        <div className="flex flex-wrap gap-1.5">
+          {site.badgeText && (
+            <span className="rounded-md bg-[var(--cyan)] px-2 py-0.5 text-xs font-bold text-black">{site.badgeText}</span>
+          )}
+          {!site.free && (
+            <span className="rounded-md border border-[var(--border)] px-2 py-0.5 text-xs font-bold text-[var(--muted)]">Paid / store</span>
+          )}
+        </div>
+      )}
       <p className="break-words text-sm leading-snug text-[var(--muted)]">{clampWords(site.desc, 110)}</p>
-      <div className="mt-auto flex items-center justify-between gap-2 pt-1">
-        <span className={`pill ${site.free ? "pill-free" : "pill-paid"}`}>{site.free ? t("free") : t("paid")}</span>
+      {site.tags.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {site.tags.slice(0, 3).map((tag) => (
+            <span key={tag} className="rounded-full bg-[var(--surface2)] px-2.5 py-1 text-xs font-bold text-[var(--muted)]">{tag}</span>
+          ))}
+        </div>
+      )}
+      <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
         <a href={site.home} target="_blank" rel="noopener noreferrer" onClick={() => recordClick(site.slug)}
           className="btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-sm">
-          {t("visit")} <ExternalIcon size={14} />
+          {t("visit")} →
         </a>
+        <Link href={`/website/${site.slug}`} className="btn-ghost px-3 py-1.5 text-sm">Details</Link>
+        {hasNew && (
+          <a href={site.fresh} target="_blank" rel="noopener noreferrer" onClick={() => recordClick(site.slug)}
+            className="btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-sm">
+            <span className="h-2 w-2 rounded-full bg-[var(--cyan)]" aria-hidden="true" /> New
+          </a>
+        )}
       </div>
     </article>
   );
 }
 
-export function SiteGrid({ sites }: { sites: SiteLite[] }) {
+export function SiteGrid({ sites, tilt = false }: { sites: SiteLite[]; tilt?: boolean }) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {sites.map((s) => <SiteCard key={s.slug} site={s} />)}
+      {sites.map((s) => <SiteCard key={s.slug} site={s} tilt={tilt} />)}
     </div>
   );
 }

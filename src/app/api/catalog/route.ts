@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { publicSections, visibleSites, searchSites, sectionById, codingSites } from "../../../lib/catalog";
+import { publicSections, visibleSites, searchSites, sectionById, codingSites, dailySite } from "../../../lib/catalog";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,12 +25,26 @@ export async function GET(req: NextRequest) {
   const section = sp.get("section");
   const slugs = sp.get("slugs");
   const random = sp.get("random");
+  const daily = sp.get("daily");
   const freeOnly = sp.get("free") === "1";
+
+  // Daily Discovery pick for one date: { site, sectionTitle, dayNumber, poolSize }.
+  if (daily) {
+    const d = dailySite(daily, adultUnlocked, freeOnly);
+    const sectionTitle = sectionById.get(d.site.sectionId)?.title ?? d.site.sectionId;
+    return NextResponse.json({ site: d.site, sectionTitle, dayNumber: d.dayNumber, poolSize: d.poolSize, sections: sectionsMeta });
+  }
 
   let sites = pool;
   if (q) sites = searchSites(q, adultUnlocked, 100);
   if (section) {
-    if (section === "coding") {
+    // q + section together: the search is narrowed to that section
+    // (previously the section silently replaced the search results).
+    if (q) {
+      sites = sites.filter((s) => (section === "coding"
+        ? s.tags.some((t) => /code|coding/i.test(t)) || s.name === "GitHub" || s.name === "Hugging Face"
+        : s.sectionId === section));
+    } else if (section === "coding") {
       sites = codingSites.filter((s) => adultUnlocked || s.sectionId !== "adult");
     } else {
       const sec = adultUnlocked || section !== "adult" ? sectionById.get(section) : undefined;

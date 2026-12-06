@@ -7,10 +7,14 @@ import { faviconUrl, siteInitials } from "../lib/siteMeta";
  *  domain (verified live: real logo at 128px, 404 for unknown hosts).
  *  If it fails to load, initials computed from the name show instead —
  *  the same site always gets the same initials on every surface. */
-export function SiteLogo({ name, home, size = "md" }: { name: string; home: string; size?: "sm" | "md" | "lg" | "xl" }) {
+export function SiteLogo({ name, home, size = "md" }: { name: string; home: string; size?: "xs" | "sm" | "md" | "lg" | "xl" | "2xl" }) {
   const [failed, setFailed] = useState(false);
   const url = faviconUrl(home);
-  const cls = size === "lg" ? "h-20 w-20 text-2xl" : size === "xl" ? "h-14 w-14 text-base" : size === "sm" ? "tile-sm" : "";
+  const cls = size === "lg" ? "h-20 w-20 text-2xl"
+    : size === "2xl" ? "h-16 w-16 text-xl"
+    : size === "xl" ? "h-14 w-14 text-base"
+    : size === "xs" ? "h-[30px] w-[30px] text-xs"
+    : size === "sm" ? "tile-sm" : "";
   if (!url || failed) {
     return (
       <span className={`tile ${cls}`} aria-hidden="true">

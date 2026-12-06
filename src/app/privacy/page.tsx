@@ -1,23 +1,23 @@
+import { InfoPage } from "../../components/InfoPage";
+
 export default function PrivacyPage() {
   return (
-    <div className="mx-auto max-w-2xl space-y-5 pt-6">
-      <h1 className="text-3xl font-black text-[var(--text)]">Privacy</h1>
-      <p className="text-[var(--muted)]">Last updated: December 2026.</p>
-      <p className="text-[var(--muted)]">
-        NexLume runs in local mode. Your bookmarks, recent searches, Ludo progress, chat history with
-        NYRA, suggestions and (if you create one) your account are stored in your own browser&apos;s
-        local storage on your device. Nothing is sent to a NexLume server, because there is no
-        NexLume account server yet.
+    <InfoPage title="Privacy Policy">
+      <p>
+        Browsing NexLume needs no sign-in. Accounts are optional and exist for one job: saving your bookmarks to
+        you. If you create one, NexLume stores your email, a display name, and your password only as a salted hash
+        — never the plain password — plus the sites you bookmark under your account.
       </p>
-      <p className="text-[var(--muted)]">
-        When you talk to NYRA with the AI key enabled, your message is sent to the AI provider to
-        generate a reply. When no key is set, NYRA answers from the on-device catalog only.
-        Visiting a listed website takes you to that site, which has its own privacy policy.
+      <p>
+        Bookmarks you star while signed out are guest bookmarks; when you sign in or create an account they are
+        copied into your personal bookmarks, so nothing you saved is lost. Your NYRA conversation is also kept in
+        NexLume&apos;s own database so it is still there when you come back. Your 18+ confirmation and recent
+        searches are remembered only on your own device.
       </p>
-      <p className="text-[var(--muted)]">
-        Clearing your browser data erases your NexLume bookmarks, history and local account.
-        There is no way to recover them, and no one at NexLume can see them.
+      <p>
+        When you open a site from NexLume you leave for that site, and its own privacy policy applies from there.
+        NexLume does not control those websites.
       </p>
-    </div>
+    </InfoPage>
   );
 }

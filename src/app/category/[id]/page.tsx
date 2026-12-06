@@ -1,14 +1,24 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { sections, sectionById, codingSites, novelGroups, ADULT_SECTION_ID } from "../../../lib/catalog";
-import { SiteGrid } from "../../../components/SiteCard";
+import { sections, sectionById, codingSites, novelGroups, aiGroups, ADULT_SECTION_ID } from "../../../lib/catalog";
 import { AdultGate } from "../../../components/AdultGate";
 import { AdultCategoryContent } from "../../../components/AdultContent";
-import { DiceIcon } from "../../../components/Icons";
+import { CategoryContent } from "../../../components/CategoryContent";
+import { BotIcon, FilmIcon, MusicIcon, BookIcon, GameIcon, GridIcon, NewsIcon, GradIcon, GlobeIcon, TrendIcon, SparkleIcon, CodeIcon, LockIcon, CompassIcon } from "../../../components/Icons";
 
 export function generateStaticParams() {
   return [...sections.map((s) => ({ id: s.id })), { id: "coding" }];
 }
+
+const SECTION_ICONS: Record<string, React.ReactNode> = {
+  ai: <BotIcon size={28} />, movies: <FilmIcon size={28} />, music: <MusicIcon size={28} />,
+  anime: <BookIcon size={28} />, books: <BookIcon size={28} />, novels: <BookIcon size={28} />,
+  manga: <BookIcon size={28} />, manhwa: <BookIcon size={28} />, manhua: <BookIcon size={28} />,
+  games: <GameIcon size={28} />, software: <GridIcon size={28} />, news: <NewsIcon size={28} />,
+  learn: <GradIcon size={28} />, shopping: <GridIcon size={28} />, sports: <TrendIcon size={28} />,
+  food: <CompassIcon size={28} />, travel: <GlobeIcon size={28} />, jobs: <TrendIcon size={28} />,
+  images: <SparkleIcon size={28} />, downloads: <CompassIcon size={28} />, adult: <LockIcon size={28} />,
+};
 
 export default async function CategoryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -16,8 +26,16 @@ export default async function CategoryPage({ params }: { params: Promise<{ id: s
   if (id === ADULT_SECTION_ID) {
     return (
       <div className="space-y-6 pt-6">
-        <Link href="/" className="text-sm text-[var(--muted)] hover:text-[var(--text)]">← Back</Link>
-        <h1 className="text-3xl font-black text-[var(--text)]">Adults Only</h1>
+        <Link href="/" className="text-sm text-[var(--muted)] hover:text-[var(--text)]">← Home</Link>
+        <div className="flex items-start gap-4">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]">
+            <LockIcon size={28} />
+          </span>
+          <div>
+            <h1 className="font-display text-3xl font-black text-[var(--text)]">Adults Only</h1>
+            <p className="mt-1 max-w-2xl text-[var(--muted)]">18+ only — one corner of the hub, not the whole thing.</p>
+          </div>
+        </div>
         <AdultGate>
           <AdultCategoryContent />
         </AdultGate>
@@ -27,69 +45,53 @@ export default async function CategoryPage({ params }: { params: Promise<{ id: s
 
   if (id === "coding") {
     return (
-      <div className="space-y-6 pt-6">
-        <Link href="/" className="text-sm text-[var(--muted)] hover:text-[var(--text)]">← Back</Link>
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-black text-[var(--text)]">Coding</h1>
-            <p className="mt-2 max-w-2xl text-[var(--muted)]">
-              A curated collection for developers — chat and code assistants, learning platforms, and dev tools, drawn only from the NexLume catalog.
-            </p>
-            <p className="mt-1 text-xs text-[var(--muted)]">{`${codingSites.length} sites`}</p>
-          </div>
-          <Link href="/discover?section=coding" className="btn-ghost px-4 py-2 text-sm">
-            <DiceIcon size={15} /> Roll in Coding
-          </Link>
-        </div>
-        <SiteGrid sites={codingSites} />
-      </div>
+      <CategoryContent
+        title="Coding"
+        blurb="A curated collection for developers — chat and code assistants, learning platforms, and dev tools, drawn only from the NexLume catalog."
+        icon={<CodeIcon size={28} />}
+        rollHref="/discover?section=coding"
+        rollLabel="Roll in Coding"
+        total={codingSites.length}
+        sites={codingSites}
+      />
     );
   }
 
   if (id === "novels") {
     const groups = novelGroups();
+    const all = groups.flatMap((g) => g.sites);
     return (
-      <div className="space-y-10 pt-6">
-        <Link href="/" className="text-sm text-[var(--muted)] hover:text-[var(--text)]">← Back</Link>
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-black text-[var(--text)]">Novels</h1>
-            <p className="mt-2 max-w-2xl text-[var(--muted)]">Webnovels, light novels, fanfiction, books and audiobooks — five shelves, one section. Each site appears on one shelf only.</p>
-          </div>
-          <Link href="/discover?section=novels" className="btn-ghost px-4 py-2 text-sm">
-            <DiceIcon size={15} /> Roll in Novels
-          </Link>
-        </div>
-        {groups.map((g) => (
-          <section key={g.title}>
-            <h2 className="mb-4 text-xl font-bold text-[var(--text)]">{g.title}</h2>
-            {g.sites.length > 0 ? (
-              <SiteGrid sites={g.sites} />
-            ) : (
-              <p className="text-sm text-[var(--muted)]">{g.emptyNote}</p>
-            )}
-          </section>
-        ))}
-      </div>
+      <CategoryContent
+        title="Novels"
+        blurb="Web novels, light novels, fanfiction, books and audiobooks — five shelves, one section. Each site appears on one shelf only."
+        icon={<BookIcon size={28} />}
+        rollHref="/discover?section=novels"
+        rollLabel="Roll in Novels"
+        total={all.length}
+        sites={all}
+        groups={groups.map((g) => ({ title: g.title, sites: g.sites, emptyNote: g.emptyNote }))}
+      />
     );
   }
 
   const section = sectionById.get(id);
   if (!section) notFound();
+
+  // AI Tools is grouped by job into 8 fixed groups.
+  const groups = id === "ai"
+    ? aiGroups(false).map((g) => ({ title: g.title, blurb: g.blurb, sites: g.sites }))
+    : undefined;
+
   return (
-    <div className="space-y-6 pt-6">
-      <Link href="/" className="text-sm text-[var(--muted)] hover:text-[var(--text)]">← Back</Link>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-black text-[var(--text)]">{section.title}</h1>
-          <p className="mt-2 max-w-2xl text-[var(--muted)]">{section.blurb}</p>
-          <p className="mt-1 text-xs text-[var(--muted)]">{`${section.sites.length} sites`}</p>
-        </div>
-        <Link href={`/discover?section=${section.id}`} className="btn-ghost px-4 py-2 text-sm">
-          <DiceIcon size={15} /> Roll in {section.title}
-        </Link>
-      </div>
-      <SiteGrid sites={section.sites} />
-    </div>
+    <CategoryContent
+      title={section.title}
+      blurb={section.blurb}
+      icon={SECTION_ICONS[id] ?? <CompassIcon size={28} />}
+      rollHref={`/discover?section=${section.id}`}
+      rollLabel={`Roll in ${section.title}`}
+      total={section.sites.length}
+      sites={section.sites}
+      groups={groups}
+    />
   );
 }

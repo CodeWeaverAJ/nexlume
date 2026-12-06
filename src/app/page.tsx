@@ -1,13 +1,21 @@
 import Link from "next/link";
-import { publicSections, featuredSites, recentlyAdded, sectionById, codingSites, visibleSites } from "../lib/catalog";
+import { publicSections, featuredSites, recentlyAdded, sectionById, codingSites, trendingSites, USE_CASES } from "../lib/catalog";
 import { SiteGrid, SiteCard } from "../components/SiteCard";
 import { HeroSearch } from "../components/HeroSearch";
 import { TrendingSection } from "../components/TrendingSection";
+import { DailyDiscovery } from "../components/DailyDiscovery";
+import { DiceRoller } from "../components/DiceRoller";
+import { SectionDice } from "../components/SectionDice";
 import { T } from "../components/LangProvider";
-import { LockIcon, SparkleIcon, CompassIcon, DiceIcon, BookIcon, ChatIcon, CodeIcon, NexMark, StarIcon, BotIcon, TrendIcon, ClockIcon, GridIcon } from "../components/Icons";
+import { LockIcon, SparkleIcon, CompassIcon, DiceIcon, BookIcon, CodeIcon, NexMark, StarIcon, BotIcon, TrendIcon, ClockIcon, GridIcon, GradIcon, FilmIcon } from "../components/Icons";
 
 const SECTION_ICONS: Record<string, React.ReactNode> = {
   ai: <SparkleIcon size={20} />, movies: <CompassIcon size={20} />, music: <CompassIcon size={20} />,
+};
+
+const USE_CASE_ICONS: Record<string, React.ReactNode> = {
+  sparkle: <SparkleIcon size={22} />, grad: <GradIcon size={22} />, code: <CodeIcon size={22} />,
+  film: <FilmIcon size={22} />, trend: <TrendIcon size={22} />, book: <BookIcon size={22} />,
 };
 
 /** BackgroundBeams — the original hero's 6 SVG beams (violet + cyan
@@ -56,6 +64,10 @@ export default function Home() {
   const featured = featuredSites(false);
   const recent = recentlyAdded(false);
   const ai = sectionById.get("ai")?.sites.slice(0, 6) ?? [];
+  const trending = trendingSites(false).map((t) => ({
+    ...t,
+    sectionTitle: sectionById.get(t.site.sectionId)?.title ?? t.site.sectionId,
+  }));
   return (
     <div className="space-y-12 pt-8 lg:space-y-[72px] lg:pt-10">
       {/* Hero — centred, no card: radial violet wash + beams behind. */}
@@ -71,6 +83,17 @@ export default function Home() {
           <HeroSearch />
         </div>
       </section>
+
+      {/* Surprise Me */}
+      <section aria-label="Surprise me">
+        <div className="mb-5 flex justify-center">
+          <SectionHeading icon={<DiceIcon size={22} />}><T k="surpriseMe" /></SectionHeading>
+        </div>
+        <DiceRoller />
+      </section>
+
+      {/* Daily Discovery */}
+      <DailyDiscovery />
 
       {/* Explore Categories */}
       <section id="categories" aria-label="Categories">
@@ -103,7 +126,7 @@ export default function Home() {
       {/* Featured Websites */}
       <section aria-label="Featured">
         <div className="mb-5"><SectionHeading icon={<StarIcon size={22} />}><T k="featured" /></SectionHeading></div>
-        <SiteGrid sites={featured.slice(0, 6)} />
+        <SiteGrid sites={featured.slice(0, 6)} tilt />
       </section>
 
       {/* Discover AI */}
@@ -118,31 +141,48 @@ export default function Home() {
         <SiteGrid sites={ai} />
       </section>
 
+      {/* Use cases */}
+      <section aria-label="Use cases">
+        <div className="mb-1 flex flex-wrap items-end justify-between gap-3">
+          <SectionHeading icon={<CompassIcon size={22} />}>Use cases</SectionHeading>
+          <Link href="/use-cases" className="text-sm font-bold text-[var(--accent)] hover:underline">All guides →</Link>
+        </div>
+        <p className="mb-5 text-sm text-[var(--muted)]">Not sure where to start? Pick the job — these guides list only the sites that fit it.</p>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {USE_CASES.map((uc) => (
+            <Link key={uc.id} href={`/use-cases/${uc.id}`} className="card card-hover p-4">
+              <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
+                {USE_CASE_ICONS[uc.icon] ?? <CompassIcon size={22} />}
+              </span>
+              <span className="block text-base font-extrabold text-[var(--text)]">{uc.title}</span>
+              <span className="mt-1 block text-sm text-[var(--muted)] line-clamp-2">{uc.blurb}</span>
+              <span className="mt-3 block text-xs font-extrabold uppercase tracking-wider text-[var(--faint)]">{uc.sites.length} sites →</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* Meet NYRA */}
-      <section aria-label="Meet NYRA" className="card flex flex-col items-center gap-5 p-8 text-center sm:flex-row sm:text-left">
+      <section aria-label="Meet NYRA" className="card flex flex-col items-center gap-5 border-[var(--lavender)]/40 p-6 text-center sm:flex-row sm:text-left">
         <div className="nyra-orb" style={{ width: 84, height: 84 }} aria-hidden="true" />
         <div className="min-w-0 flex-1">
-          <h2 className="text-2xl font-bold text-[var(--text)]">Meet NYRA</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">
-            NYRA is NexLume&apos;s assistant. Ask for a website, a song, or the latest news — she
-            remembers how you talk to her, and her mood shows in her tone. She only ever recommends
-            real sites from the NexLume catalog.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Link href="/nyra" className="btn-primary px-4 py-2 text-sm"><ChatIcon size={15} /> <T k="chatWithNyra" /></Link>
-            <Link href="/discover" className="btn-ghost px-4 py-2 text-sm"><DiceIcon size={15} /> <T k="surpriseMe" /></Link>
-          </div>
+          <h2 className="font-display text-2xl font-extrabold text-[var(--text)]">Meet <span className="text-[var(--lavender)]">NYRA</span></h2>
+          <p className="mt-1 max-w-lg text-[var(--muted)]">Your intelligent companion — she has her own page now.</p>
+          <Link href="/nyra" className="font-display mt-3 inline-flex min-h-12 items-center rounded-xl bg-[var(--lavender)] px-5 font-extrabold text-black">Talk to NYRA →</Link>
         </div>
       </section>
 
       {/* Trending Now */}
-      <TrendingSection featured={featured} all={visibleSites(false)} />
+      <TrendingSection trending={trending} />
 
-      {/* Recently Added */}
-      <section aria-label="Recently added">
-        <div className="mb-1"><SectionHeading icon={<ClockIcon size={22} />}><T k="recentlyAdded" /></SectionHeading></div>
-        <p className="mb-5 text-sm text-[var(--muted)]">The newest sites added to NexLume.</p>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Recently Added — tighter spacing (mt-10) than the other sections. */}
+      <section aria-label="Recently added" className="-mt-2 lg:-mt-8">
+        <div className="mb-1 flex flex-wrap items-end justify-between gap-3">
+          <SectionHeading icon={<ClockIcon size={22} />}><T k="recentlyAdded" /></SectionHeading>
+          <SectionDice sites={recent} label="Roll in Recently added" />
+        </div>
+        <p className="mb-5 text-sm text-[var(--muted)]">The newest sites added to the hub. Its dice rolls only among these new sites.</p>
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {recent.map((s) => <SiteCard key={s.slug} site={s} />)}
         </div>
       </section>

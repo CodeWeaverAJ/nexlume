@@ -420,8 +420,10 @@ function conversationReply(opts: {
   }
 
   // --- "Who are you / what can you do" ---
+  // A proper capabilities reply: what she can do, with examples — never
+  // a bare one-liner and never a fall-through to a site list.
   if (/who are you|what are you|what can you do|what do you do/.test(lower)) {
-    return { reply: "I'm NYRA, your NexLume companion. I find websites, play songs, fetch the news — and I remember how you talk to me, so be kind and I'll warm right up." };
+    return { reply: "I'm NYRA, your NexLume companion — here's what I can do:\n\n• Find websites — ask for anything, like \"free AI image generators\" or \"best manga sites\"\n• Play songs and videos — say \"play Faded by Alan Walker\"\n• Fetch the latest news — ask \"what's the latest news\"\n• Remember you — tell me your name or your favourites and I'll remember them\n• Beat boredom — say \"I'm bored\" and I'll find you a game or a surprise\n• Roll the dice — say \"surprise me\" and I'll pick a site for you\n\nJust talk to me like a friend — and be kind, I warm right up." };
   }
 
   return null;

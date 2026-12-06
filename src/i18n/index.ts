@@ -31,7 +31,7 @@ const en: Record<DictKey, string> = {
   visit: "Visit", free: "Free", paid: "Paid", signIn: "Sign in", signOut: "Sign out",
   about: "About", privacy: "Privacy", terms: "Terms", suggestSite: "Suggest a Website",
   daily: "Daily Discovery", useCases: "Use Cases", surpriseMe: "Surprise me",
-  savedSites: "Saved sites", chatWithNyra: "Chat with NYRA", typeMessage: "Ask NYRA anything…",
+  savedSites: "Saved sites", chatWithNyra: "Chat with NYRA", typeMessage: "Message NYRA…",
   send: "Send", askNyra: "Ask NYRA", all: "All", newest: "Newest", az: "A–Z",
   resultsFor: "Results for", noResults: "No sites matched. Try a different word.",
   back: "Back", related: "Related sites", language: "Language",

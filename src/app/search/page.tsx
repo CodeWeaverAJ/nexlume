@@ -6,9 +6,6 @@ import { SiteGrid, type SiteLite } from "../../components/SiteCard";
 import { SearchIcon } from "../../components/Icons";
 import { isAdultUnlocked, pushRecentSearch } from "../../lib/store";
 
-const isCodingSite = (s: SiteLite) =>
-  s.tags.some((t) => /code|coding/i.test(t)) || s.name === "GitHub" || s.name === "Hugging Face";
-
 function SearchInner() {
   const { t } = useLang();
   const router = useRouter();
@@ -17,33 +14,31 @@ function SearchInner() {
   const [input, setInput] = useState(q);
   const [sites, setSites] = useState<SiteLite[] | null>(null);
   const [freeOnly, setFreeOnly] = useState(false);
-  const [category, setCategory] = useState("all");
-  const [sort, setSort] = useState<"relevance" | "az" | "newest">("relevance");
+  const [category, setCategory] = useState(params.get("section") ?? "all");
   const [sections, setSections] = useState<{ id: string; title: string }[]>([]);
 
-  useEffect(() => { setInput(q); }, [q]);
+  useEffect(() => { setInput(q); setCategory(params.get("section") ?? "all"); }, [q, params]);
 
   useEffect(() => {
     // Every search counts as a recent search — not only ones typed in the
     // hero box (popular links and direct /search?q= links count too).
     if (q.trim()) pushRecentSearch(q.trim());
-    fetch(`/api/catalog?q=${encodeURIComponent(q)}&adultUnlocked=${isAdultUnlocked() ? 1 : 0}`)
+    const sec = category !== "all" ? `&section=${encodeURIComponent(category)}` : "";
+    fetch(`/api/catalog?q=${encodeURIComponent(q)}${sec}&adultUnlocked=${isAdultUnlocked() ? 1 : 0}`)
       .then((r) => r.json())
       .then((d) => { setSites(d.sites ?? []); setSections(d.sections ?? []); })
       .catch(() => setSites([]));
-  }, [q]);
+  }, [q, category]);
 
+  // Canonical: no sort control anywhere — results stay in score order.
   let shown = sites ?? [];
   if (freeOnly) shown = shown.filter((s) => s.free);
-  if (category !== "all") shown = shown.filter((s) => (category === "coding" ? isCodingSite(s) : s.sectionId === category));
-  if (sort === "az") shown = [...shown].sort((a, b) => a.name.localeCompare(b.name));
-  if (sort === "newest") shown = [...shown].reverse();
 
   function go(query: string) {
     const query2 = query.trim();
     if (!query2) return;
     pushRecentSearch(query2);
-    router.push(`/search?q=${encodeURIComponent(query2)}`);
+    router.push(`/search?q=${encodeURIComponent(query2)}${category !== "all" ? `&section=${encodeURIComponent(category)}` : ""}`);
   }
 
   return (
@@ -67,12 +62,6 @@ function SearchInner() {
           className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]">
           <option value="all">{t("all")} {t("categories")}</option>
           {sections.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
-        </select>
-        <select value={sort} onChange={(e) => setSort(e.target.value as never)} aria-label="Sort"
-          className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]">
-          <option value="relevance">Relevance</option>
-          <option value="az">{t("az")}</option>
-          <option value="newest">{t("newest")}</option>
         </select>
       </div>
       {sites === null && <p className="text-sm text-[var(--muted)]">Searching…</p>}

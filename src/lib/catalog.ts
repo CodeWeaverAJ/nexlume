@@ -222,41 +222,188 @@ export function featuredSites(adultUnlocked = false): Site[] {
   return [...hot, ...rest].slice(0, 12);
 }
 
-/** Recently added to NexLume — a fixed curated order in code (the data has no
- *  dates, so no fake dates are shown anywhere). */
-export const RECENT_SLUGS = [
-  "huggingface", "perplexity", "claude", "deepseek", "mangaplus", "mangadex",
-  "webnovel", "audible", "librevox", "notion", "canva", "duolingo",
-];
+/** Recently added to NexLume — canonical rule: badge === "new" in the
+ *  catalog (adult sites included only when unlocked). */
 export function recentlyAdded(adultUnlocked = false): Site[] {
-  return RECENT_SLUGS
-    .map((slug) => getSite(slug, adultUnlocked))
-    .filter((s): s is Site => Boolean(s));
+  return visibleSites(adultUnlocked).filter((s) => s.badge === "new");
 }
 
-/** Deterministic daily pick: hash of YYYY-MM-DD over the public catalog. */
-export function dailySite(dateStr: string, adultUnlocked = false): { site: Site; dayIndex: number } {
-  const pool = visibleSites(adultUnlocked);
+/** Daily Discovery — canonical pick logic: one site per day from a FIXED
+ *  hash order of the pool, same all day, dayNumber/poolSize — so the
+ *  rotation walks the whole catalog with no repeats until every site has
+ *  had its turn. Free-only narrows the pool (and its day count). */
+function hashStr(s: string): number {
   let h = 0;
-  for (let i = 0; i < dateStr.length; i++) h = (h * 31 + dateStr.charCodeAt(i)) >>> 0;
-  const dayIndex = h % pool.length;
-  return { site: pool[dayIndex], dayIndex };
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return h;
+}
+function dailyPool(adultUnlocked: boolean, freeOnly: boolean): Site[] {
+  const pool = visibleSites(adultUnlocked).filter((s) => !freeOnly || s.free);
+  return [...pool].sort((a, b) => hashStr(a.slug) - hashStr(b.slug));
+}
+export function dailySite(dateStr: string, adultUnlocked = false, freeOnly = false): { site: Site; dayIndex: number; dayNumber: number; poolSize: number } {
+  const pool = dailyPool(adultUnlocked, freeOnly);
+  const epoch = Date.UTC(2026, 0, 1);
+  const day = Math.floor((new Date(dateStr + "T00:00:00Z").getTime() - epoch) / 86400000);
+  const dayIndex = ((day % pool.length) + pool.length) % pool.length;
+  return { site: pool[dayIndex], dayIndex, dayNumber: dayIndex + 1, poolSize: pool.length };
 }
 
-/** Use-case pages — curated lists drawn ONLY from the real catalog. */
-export const USE_CASES: { id: string; title: string; blurb: string; pick: (s: Site) => boolean; limit: number }[] = [
-  { id: "students", title: "For Students", blurb: "Study, learn and read — free tools for coursework and exams.", pick: (s) => s.sectionId === "learn" || s.tags.some((t) => /learn|study|education|course/i.test(t)) || ["Duolingo", "Khan Academy", "Coursera"].includes(s.name), limit: 12 },
-  { id: "developers", title: "For Developers", blurb: "Code, build and ship — the coding collection plus dev tools.", pick: (s) => s.tags.some((t) => /code|coding/i.test(t)) || s.name === "GitHub" || s.name === "Hugging Face" || s.sectionId === "software", limit: 12 },
-  { id: "creators", title: "For Creators", blurb: "Make videos, art, music and posts — tools for creators.", pick: (s) => ["Canva", "CapCut", "Pixabay", "Pexels", "Unsplash", "YouTube", "Spotify"].includes(s.name) || s.sectionId === "images" || s.sectionId === "music", limit: 12 },
-  { id: "readers", title: "For Readers", blurb: "Novels, manga, manhwa and audiobooks to get lost in.", pick: (s) => ["novels", "manga", "manhwa", "manhua", "books"].includes(s.sectionId), limit: 12 },
-  { id: "movie-lovers", title: "For Movie Lovers", blurb: "Watch films and shows, and keep up with what's trending.", pick: (s) => ["movies", "anime", "news"].includes(s.sectionId), limit: 12 },
-  { id: "gamers", title: "For Gamers", blurb: "Play free games and follow the gaming world.", pick: (s) => s.sectionId === "games", limit: 12 },
+/** The 8 canonical Trending entries: each links to that site's own
+ *  trending/new page (its `fresh` URL), with the label + note the
+ *  original marquee cards show. */
+export const TRENDING: { slug: string; label: string; note: string }[] = [
+  { slug: "youtube", label: "YouTube Trending", note: "Videos" },
+  { slug: "crunchyroll", label: "Trending anime", note: "Crunchyroll" },
+  { slug: "steam", label: "New on Steam", note: "Games" },
+  { slug: "google-news", label: "Top news", note: "Google News" },
+  { slug: "spotify", label: "New music", note: "Spotify" },
+  { slug: "itch-io", label: "Newest indie games", note: "itch.io" },
+  { slug: "myanimelist", label: "Top anime", note: "MyAnimeList" },
+  { slug: "open-library", label: "Trending books", note: "Open Library" },
+];
+export function trendingSites(adultUnlocked = false): { site: Site; label: string; note: string }[] {
+  const out: { site: Site; label: string; note: string }[] = [];
+  for (const t of TRENDING) {
+    const site = getSite(t.slug, adultUnlocked);
+    if (site) out.push({ site, label: t.label, note: t.note });
+  }
+  return out;
+}
+
+/** AI Tools groups — canonical 8 job groups in fixed order. Membership is
+ *  by tag, checked in the priority below (Coding before Chat, so DeepSeek
+ *  lands in Coding AI; every one of the 17 AI sites lands in exactly one
+ *  group, so there is no tail grid). */
+export const AI_GROUPS: { title: string; blurb: string; match: (s: Site) => boolean }[] = [
+  { title: "AI Chatbots", blurb: "Chat, answers and everyday help", match: (s) => s.tags.some((t) => /^chat$/i.test(t)) },
+  { title: "Image AI", blurb: "Make pictures and art from a sentence", match: (s) => s.tags.some((t) => /ai images/i.test(t)) },
+  { title: "Video AI", blurb: "Turn text and images into video", match: (s) => s.tags.some((t) => /ai video/i.test(t)) },
+  { title: "Coding AI", blurb: "Write and fix code with AI", match: (s) => s.tags.some((t) => /coding/i.test(t)) },
+  { title: "Voice AI", blurb: "Voices, narration and text to speech", match: (s) => s.tags.some((t) => /voice/i.test(t)) },
+  { title: "Music AI", blurb: "Songs and music made by AI", match: (s) => s.tags.some((t) => /ai music/i.test(t)) },
+  { title: "Research AI", blurb: "Answers with sources, from your own notes", match: (s) => s.tags.some((t) => /research|search/i.test(t)) },
+  { title: "AI Models & Playgrounds", blurb: "Open models to try and build with", match: (s) => s.tags.some((t) => /open models|playground|many models/i.test(t)) },
+];
+export function aiGroups(adultUnlocked = false): { title: string; blurb: string; sites: Site[] }[] {
+  const pool = (sectionById.get("ai")?.sites ?? []).filter((s) => adultUnlocked || s.sectionId !== ADULT_SECTION_ID);
+  const placed = new Set<string>();
+  // Coding is checked before Chat so DeepSeek (Chat + Coding) lands in
+  // Coding AI; otherwise the group would be empty.
+  const order = ["Coding AI", "AI Chatbots", "Image AI", "Video AI", "Voice AI", "Music AI", "Research AI", "AI Models & Playgrounds"];
+  const groups = order.map((title) => {
+    const def = AI_GROUPS.find((g) => g.title === title)!;
+    const sites = pool.filter((s) => !placed.has(s.slug) && def.match(s));
+    for (const s of sites) placed.add(s.slug);
+    return { title: def.title, blurb: def.blurb, sites };
+  });
+  const tail = pool.filter((s) => !placed.has(s.slug));
+  return tail.length > 0 ? [...groups, { title: "More AI tools", blurb: "The rest of the AI section", sites: tail }] : groups;
+}
+
+/** Use-case guides — the canonical 6, with the original's titles, blurbs
+ *  and site lists, looked up in the real catalog at render (a name drops
+ *  off if it is absent). The per-site "Why it's here" notes are short
+ *  guide-specific reasons written for this port — the inspection recorded
+ *  that each entry has one, but not its exact wording. */
+export type UseCase = {
+  id: string; title: string; blurb: string; icon: string;
+  sites: { name: string; why: string }[];
+};
+export const USE_CASES: UseCase[] = [
+  {
+    id: "freelance-designer", title: "Best tools for a freelance designer", icon: "sparkle",
+    blurb: "Concept art, free photos, moodboards and subscription-savers — the kit a working designer actually opens every day.",
+    sites: [
+      { name: "Leonardo AI", why: "Concept art and moodboards in minutes, free to start." },
+      { name: "Bing Image Creator", why: "Free AI images for quick mockups and client pitches." },
+      { name: "Unsplash", why: "Free high-quality photos for any brief." },
+      { name: "Pexels", why: "Free photos and video clips for designs and decks." },
+      { name: "Pixabay", why: "Free images, vectors and footage without a subscription." },
+      { name: "Pinterest", why: "Moodboards and references — where every brief starts." },
+      { name: "AlternativeTo", why: "Find a free alternative before paying for a tool." },
+      { name: "Product Hunt", why: "Spot the new design tools before your clients do." },
+    ],
+  },
+  {
+    id: "student", title: "Everything a student needs", icon: "grad",
+    blurb: "Free lessons, free books and an AI that studies your own notes — the whole semester without paying for a single app.",
+    sites: [
+      { name: "Khan Academy", why: "Free structured lessons for almost every subject." },
+      { name: "NotebookLM", why: "An AI that studies your own notes and answers from them." },
+      { name: "Wikipedia", why: "The first stop for any topic, free forever." },
+      { name: "Perplexity", why: "Answers with real sources for essays and assignments." },
+      { name: "ChatGPT", why: "Explains anything, drafts anything, any hour." },
+      { name: "Project Gutenberg", why: "Free classic books for reading lists." },
+      { name: "Open Library", why: "Borrow books online instead of buying them." },
+      { name: "Duolingo", why: "Free language practice between classes." },
+      { name: "Anna's Archive", why: "The big free library when a book is nowhere else." },
+    ],
+  },
+  {
+    id: "learn-python", title: "Learn Python for free", icon: "code",
+    blurb: "A complete free path: structured courses first, then real code to read, then AI help when you're stuck.",
+    sites: [
+      { name: "freeCodeCamp", why: "The free structured path — lessons and practice in one place." },
+      { name: "Khan Academy", why: "Programming basics explained simply, free." },
+      { name: "Coursera", why: "University-style Python courses with free audit." },
+      { name: "edX", why: "More university Python courses to audit free." },
+      { name: "GitHub", why: "Real code to read and learn from." },
+      { name: "ChatGPT", why: "Explains your errors and writes example code." },
+      { name: "DeepSeek", why: "Free AI help when you're stuck on code." },
+      { name: "Hugging Face", why: "Real Python projects and models to explore." },
+    ],
+  },
+  {
+    id: "video-creators", title: "Tools for video creators", icon: "film",
+    blurb: "AI video, voiceovers, original music and free footage — a small studio that fits in a browser tab.",
+    sites: [
+      { name: "Runway", why: "AI video generation and editing in the browser." },
+      { name: "Kling AI", why: "Text-to-video clips for shorts and b-roll." },
+      { name: "Luma Dream Machine", why: "Turns images into moving video shots." },
+      { name: "ElevenLabs", why: "Realistic voiceovers without a microphone." },
+      { name: "Suno", why: "Original background music made by AI." },
+      { name: "Leonardo AI", why: "Thumbnails and concept art for videos." },
+      { name: "Pexels", why: "Free stock footage for any edit." },
+      { name: "YouTube", why: "Where the videos go — and where to study what works." },
+    ],
+  },
+  {
+    id: "job-earn", title: "Find a job and earn online", icon: "trend",
+    blurb: "The job boards that matter in India and worldwide, plus the free skills and first-investment steps that turn a job into income that grows.",
+    sites: [
+      { name: "Naukri", why: "India's biggest job board — the first stop." },
+      { name: "Indeed", why: "Worldwide job listings in one search." },
+      { name: "LinkedIn Jobs", why: "Jobs plus the network that gets you hired." },
+      { name: "freeCodeCamp", why: "Free skills that actually get you hired." },
+      { name: "GitHub", why: "A portfolio employers can see." },
+      { name: "Product Hunt", why: "Spot new products and side-project ideas early." },
+      { name: "Moneycontrol", why: "Track markets and money news in India." },
+      { name: "Groww", why: "First investments, explained simply." },
+    ],
+  },
+  {
+    id: "anime-manga-manhwa", title: "For anime, manga & manhwa fans", icon: "book",
+    blurb: "Watch legally, track everything, and read the big series the same day as Japan — anime, manga, manhwa and manhua kept in their own lanes.",
+    sites: [
+      { name: "Crunchyroll", why: "Legal anime streaming, simulcast with Japan." },
+      { name: "MyAnimeList", why: "Track everything you watch, with ratings." },
+      { name: "AniList", why: "A cleaner tracker with great recommendations." },
+      { name: "MangaDex", why: "The big free manga library." },
+      { name: "MANGA Plus", why: "Official manga, free and same-day as Japan." },
+      { name: "WEBTOON", why: "The home of webtoons and manhwa." },
+      { name: "Asura Scans", why: "Scanlations of the big manhwa series." },
+      { name: "Nyaa", why: "Torrents for anime the legal sites don't carry." },
+    ],
+  },
 ];
 
-export function getUseCaseSites(id: string, adultUnlocked = false): Site[] {
+export function getUseCaseSites(id: string, adultUnlocked = false): { site: Site; why: string }[] {
   const uc = USE_CASES.find((u) => u.id === id);
   if (!uc) return [];
-  return visibleSites(adultUnlocked).filter(uc.pick).slice(0, uc.limit);
+  return uc.sites
+    .map(({ name, why }) => ({ site: siteByName.get(name), why }))
+    .filter((x): x is { site: Site; why: string } => x.site !== undefined && (adultUnlocked || x.site.sectionId !== ADULT_SECTION_ID));
 }
 
 /** Strip emoji from group titles (catalog group titles carry emoji; UI uses clean SVG icons). */

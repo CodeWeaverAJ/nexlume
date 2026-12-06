@@ -1,70 +1,154 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useLang } from "./LangProvider";
-import { ChatIcon, XIcon, LockIcon } from "./Icons";
+import { usePathname } from "next/navigation";
+import { useLang, LANGS } from "./LangProvider";
+import { currentSession, currentDisplayName, signOut } from "../lib/auth";
+import { NexMark, GlobeIcon, ChevronRightIcon } from "./Icons";
 
+/** Canonical footer — NOT rendered on the Suggest, Auth or NYRA pages.
+ *  Top to bottom: NYRA 24/7 support card, brand block, 2-column link
+ *  grid (Discover / Platform / Resources / Legal), "Good to know" row,
+ *  language bar, honest-about line, and the copyright bar
+ *  "© {year} NEXLUME · {n} sites, one search." / "Made by AJ". */
 export function Footer() {
-  const { t } = useLang();
-  const [contactOpen, setContactOpen] = useState(false);
+  const { lang } = useLang();
+  const pathname = usePathname();
+  const [email, setEmail] = useState<string | null>(null);
+  const [displayName, setDisplayName] = useState<string | null>(null);
+  const [total, setTotal] = useState<number | null>(null);
+
+  useEffect(() => {
+    const s = currentSession();
+    setEmail(s?.email ?? null);
+    if (s) currentDisplayName().then(setDisplayName);
+    fetch("/api/catalog")
+      .then((r) => r.json())
+      .then((d) => {
+        const secs = (d.sections ?? []) as { id: string; count: number }[];
+        // Coding is a curated collection drawn from other sections — its
+        // count must not be added twice.
+        setTotal(secs.filter((x) => x.id !== "coding").reduce((a, x) => a + x.count, 0));
+      })
+      .catch(() => {});
+  }, [pathname]);
+
+  // No footer on the Suggest, Auth or NYRA pages (canonical).
+  if (pathname === "/suggest" || pathname === "/profile" || pathname === "/nyra") return null;
+
+  const langEntry = LANGS.find((l) => l.code === lang) ?? LANGS[0];
+  const year = new Date().getFullYear();
+
+  const col = (heading: string, links: React.ReactNode) => (
+    <div>
+      <h3 className="text-xs font-extrabold uppercase tracking-wider text-[var(--faint)]">{heading}</h3>
+      <div className="mt-2.5 space-y-2 text-sm font-bold text-[var(--muted)]">{links}</div>
+    </div>
+  );
+  const flink = (href: string, label: string) => (
+    <Link key={label} href={href} className="block hover:text-[var(--text)]">{label}</Link>
+  );
+
   return (
     // Bottom padding on phones so the fixed mobile nav never covers the links.
-    <footer className="mt-16 border-t border-[var(--border)] bg-[var(--surface)] pb-24 md:pb-0">
-      <div className="mx-auto max-w-7xl px-4 py-10">
-        <div className="grid gap-8 md:grid-cols-3">
-          {/* Talk to NYRA card — CSS orb graphic, not a stock photo */}
-          <div className="card flex items-center gap-4 p-5">
-            <div className="nyra-orb" aria-hidden="true" />
-            <div className="min-w-0">
-              <p className="font-bold text-[var(--text)]">Talk to NYRA</p>
-              <p className="text-sm text-[var(--muted)]">Your intelligent companion. Ask for a site, a song, or the news.</p>
-              <Link href="/nyra" className="btn-primary mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 text-sm">
-                <ChatIcon size={15} /> {t("chatWithNyra")}
-              </Link>
-            </div>
-          </div>
-          <div>
-            <p className="font-bold text-[var(--text)]">NEXLUME</p>
-            <p className="mt-2 text-sm text-[var(--muted)]">
-              A personal discovery site by AJ — 147 hand-picked websites in one place.
-              Made by AJ. © 2026 NEXLUME.
+    <footer className="mt-14 border-t border-[var(--border)] pb-24 md:pb-8 lg:mt-[72px]">
+      <div className="mx-auto max-w-[1200px] px-4 pt-8">
+        {/* NYRA 24/7 support card */}
+        <div className="mb-10 flex items-center gap-4 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[0_1px_2px_rgb(4_2_12/0.5),0_10px_28px_-14px_rgb(4_2_12/0.75)] sm:p-6">
+          <div className="nyra-orb shrink-0" style={{ width: 56, height: 56 }} aria-hidden="true" />
+          <div className="min-w-0 flex-1">
+            <p className="text-lg font-extrabold text-[var(--text)] sm:text-xl">
+              Talk to NYRA <span className="ml-1 rounded-md bg-[var(--accent)] px-1.5 py-0.5 align-middle text-xs font-black text-white">24/7</span>
             </p>
-            <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-red-500/50 px-2.5 py-1 text-xs font-semibold text-red-400">
-              <LockIcon size={13} /> 18+ Adults Only section is age-gated
+            <p className="mt-1 text-sm text-[var(--muted)]">
+              Questions, or can&apos;t find a site? NYRA knows the whole catalog and can check the live web — ask her any time.
             </p>
-            {/* Language lives in the header only — one selector, not two. */}
-          </div>
-          <div className="flex flex-col gap-2 text-sm">
-            <Link className="text-[var(--muted)] hover:text-[var(--text)]" href="/about">{t("about")}</Link>
-            <Link className="text-[var(--muted)] hover:text-[var(--text)]" href="/privacy">{t("privacy")}</Link>
-            <Link className="text-[var(--muted)] hover:text-[var(--text)]" href="/terms">{t("terms")}</Link>
-            <Link className="text-[var(--muted)] hover:text-[var(--text)]" href="/suggest">{t("suggestSite")}</Link>
-            <Link className="text-[var(--muted)] hover:text-[var(--text)]" href="/use-cases">{t("useCases")}</Link>
-            <Link className="text-[var(--muted)] hover:text-[var(--text)]" href="/daily">{t("daily")}</Link>
-            <button type="button" onClick={() => setContactOpen(true)} className="w-fit text-left text-[var(--muted)] hover:text-[var(--text)]">Contact</button>
+            <Link href="/nyra" className="btn-primary mt-3 inline-flex min-h-11 items-center px-4 text-sm">Chat</Link>
           </div>
         </div>
-        <p className="mt-8 border-t border-[var(--border)] pt-4 text-center text-xs text-[var(--muted)]">
-          EXPLORE BEYOND LIMITS · Made by AJ · © 2026 NEXLUME
-        </p>
+
+        {/* Brand block */}
+        <div className="max-w-md">
+          <p className="flex items-center gap-2">
+            <NexMark size={30} />
+            <span className="font-display text-lg font-black tracking-[0.06em] text-[var(--text)]">NEXLUME</span>
+          </p>
+          <p className="brand-gradient mt-2 text-sm font-extrabold">Explore Beyond Limits.</p>
+          <p className="mt-2 text-sm text-[var(--muted)]">
+            A finder, not a host — every button opens the real site in full. All sites listed are free to open;
+            some offer optional paid upgrades — the Free only filter on each category page hides the stores and paid-first sites.
+          </p>
+        </div>
+
+        {/* Link grid */}
+        <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 lg:gap-x-10">
+          {col("Discover", (<>
+            {flink("/", "All Websites")}
+            {flink("/categories", "Categories")}
+            {flink("/trending", "Trending")}
+            {flink("/ludo", "Ludo Discovery")}
+            {flink("/bookmarks", "Bookmarks")}
+          </>))}
+          {col("Platform", (<>
+            {flink("/category/ai", "AI Tools")}
+            {flink("/nyra", "NYRA")}
+            {email ? (
+              <button key="signout" type="button" onClick={() => { signOut(); setEmail(null); setDisplayName(null); }} className="block text-left hover:text-[var(--text)]">
+                Sign out ({email})
+              </button>
+            ) : flink("/profile", "Sign in")}
+          </>))}
+          {col("Resources", (<>
+            {flink("/suggest", "Suggest a Website")}
+            {flink("/suggest", "Report a Website")}
+            {flink("/about", "About Us")}
+            {flink("/contact", "Contact")}
+          </>))}
+          {col("Legal", (<>
+            {flink("/privacy", "Privacy Policy")}
+            {flink("/terms", "Terms of Service")}
+            {flink("/content-guidelines", "Content Guidelines")}
+          </>))}
+        </div>
+
+        {/* Good to know */}
+        <div className="mt-10">
+          <h3 className="text-xs font-extrabold uppercase tracking-wider text-[var(--faint)]">Good to know</h3>
+          <ul className="mt-2.5 space-y-1.5 text-sm text-[var(--muted)]">
+            <li>{email ? `Bookmarks are saved to your account — ${email}.` : "Sign in and your bookmarks save to your email account; guest bookmarks carry over when you do."}</li>
+            <li>NYRA chats are saved in NexLume — here when you return.</li>
+            <li>Adults Only (18+) is locked until you confirm your age.</li>
+          </ul>
+        </div>
+
+        {/* Language bar */}
+        <Link href="/languages" className="mt-10 flex min-h-14 w-full items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-5 shadow-[0_1px_2px_rgb(4_2_12/0.5),0_10px_28px_-14px_rgb(4_2_12/0.75)]">
+          <span className="text-[var(--accent)]"><GlobeIcon size={22} /></span>
+          <span className="font-display flex-1 text-base font-extrabold text-[var(--text)]">
+            Language: {langEntry.label}
+            {langEntry.code !== "en" && <span className="ml-2 font-body text-sm font-normal text-[var(--muted)]">English</span>}
+          </span>
+          <ChevronRightIcon size={18} className="rotate-90 text-[var(--muted)]" />
+        </Link>
+
+        {/* Honest-about row */}
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <p className="min-w-0 flex-1 basis-64 text-sm text-[var(--muted)]">
+            NexLume is a personal project by AJ — a hand-picked directory of the web&apos;s most useful sites, with NYRA to help you find the right one fast. It links out to the real sites; it hosts nothing itself.
+          </p>
+          <span className="rounded-md bg-[#dc2626] px-1.5 py-0.5 text-xs font-black text-white">18+</span>
+          <span className="text-sm font-bold text-[var(--muted)]">Adults Only — locked until you confirm you are 18 or older.</span>
+        </div>
+
+        {/* Bottom bar */}
+        <div className="mt-6 flex flex-wrap justify-between gap-2 border-t border-[var(--border)] pt-4 text-sm text-[var(--faint)]">
+          <p>
+            <span className="font-display font-extrabold tracking-[0.04em]">© {year} NEXLUME</span>
+            {total !== null && <span> · {total} sites, one search.</span>}
+          </p>
+          <p>Made by AJ</p>
+        </div>
       </div>
-      {contactOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center" role="dialog" aria-modal="true" aria-label="Contact">
-          <div className="card w-full max-w-md p-6">
-            <div className="flex items-start justify-between gap-4">
-              <h2 className="text-lg font-bold text-[var(--text)]">Contact</h2>
-              <button type="button" aria-label="Close" onClick={() => setContactOpen(false)} className="rounded-full p-1 text-[var(--muted)] hover:text-[var(--text)]"><XIcon size={18} /></button>
-            </div>
-            <p className="mt-3 text-sm text-[var(--muted)]">
-              NexLume has no support inbox yet — messages sent here are not read by anyone.
-              The best way to reach AJ about NexLume is the Suggest a Website page, where your
-              suggestion is saved on your own device for review. A real contact email will be
-              added here when one exists.
-            </p>
-            <button type="button" className="btn-primary mt-5 px-4 py-2" onClick={() => setContactOpen(false)}>Got it</button>
-          </div>
-        </div>
-      )}
     </footer>
   );
 }

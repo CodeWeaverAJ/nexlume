@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLang, LANGS } from "./LangProvider";
-import { currentSession } from "../lib/auth";
+import { currentSession, currentDisplayName, signOut } from "../lib/auth";
 import { CompassIcon, GridIcon, SparkleIcon, TrendIcon, BookmarkIcon, UserIcon, SunIcon, MoonIcon, HomeIcon, DiceIcon, MenuIcon, XIcon, ChevronRightIcon, BookIcon, NexMark, NyraMark } from "./Icons";
 
 type SectionMeta = { id: string; title: string; count: number };
@@ -14,6 +14,7 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuLevel, setMenuLevel] = useState<"root" | "categories">("root");
   const [sections, setSections] = useState<SectionMeta[]>([]);
+  const [, force] = useState(0);
   // Read at render: Header re-renders on every navigation (usePathname), so
   // the signed-in ring refreshes right after login/logout without an effect.
   const session = typeof window !== "undefined" ? currentSession() : null;
@@ -69,7 +70,7 @@ export function Header() {
           {link("/discover", t("discover"), <CompassIcon size={16} />)}
           {link("/categories", t("categories"), <GridIcon size={16} />)}
           {link("/category/ai", t("aiTools"), <SparkleIcon size={16} />)}
-          {link("/#trending", t("trending"), <TrendIcon size={16} />)}
+          {link("/trending", t("trending"), <TrendIcon size={16} />)}
           {link("/ludo", t("ludo"), <DiceIcon size={16} />)}
           {link("/bookmarks", t("bookmarks"), <BookmarkIcon size={16} />)}
         </nav>
@@ -103,6 +104,12 @@ export function Header() {
         <div className="max-h-[calc(100dvh-60px)] overflow-y-auto border-t border-[var(--border)] bg-[var(--bg)] px-3 py-3 md:hidden">
           {menuLevel === "root" ? (
             <div className="flex flex-col gap-0.5">
+              {signedIn && (
+                <div className="mb-1 flex items-center justify-between gap-3 rounded-xl bg-[var(--surface)] px-3 py-2.5">
+                  <span className="min-w-0 truncate text-sm text-[var(--muted)]">Signed in as <b className="text-[var(--text)]">{session?.email}</b></span>
+                  <button type="button" onClick={() => { signOut(); setMenuOpen(false); force((x) => x + 1); }} className="shrink-0 text-sm font-semibold text-[var(--accent)]">Sign out</button>
+                </div>
+              )}
               {menuItem("/", t("home"), <HomeIcon size={18} />)}
               {menuItem("/discover", t("discover"), <CompassIcon size={18} />)}
               <button type="button" onClick={() => setMenuLevel("categories")} className="flex items-center gap-3 rounded-xl px-3 py-3 text-left text-[var(--text)] hover:bg-[var(--surface2)]">
@@ -111,7 +118,7 @@ export function Header() {
                 <ChevronRightIcon size={16} className="text-[var(--muted)]" />
               </button>
               {menuItem("/category/ai", t("aiTools"), <SparkleIcon size={18} />)}
-              {menuItem("/#trending", t("trending"), <TrendIcon size={18} />)}
+              {menuItem("/trending", t("trending"), <TrendIcon size={18} />)}
               {menuItem("/ludo", t("ludo"), <DiceIcon size={18} />)}
               {menuItem("/bookmarks", t("bookmarks"), <BookmarkIcon size={18} />)}
               {menuItem("/nyra", t("chatWithNyra"), <NyraMark size={18} />)}
@@ -137,12 +144,15 @@ export function MobileNav() {
   const { t } = useLang();
   const pathname = usePathname();
   const signedIn = typeof window !== "undefined" && Boolean(currentSession());
+  // Canonical fifth tab: the display name when signed in, else "Sign in".
+  const [displayName, setDisplayName] = useState<string | null>(null);
+  useEffect(() => { if (signedIn) currentDisplayName().then(setDisplayName); }, [signedIn, pathname]);
   const items = [
     { href: "/", label: t("home"), icon: <HomeIcon size={20} /> },
     { href: "/discover", label: t("discover"), icon: <CompassIcon size={20} /> },
     { href: "/categories", label: t("categories"), icon: <GridIcon size={20} /> },
     { href: "/ludo", label: t("ludo"), icon: <DiceIcon size={20} /> },
-    { href: "/profile", label: signedIn ? t("profile") : t("signIn"), icon: <UserIcon size={20} /> },
+    { href: "/profile", label: signedIn ? (displayName ?? t("profile")) : t("signIn"), icon: <UserIcon size={20} /> },
   ];
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 h-[52px] border-t border-[var(--border)] bg-[var(--bg)]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" aria-label="Mobile">

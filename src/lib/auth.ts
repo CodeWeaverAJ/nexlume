@@ -80,6 +80,14 @@ export function currentSession(): Session | null {
   } catch { return null; }
 }
 
+/** Display name for the signed-in account (falls back to the email prefix). */
+export async function currentDisplayName(): Promise<string | null> {
+  const s = currentSession();
+  if (!s) return null;
+  const u = await authStore.getUser(s.email);
+  return u?.name?.trim() || s.email.split("@")[0] || null;
+}
+
 export function signOut() {
   try {
     localStorage.removeItem(SESSION_KEY);
