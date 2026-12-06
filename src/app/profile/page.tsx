@@ -34,10 +34,10 @@ export default function ProfilePage() {
 
       {session ? (
         <div className="card space-y-3 p-6">
-          <p className="text-lg font-bold text-[var(--text)]">Signed in as {session.email}</p>
+          <p className="break-all text-lg font-bold text-[var(--text)]">Signed in as {session.email}</p>
           <p className="text-sm text-[var(--muted)]">Session valid until {new Date(session.expiresAt).toLocaleDateString()} (30 days).</p>
           <p className="text-sm text-[var(--muted)]">Bookmarks saved under this account: <b className="text-[var(--text)]">{savedCount}</b></p>
-          <button type="button" className="btn-ghost px-5 py-2.5" onClick={() => { signOut(); setSession(null); setSavedCount(getBookmarks().length); }}>
+          <button type="button" className="btn-ghost px-5 py-2.5" onClick={() => { signOut(); setSession(null); setPassword(""); setEmail(""); setSavedCount(getBookmarks().length); }}>
             {t("signOut")}
           </button>
         </div>

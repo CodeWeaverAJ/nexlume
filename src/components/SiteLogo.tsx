@@ -1,0 +1,42 @@
+"use client";
+import { useState } from "react";
+import { faviconUrl, siteInitials } from "../lib/siteMeta";
+
+/** Real site logo with a deterministic-initials tile as fallback.
+ *  The logo comes from Google's favicon service for the site's real home
+ *  domain (verified live: real logo at 128px, 404 for unknown hosts).
+ *  If it fails to load, initials computed from the name show instead —
+ *  the same site always gets the same initials on every surface. */
+export function SiteLogo({ name, home, size = "md" }: { name: string; home: string; size?: "sm" | "md" | "lg" }) {
+  const [failed, setFailed] = useState(false);
+  const url = faviconUrl(home);
+  const cls = size === "lg" ? "h-20 w-20 text-2xl" : size === "sm" ? "tile-sm" : "";
+  if (!url || failed) {
+    return (
+      <span className={`tile ${cls}`} aria-hidden="true">
+        {siteInitials(name)}
+      </span>
+    );
+  }
+  return (
+    <span className={`tile overflow-hidden bg-white ${cls}`} aria-hidden="true">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={url}
+        alt=""
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        className="h-full w-full object-contain p-1.5"
+      />
+    </span>
+  );
+}
+
+/** Cut text at a word boundary so descriptions never end mid-word. */
+export function clampWords(text: string, max = 110): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const lastSpace = cut.lastIndexOf(" ");
+  return (lastSpace > 40 ? cut.slice(0, lastSpace) : cut).trimEnd() + "…";
+}

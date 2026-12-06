@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useLang } from "./LangProvider";
 import { adjustMood, isAdultUnlocked, lsGet, lsSet, setAdultUnlocked } from "../lib/store";
 import { SendIcon, LockIcon, PlayIcon, ExternalIcon } from "./Icons";
+import { AdultUnlockModal } from "./AdultGate";
+import { SiteLogo, clampWords } from "./SiteLogo";
 import type { SiteLite } from "./SiteCard";
 
 export type MediaItem = { kind: "video" | "news"; title: string; url: string; embedUrl?: string; snippet?: string; source?: string };
@@ -22,6 +24,7 @@ export function NyraChat({ compact = false }: { compact?: boolean }) {
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
   const [locked, setLocked] = useState(() => (typeof window === "undefined" ? true : !isAdultUnlocked()));
+  const [showUnlock, setShowUnlock] = useState(false);
 
   const endRef = useRef<HTMLDivElement>(null);
   useEffect(() => { lsSet(HISTORY_KEY, messages.slice(-40)); }, [messages]);
@@ -63,18 +66,22 @@ export function NyraChat({ compact = false }: { compact?: boolean }) {
           <p className="font-bold text-[var(--text)]">NYRA <span className="ml-1 rounded-full bg-[var(--surface2)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent)]">LIVE AI</span></p>
           <p className="truncate text-xs text-[var(--muted)]">Your intelligent companion.</p>
         </div>
-        {/* Small lock chip only — no big warning panel in chat. */}
+        {/* Small lock chip only — no big warning panel in chat.
+          *  Unlocking is NOT a single tap: it opens the age-confirmation
+          *  step (date of birth + explicit 18+ confirmation). Locking again
+          *  is still one tap. */}
         <button
           type="button"
-          onClick={() => { if (locked) { setAdultUnlocked(true); setLocked(false); } else { setAdultUnlocked(false); setLocked(true); } }}
+          onClick={() => { if (locked) { setShowUnlock(true); } else { setAdultUnlocked(false); setLocked(true); } }}
           className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-1 text-[11px] font-semibold ${locked ? "border-red-500/50 text-red-400" : "border-[var(--accent)] text-[var(--accent)]"}`}
           title={locked ? "Adults Only is locked for this visit" : "Adults Only unlocked for this visit — tap to lock again"}
         >
           <LockIcon size={12} /> {locked ? "18+ locked" : "18+ unlocked"}
         </button>
+        {showUnlock && <AdultUnlockModal onUnlocked={() => { setShowUnlock(false); setLocked(false); }} onClose={() => setShowUnlock(false)} />}
       </div>
 
-      <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+      <div className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4">
         {messages.map((m, i) => (
           <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
             <div className={`min-w-0 max-w-[85%] ${m.role === "user" ? "bubble-user" : "bubble-nyra"}`}>
@@ -83,10 +90,10 @@ export function NyraChat({ compact = false }: { compact?: boolean }) {
                 <div className="mt-3 space-y-2">
                   {m.picks.map((s) => (
                     <div key={s.slug} className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2">
-                      <span className="tile tile-sm">{s.init}</span>
+                      <SiteLogo name={s.name} home={s.home} size="sm" />
                       <span className="min-w-0 flex-1">
                         <Link href={`/website/${s.slug}`} className="block truncate text-sm font-semibold text-[var(--text)] hover:text-[var(--accent)]">{s.name}</Link>
-                        <span className="block truncate text-xs text-[var(--muted)]">{s.desc}</span>
+                        <span className="block break-words text-xs text-[var(--muted)]">{clampWords(s.desc, 90)}</span>
                       </span>
                       <a href={s.home} target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-full bg-[var(--accent)] p-1.5 text-white" aria-label={`Visit ${s.name}`}>
                         <ExternalIcon size={13} />
@@ -148,7 +155,7 @@ export function FloatingNyra() {
   return (
     <>
       <button type="button" onClick={() => setOpen((v) => !v)} aria-label="Chat with NYRA"
-        className="fixed bottom-20 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--accent)] text-white shadow-lg shadow-violet-500/30 md:bottom-6">
+        className="fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--accent)] text-white shadow-lg shadow-violet-500/30 md:bottom-6">
         <span className="nyra-orb nyra-orb-xs" aria-hidden="true" />
       </button>
       {open && (

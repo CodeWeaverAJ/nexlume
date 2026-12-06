@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { publicSections, featuredSites, recentlyAdded, sectionById, totalSites } from "../lib/catalog";
+import { publicSections, featuredSites, recentlyAdded, sectionById, totalSites, codingSites, visibleSites } from "../lib/catalog";
 import { SiteGrid, SiteCard } from "../components/SiteCard";
 import { HeroSearch } from "../components/HeroSearch";
 import { TrendingSection } from "../components/TrendingSection";
 import { T } from "../components/LangProvider";
-import { LockIcon, SparkleIcon, CompassIcon, DiceIcon, BookIcon, ChatIcon } from "../components/Icons";
+import { LockIcon, SparkleIcon, CompassIcon, DiceIcon, BookIcon, ChatIcon, CodeIcon } from "../components/Icons";
 
 const SECTION_ICONS: Record<string, React.ReactNode> = {
   ai: <SparkleIcon size={20} />, movies: <CompassIcon size={20} />, music: <CompassIcon size={20} />,
@@ -18,8 +18,12 @@ export default function Home() {
   const popular = ["ChatGPT", "YouTube", "MangaDex", "Royal Road", "Spotify", "GitHub"];
   return (
     <div className="space-y-16 pt-6">
-      {/* Hero */}
-      <section className="hero-beams relative overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] px-4 py-14 text-center">
+      {/* Hero — the beams are a child layer, never the section itself:
+        *  the old `hero-beams` class on the section set pointer-events: none
+        *  on the whole hero, which made the Search button and recent-search
+        *  controls untappable on phones. */}
+      <section className="relative overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] px-4 py-14 text-center">
+        <div className="hero-beams" aria-hidden="true" />
         <div className="relative flex flex-col items-center gap-5">
           <h1 className="max-w-3xl text-4xl font-black leading-tight tracking-tight text-[var(--text)] sm:text-5xl">
             <T k="heroTitle" />
@@ -33,7 +37,7 @@ export default function Home() {
             ))}
           </div>
           <Link href="/nyra" className="btn-ghost mt-1 inline-flex items-center gap-2 px-4 py-2 text-sm">
-            <ChatIcon size={16} /> <T k="meetNyra" /> — NYRA
+            <ChatIcon size={16} /> <T k="meetNyra" />
           </Link>
           <p className="text-xs text-[var(--muted)]">{totalSites} websites · 21 sections · Made by AJ</p>
         </div>
@@ -48,10 +52,16 @@ export default function Home() {
             <Link key={s.id} href={`/category/${s.id}`} className="card group p-4">
               <span className="mb-2 inline-flex text-[var(--accent)]">{SECTION_ICONS[s.id] ?? <BookIcon size={20} />}</span>
               <span className="block font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">{s.title}</span>
-              <span className="mt-0.5 block text-xs text-[var(--muted)]">{s.sites.length} sites</span>
+              <span className="mt-0.5 block text-xs text-[var(--muted)]">{`${s.sites.length} sites`}</span>
               <span className="mt-1 block text-xs text-[var(--muted)] line-clamp-2">{s.blurb}</span>
             </Link>
           ))}
+          <Link href="/category/coding" className="card group p-4">
+            <span className="mb-2 inline-flex text-[var(--accent)]"><CodeIcon size={20} /></span>
+            <span className="block font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">Coding</span>
+            <span className="mt-0.5 block text-xs text-[var(--muted)]">{`${codingSites.length} sites`}</span>
+            <span className="mt-1 block text-xs text-[var(--muted)] line-clamp-2">A curated collection for developers — chat and code assistants, learning platforms, and dev tools.</span>
+          </Link>
           <Link href="/category/adult" className="card group p-4">
             <span className="mb-2 inline-flex text-red-400"><LockIcon size={20} /></span>
             <span className="block font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">Adults Only</span>
@@ -97,7 +107,7 @@ export default function Home() {
       </section>
 
       {/* Trending Now */}
-      <TrendingSection featured={featured} />
+      <TrendingSection featured={featured} all={visibleSites(false)} />
 
       {/* Recently Added */}
       <section aria-label="Recently added">

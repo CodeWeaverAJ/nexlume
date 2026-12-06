@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { publicSections, visibleSites, searchSites, sectionById } from "../../../lib/catalog";
+import { publicSections, visibleSites, searchSites, sectionById, codingSites } from "../../../lib/catalog";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,6 +15,9 @@ export async function GET(req: NextRequest) {
   const pool = visibleSites(adultUnlocked);
 
   const sectionsMeta = publicSections(adultUnlocked).map((s) => ({ id: s.id, title: s.title, count: s.sites.length }));
+  // Coding is a curated collection, not a catalog section — expose it like one
+  // so dice, search filters and menus can use it.
+  sectionsMeta.push({ id: "coding", title: "Coding", count: codingSites.length });
   // The adult section meta (title only, no site names) so the UI can show a locked card.
   if (!adultUnlocked) sectionsMeta.push({ id: "adult", title: "Adults Only", count: 29 });
 
@@ -22,12 +25,17 @@ export async function GET(req: NextRequest) {
   const section = sp.get("section");
   const slugs = sp.get("slugs");
   const random = sp.get("random");
+  const freeOnly = sp.get("free") === "1";
 
   let sites = pool;
   if (q) sites = searchSites(q, adultUnlocked, 100);
   if (section) {
-    const sec = adultUnlocked || section !== "adult" ? sectionById.get(section) : undefined;
-    sites = sec ? sec.sites.filter((s) => adultUnlocked || s.sectionId !== "adult") : [];
+    if (section === "coding") {
+      sites = codingSites.filter((s) => adultUnlocked || s.sectionId !== "adult");
+    } else {
+      const sec = adultUnlocked || section !== "adult" ? sectionById.get(section) : undefined;
+      sites = sec ? sec.sites.filter((s) => adultUnlocked || s.sectionId !== "adult") : [];
+    }
   }
   if (slugs) {
     const wanted = new Set(slugs.split(",").map((s) => s.trim()).filter(Boolean));
@@ -37,7 +45,8 @@ export async function GET(req: NextRequest) {
     sites.sort((a, b) => order.indexOf(a.slug) - order.indexOf(b.slug));
   }
   if (random) {
-    const rpool = random === "all" ? pool : pool.filter((s) => s.sectionId === random);
+    let rpool = random === "all" ? pool : random === "coding" ? codingSites : pool.filter((s) => s.sectionId === random);
+    if (freeOnly) rpool = rpool.filter((s) => s.free);
     if (rpool.length === 0) return NextResponse.json({ sites: [], sections: sectionsMeta });
     const pick = rpool[Math.floor(Math.random() * rpool.length)];
     return NextResponse.json({ sites: [pick], sections: sectionsMeta });

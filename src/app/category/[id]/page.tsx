@@ -7,7 +7,7 @@ import { AdultCategoryContent } from "../../../components/AdultContent";
 import { DiceIcon } from "../../../components/Icons";
 
 export function generateStaticParams() {
-  return sections.map((s) => ({ id: s.id }));
+  return [...sections.map((s) => ({ id: s.id })), { id: "coding" }];
 }
 
 export default async function CategoryPage({ params }: { params: Promise<{ id: string }> }) {
@@ -29,10 +29,18 @@ export default async function CategoryPage({ params }: { params: Promise<{ id: s
     return (
       <div className="space-y-6 pt-6">
         <Link href="/" className="text-sm text-[var(--muted)] hover:text-[var(--text)]">← Back</Link>
-        <h1 className="text-3xl font-black text-[var(--text)]">Coding</h1>
-        <p className="max-w-2xl text-[var(--muted)]">
-          A curated collection for developers — chat and code assistants, learning platforms, and dev tools, drawn only from the NexLume catalog.
-        </p>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-black text-[var(--text)]">Coding</h1>
+            <p className="mt-2 max-w-2xl text-[var(--muted)]">
+              A curated collection for developers — chat and code assistants, learning platforms, and dev tools, drawn only from the NexLume catalog.
+            </p>
+            <p className="mt-1 text-xs text-[var(--muted)]">{`${codingSites.length} sites`}</p>
+          </div>
+          <Link href="/discover?section=coding" className="btn-ghost px-4 py-2 text-sm">
+            <DiceIcon size={15} /> Roll in Coding
+          </Link>
+        </div>
         <SiteGrid sites={codingSites} />
       </div>
     );
@@ -43,14 +51,23 @@ export default async function CategoryPage({ params }: { params: Promise<{ id: s
     return (
       <div className="space-y-10 pt-6">
         <Link href="/" className="text-sm text-[var(--muted)] hover:text-[var(--text)]">← Back</Link>
-        <div>
-          <h1 className="text-3xl font-black text-[var(--text)]">Novels</h1>
-          <p className="mt-2 max-w-2xl text-[var(--muted)]">Webnovels, light novels, fanfiction and audiobooks — four shelves, one section.</p>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-black text-[var(--text)]">Novels</h1>
+            <p className="mt-2 max-w-2xl text-[var(--muted)]">Webnovels, light novels, fanfiction and audiobooks — four shelves, one section. Each site appears on one shelf only.</p>
+          </div>
+          <Link href="/discover?section=novels" className="btn-ghost px-4 py-2 text-sm">
+            <DiceIcon size={15} /> Roll in Novels
+          </Link>
         </div>
         {groups.map((g) => (
           <section key={g.title}>
             <h2 className="mb-4 text-xl font-bold text-[var(--text)]">{g.title}</h2>
-            <SiteGrid sites={g.sites} />
+            {g.sites.length > 0 ? (
+              <SiteGrid sites={g.sites} />
+            ) : (
+              <p className="text-sm text-[var(--muted)]">{g.emptyNote}</p>
+            )}
           </section>
         ))}
       </div>
@@ -66,7 +83,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ id: s
         <div>
           <h1 className="text-3xl font-black text-[var(--text)]">{section.title}</h1>
           <p className="mt-2 max-w-2xl text-[var(--muted)]">{section.blurb}</p>
-          <p className="mt-1 text-xs text-[var(--muted)]">{section.sites.length} sites</p>
+          <p className="mt-1 text-xs text-[var(--muted)]">{`${section.sites.length} sites`}</p>
         </div>
         <Link href={`/discover?section=${section.id}`} className="btn-ghost px-4 py-2 text-sm">
           <DiceIcon size={15} /> Roll in {section.title}

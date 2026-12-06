@@ -110,6 +110,23 @@ export function scoreSite(site: Site, tokens: string[], sectionBoost: Set<string
   return score;
 }
 
+/** Kind filter: an image request must not return video generators (and vice
+ *  versa). A site is image-kind when a tag says so ("AI images", "Art");
+ *  video-kind when a tag mentions video. Neutral sites pass either way. */
+function kindMismatch(site: Site, tokens: string[]): boolean {
+  const wantsImage = tokens.some((t) => ["image", "images", "picture", "pictures", "photo", "photos", "art", "drawing", "draw"].includes(t));
+  const wantsVideo = tokens.some((t) => ["video", "videos", "movie", "movies", "film", "films"].includes(t));
+  if (wantsImage === wantsVideo) return false;
+  const tags = site.tags.map((t) => t.toLowerCase());
+  // "Image to video" is a video tool, not an image tool — only tags that mean
+  // image output count as image-kind.
+  const isImageKind = tags.some((t) => /^(ai images|images|art|photos?)$/.test(t.trim()) || /image generation/.test(t));
+  const isVideoKind = tags.some((t) => /video|movie|film/.test(t));
+  if (wantsImage && isVideoKind && !isImageKind) return true;
+  if (wantsVideo && isImageKind && !isVideoKind) return true;
+  return false;
+}
+
 /** Search the catalog. Functional queries like "free coding websites" work:
  *  "free" filters to free sites, section keywords boost the matching section. */
 export function searchSites(query: string, adultUnlocked: boolean, limit = 50): Site[] {
@@ -122,7 +139,7 @@ export function searchSites(query: string, adultUnlocked: boolean, limit = 50): 
     return pool0(freeOnly, adultUnlocked).slice(0, limit);
   }
   const sectionBoost = sectionBoostFor(tokens);
-  const pool = pool0(freeOnly, adultUnlocked);
+  const pool = pool0(freeOnly, adultUnlocked).filter((s) => !kindMismatch(s, tokens));
   const scored = pool
     .map((s) => ({ s, score: scoreSite(s, tokens, sectionBoost) }))
     .filter((x) => x.score > 0)
@@ -150,7 +167,7 @@ export function matchSites(message: string, adultUnlocked: boolean, limit = 5): 
   const tokens = tokenize(message);
   if (tokens.length === 0) return [];
   const sectionBoost = sectionBoostFor(tokens);
-  const pool = visibleSites(adultUnlocked);
+  const pool = visibleSites(adultUnlocked).filter((s) => !kindMismatch(s, tokens));
   return pool
     .map((s) => ({ s, score: scoreSite(s, tokens, sectionBoost) }))
     .filter((x) => x.score >= 5)
@@ -194,7 +211,7 @@ export const USE_CASES: { id: string; title: string; blurb: string; pick: (s: Si
   { id: "creators", title: "For Creators", blurb: "Make videos, art, music and posts — tools for creators.", pick: (s) => ["Canva", "CapCut", "Pixabay", "Pexels", "Unsplash", "YouTube", "Spotify"].includes(s.name) || s.sectionId === "images" || s.sectionId === "music", limit: 12 },
   { id: "readers", title: "For Readers", blurb: "Novels, manga, manhwa and audiobooks to get lost in.", pick: (s) => ["novels", "manga", "manhwa", "manhua", "books"].includes(s.sectionId), limit: 12 },
   { id: "movie-lovers", title: "For Movie Lovers", blurb: "Watch films and shows, and keep up with what's trending.", pick: (s) => ["movies", "anime", "news"].includes(s.sectionId), limit: 12 },
-  { id: "gamers", title: "For Gamers", blurb: "Play free games and follow the gaming world.", pick: (s) => s.sectionId === "games" || s.sectionId === "sports", limit: 12 },
+  { id: "gamers", title: "For Gamers", blurb: "Play free games and follow the gaming world.", pick: (s) => s.sectionId === "games", limit: 12 },
 ];
 
 export function getUseCaseSites(id: string, adultUnlocked = false): Site[] {
@@ -208,12 +225,28 @@ export function cleanTitle(title: string): string {
   return title.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "").trim();
 }
 
-export function novelGroups(): { title: string; sites: Site[] }[] {
+export { siteInitials, faviconUrl } from "../lib/siteMeta";
+
+/** A site is a Coding site when tagged Code/Coding, or GitHub / Hugging Face. */
+export function isCodingSite(s: { tags: string[]; name: string }): boolean {
+  return s.tags.some((t) => /code|coding/i.test(t)) || s.name === "GitHub" || s.name === "Hugging Face";
+}
+
+export function novelGroups(): { title: string; sites: Site[]; emptyNote?: string }[] {
   const groups = catalog.groups?.novels ?? [];
-  return groups.map((g) => ({
-    title: cleanTitle(g.title),
-    sites: g.names.map((n) => siteByName.get(n)).filter((s): s is Site => !!s && s.sectionId === "novels"),
-  })).filter((g) => g.sites.length > 0);
+  const seen = new Set<string>();
+  return groups.map((g) => {
+    const sites = g.names
+      .map((n) => siteByName.get(n))
+      .filter((s): s is Site => !!s && s.sectionId === "novels" && !seen.has(s.slug));
+    for (const s of sites) seen.add(s.slug);
+    // A shelf whose sites all already appear in an earlier shelf keeps its
+    // heading with an honest note instead of showing the same cards twice.
+    const emptyNote = sites.length === 0
+      ? "Light novels live on Webnovel, Wuxiaworld and NovelUpdates — see the Webnovels shelf above."
+      : undefined;
+    return { title: cleanTitle(g.title), sites, emptyNote };
+  });
 }
 
 /** Date helpers for Daily Discovery (kept here so pages stay pure for lint). */

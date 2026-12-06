@@ -10,6 +10,8 @@ function base(size: number, className: string | undefined, children: ReactNode, 
   );
 }
 export const SearchIcon = ({ size = 18, className }: P) => base(size, className, <><circle cx="11" cy="11" r="7" /><line x1="21" y1="21" x2="16.5" y2="16.5" /></>);
+export const MenuIcon = ({ size = 18, className }: P) => base(size, className, <><line x1="4" y1="6" x2="20" y2="6" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="18" x2="20" y2="18" /></>);
+export const ChevronRightIcon = ({ size = 18, className }: P) => base(size, className, <><polyline points="9 5 16 12 9 19" /></>);
 export const StarIcon = ({ size = 18, className }: P) => base(size, className, <path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" />);
 export const StarFilled = ({ size = 18, className }: P) => base(size, className, <path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" />, true);
 export const DiceIcon = ({ size = 18, className }: P) => base(size, className, <><rect x="3" y="3" width="18" height="18" rx="4" /><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none" /><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" stroke="none" /><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor" stroke="none" /><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor" stroke="none" /></>);

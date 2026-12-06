@@ -10,7 +10,11 @@ type MediaItem = { kind: "video" | "news"; title: string; url: string; embedUrl?
 const FREEMODEL_URL = "https://freemodel.in/v1/chat/completions";
 const PRIMARY_MODEL = "claude-haiku-5.5";
 const FALLBACK_MODEL = "deepseek-v4.1-flash-1017";
-const INVIDIOUS = ["https://inv.nadeko.net", "https://yewtu.be"];
+// Verified live 6 Dec 2026 from this VM: yt.chocolatemoo53.com returns real
+// results (Alan Walker — Faded, videoId 60ItHLz5WEA; Bohemian Rhapsody,
+// fJ9rUzIMcZQ). The old instances are dead: nadeko.net "Endpoint disabled",
+// yewtu.be serves a browser-challenge page. Keep them only as last fallbacks.
+const INVIDIOUS = ["https://yt.chocolatemoo53.com", "https://inv.nadeko.net", "https://yewtu.be"];
 
 const VIDEO_WORDS = ["play", "listen", "song", "music", "video", "watch", "sing", "tune", "track"];
 const NEWS_WORDS = ["news", "headline", "headlines", "latest news", "breaking", "what happened", "today's news"];

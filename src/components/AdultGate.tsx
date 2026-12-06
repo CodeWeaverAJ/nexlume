@@ -1,11 +1,73 @@
 "use client";
 import { useState, type ReactNode } from "react";
 import { isAdultUnlocked, setAdultUnlocked } from "../lib/store";
-import { LockIcon } from "./Icons";
+import { LockIcon, XIcon } from "./Icons";
+
+function ageOn(dob: string): number | null {
+  if (!dob) return null;
+  const birth = new Date(dob + "T00:00:00");
+  if (Number.isNaN(birth.getTime())) return null;
+  const now = new Date();
+  let age = now.getFullYear() - birth.getFullYear();
+  const m = now.getMonth() - birth.getMonth();
+  if (m < 0 || (m === 0 && now.getDate() < birth.getDate())) age -= 1;
+  return age;
+}
+
+/** Real age-confirmation step: date of birth + explicit 18+ confirmation.
+ *  The date is checked only in this browser and is never stored or sent
+ *  anywhere. Unlock still lasts only for this visit. */
+export function AdultUnlockModal({ onUnlocked, onClose }: { onUnlocked: () => void; onClose: () => void }) {
+  const [dob, setDob] = useState("");
+  const [confirmed, setConfirmed] = useState(false);
+  const [error, setError] = useState("");
+  const age = ageOn(dob);
+  function unlock() {
+    if (age === null) { setError("Enter your date of birth."); return; }
+    if (age < 18) { setError("You must be 18 or older to unlock this section."); return; }
+    if (!confirmed) { setError("Tick the confirmation box to continue."); return; }
+    setAdultUnlocked(true);
+    onUnlocked();
+  }
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center" role="dialog" aria-modal="true" aria-label="Confirm you are 18 or older">
+      <div className="card w-full max-w-md p-6">
+        <div className="flex items-start justify-between gap-4">
+          <h2 className="text-lg font-bold text-[var(--text)]">Adults Only — 18+</h2>
+          <button type="button" aria-label="Close" onClick={onClose} className="rounded-full p-1 text-[var(--muted)] hover:text-[var(--text)]"><XIcon size={18} /></button>
+        </div>
+        <p className="mt-2 text-sm text-[var(--muted)]">
+          This section is only for visitors aged 18 or over. Enter your date of birth and confirm —
+          your date is checked on this device only and is never stored or sent anywhere.
+          Unlocking lasts only for this visit.
+        </p>
+        <label htmlFor="adult-dob" className="mt-4 block text-sm font-semibold text-[var(--text)]">Date of birth</label>
+        <input
+          id="adult-dob"
+          type="date"
+          value={dob}
+          max={new Date().toISOString().slice(0, 10)}
+          onChange={(e) => { setDob(e.target.value); setError(""); }}
+          className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 text-sm text-[var(--text)] outline-none focus:border-[var(--accent)]"
+        />
+        <label className="mt-4 flex items-start gap-2 text-sm text-[var(--text)]">
+          <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#8b5cf6]" />
+          I confirm I am 18 years or older.
+        </label>
+        {error && <p className="mt-3 text-sm text-red-400" role="alert">{error}</p>}
+        <div className="mt-5 flex gap-3">
+          <button type="button" className="btn-primary flex-1 px-5 py-2.5" onClick={unlock}>Unlock for this visit</button>
+          <button type="button" className="btn-ghost px-5 py-2.5" onClick={onClose}>Cancel</button>
+        </div>
+        <p className="mt-3 text-xs text-[var(--muted)]">NexLume does not verify your age against any ID — this is an honesty gate.</p>
+      </div>
+    </div>
+  );
+}
 
 /** Locked-state panel for the Adults Only section. No adult names/URLs render here. */
 export function AdultLockPanel({ onUnlocked }: { onUnlocked?: () => void }) {
-  const [confirming, setConfirming] = useState(false);
+  const [showModal, setShowModal] = useState(false);
   return (
     <div className="card mx-auto max-w-lg p-8 text-center">
       <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--surface2)] text-[var(--accent)]">
@@ -16,21 +78,10 @@ export function AdultLockPanel({ onUnlocked }: { onUnlocked?: () => void }) {
         This section is locked. It only contains adult websites for visitors aged 18 or over.
         Unlocking lasts only for this visit — when you close the tab, it locks again.
       </p>
-      {!confirming ? (
-        <button type="button" className="btn-primary mt-6 px-5 py-2.5" onClick={() => setConfirming(true)}>
-          I am 18 or older — unlock for this visit
-        </button>
-      ) : (
-        <div className="mt-6 flex flex-col items-center gap-3">
-          <p className="text-sm text-[var(--text)]">Please confirm: are you 18 years or older?</p>
-          <div className="flex gap-3">
-            <button type="button" className="btn-primary px-5 py-2.5" onClick={() => { setAdultUnlocked(true); onUnlocked?.(); }}>
-              Yes, I am 18+
-            </button>
-            <button type="button" className="btn-ghost px-5 py-2.5" onClick={() => setConfirming(false)}>Cancel</button>
-          </div>
-        </div>
-      )}
+      <button type="button" className="btn-primary mt-6 px-5 py-2.5" onClick={() => setShowModal(true)}>
+        I am 18 or older — unlock for this visit
+      </button>
+      {showModal && <AdultUnlockModal onUnlocked={() => { setShowModal(false); onUnlocked?.(); }} onClose={() => setShowModal(false)} />}
       <p className="mt-4 text-xs text-[var(--muted)]">NexLume does not verify your age — this is an honesty gate.</p>
     </div>
   );

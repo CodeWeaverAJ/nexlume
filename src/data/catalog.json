@@ -1,2840 +1,2840 @@
 {
- "sections": [
-  {
-   "id": "ai",
-   "title": "AI Tools",
-   "blurb": "Chat, answers with sources, AI images, AI video and AI music — the big ones with real free tiers, all in one place.",
-   "sites": [
+  "sections": [
     {
-     "slug": "chatgpt",
-     "name": "ChatGPT",
-     "home": "https://chatgpt.com/",
-     "fresh": "https://chatgpt.com/",
-     "search": "https://chatgpt.com/?q={q}",
-     "desc": "Chat, write, code, summarise and brainstorm with OpenAI's assistant — free tier, no card needed to start.",
-     "tags": [
-      "Chat",
-      "Writing",
-      "Code"
-     ],
-     "free": true,
-     "badge": "hot",
-     "badgeText": "Top pick",
-     "init": "CG",
-     "sectionId": "ai"
+      "id": "ai",
+      "title": "AI Tools",
+      "blurb": "Chat, answers with sources, AI images, AI video and AI music — the big ones with real free tiers, all in one place.",
+      "sites": [
+        {
+          "slug": "chatgpt",
+          "name": "ChatGPT",
+          "home": "https://chatgpt.com/",
+          "fresh": "https://chatgpt.com/",
+          "search": "https://chatgpt.com/?q={q}",
+          "desc": "Chat, write, code, summarise and brainstorm with OpenAI's assistant — free tier, no card needed to start.",
+          "tags": [
+            "Chat",
+            "Writing",
+            "Code"
+          ],
+          "free": true,
+          "badge": "hot",
+          "badgeText": "Top pick",
+          "init": "CG",
+          "sectionId": "ai"
+        },
+        {
+          "slug": "google-gemini",
+          "name": "Google Gemini",
+          "home": "https://gemini.google.com/",
+          "fresh": "https://gemini.google.com/",
+          "search": "https://gemini.google.com/",
+          "desc": "Google's AI assistant — ask anything, analyse photos and documents, free with a Google account.",
+          "tags": [
+            "Chat",
+            "Images",
+            "Docs"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "GM",
+          "sectionId": "ai"
+        },
+        {
+          "slug": "claude",
+          "name": "Claude",
+          "home": "https://claude.ai/",
+          "fresh": "https://claude.ai/",
+          "search": "https://claude.ai/",
+          "desc": "Anthropic's assistant — strong at long writing, documents and careful answers, free tier included.",
+          "tags": [
+            "Chat",
+            "Writing",
+            "Long docs"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "CL",
+          "sectionId": "ai"
+        },
+        {
+          "slug": "perplexity",
+          "name": "Perplexity",
+          "home": "https://www.perplexity.ai/",
+          "fresh": "https://www.perplexity.ai/",
+          "search": "https://www.perplexity.ai/search?q={q}",
+          "desc": "An AI search engine — ask a question and get a straight answer with the sources cited, free to use.",
+          "tags": [
+            "Search",
+            "Answers",
+            "Sources"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "Answers + sources",
+          "init": "PX",
+          "sectionId": "ai"
+        },
+        {
+          "slug": "deepseek",
+          "name": "DeepSeek",
+          "home": "https://chat.deepseek.com/",
+          "fresh": "https://chat.deepseek.com/",
+          "search": "https://chat.deepseek.com/",
+          "desc": "Powerful open AI chat for questions, maths and coding — free to use, no paid wall to start.",
+          "tags": [
+            "Chat",
+            "Coding",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "Fully free",
+          "init": "DS",
+          "sectionId": "ai"
+        },
+        {
+          "slug": "microsoft-copilot",
+          "name": "Microsoft Copilot",
+          "home": "https://copilot.microsoft.com/",
+          "fresh": "https://copilot.microsoft.com/",
+          "search": "https://copilot.microsoft.com/",
+          "desc": "Microsoft's free AI chat built into the web — questions, writing and image generation in one place.",
+          "tags": [
+            "Chat",
+            "Images"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "CP",
+          "sectionId": "ai"
+        },
+        {
+          "slug": "bing-image-creator",
+          "name": "Bing Image Creator",
+          "home": "https://www.bing.com/images/create",
+          "fresh": "https://www.bing.com/images/create",
+          "search": "https://www.bing.com/images/create?q={q}",
+          "desc": "Describe a picture and it draws it for you — free AI image generation with a Microsoft account.",
+          "tags": [
+            "AI images",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Free images",
+          "init": "BI",
+          "sectionId": "ai"
+        },
+        {
+          "slug": "leonardo-ai",
+          "name": "Leonardo AI",
+          "home": "https://leonardo.ai/",
+          "fresh": "https://leonardo.ai/",
+          "search": "https://leonardo.ai/",
+          "desc": "AI art and images with a free daily allowance — posters, game art, product shots and more.",
+          "tags": [
+            "AI images",
+            "Art"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "LE",
+          "sectionId": "ai"
+        },
+        {
+          "slug": "kling-ai",
+          "name": "Kling AI",
+          "home": "https://klingai.com/",
+          "fresh": "https://klingai.com/",
+          "search": "https://klingai.com/",
+          "desc": "Text-to-video AI — type a scene and get a short video clip, with free credits every day.",
+          "tags": [
+            "AI video",
+            "Text to video"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Free video credits",
+          "init": "KL",
+          "sectionId": "ai"
+        },
+        {
+          "slug": "luma-dream-machine",
+          "name": "Luma Dream Machine",
+          "home": "https://lumalabs.ai/dream-machine",
+          "fresh": "https://lumalabs.ai/dream-machine",
+          "search": "https://lumalabs.ai/dream-machine",
+          "desc": "AI video generator — turn words or a photo into moving video, free tier to try it.",
+          "tags": [
+            "AI video",
+            "Image to video"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "LM",
+          "sectionId": "ai"
+        },
+        {
+          "slug": "suno",
+          "name": "Suno",
+          "home": "https://suno.com/",
+          "fresh": "https://suno.com/",
+          "search": "https://suno.com/",
+          "desc": "AI music maker — type an idea and get a full song with vocals and lyrics, free tier included.",
+          "tags": [
+            "AI music",
+            "Songs"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Free songs",
+          "init": "SU",
+          "sectionId": "ai"
+        },
+        {
+          "slug": "grok",
+          "name": "Grok",
+          "home": "https://grok.com/",
+          "fresh": "https://grok.com/",
+          "search": "https://grok.com/",
+          "desc": "xAI's assistant — chat, reasoning and image generation, with a free tier to start.",
+          "tags": [
+            "Chat",
+            "Images",
+            "Reasoning"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "From xAI",
+          "init": "GR",
+          "sectionId": "ai"
+        },
+        {
+          "slug": "poe",
+          "name": "Poe",
+          "home": "https://poe.com/",
+          "fresh": "https://poe.com/",
+          "search": "https://poe.com/",
+          "desc": "Chat with many AI models and bots in one place — GPT, Claude, Gemini and thousands of community bots, free to start.",
+          "tags": [
+            "Chat",
+            "Many models",
+            "Bots"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Many models, one app",
+          "init": "PO",
+          "sectionId": "ai"
+        },
+        {
+          "slug": "hugging-face",
+          "name": "Hugging Face",
+          "home": "https://huggingface.co/",
+          "fresh": "https://huggingface.co/spaces",
+          "search": "https://huggingface.co/search/full-text?q={q}",
+          "desc": "Try thousands of open AI models free in your browser — image, text, audio and more, no install.",
+          "tags": [
+            "Open models",
+            "Playground",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Free AI playground",
+          "init": "HF",
+          "sectionId": "ai"
+        },
+        {
+          "slug": "elevenlabs",
+          "name": "ElevenLabs",
+          "home": "https://elevenlabs.io/",
+          "fresh": "https://elevenlabs.io/",
+          "search": "https://elevenlabs.io/",
+          "desc": "Turn text into natural human-sounding voice in many languages — free credits every month.",
+          "tags": [
+            "Voice",
+            "Text to speech"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "AI voices",
+          "init": "EL",
+          "sectionId": "ai"
+        },
+        {
+          "slug": "runway",
+          "name": "Runway",
+          "home": "https://runwayml.com/",
+          "fresh": "https://runwayml.com/",
+          "search": "https://runwayml.com/",
+          "desc": "Professional AI video generation and editing — text to video, image to video and more, free credits to try.",
+          "tags": [
+            "AI video",
+            "Editing"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Pro AI video",
+          "init": "RW",
+          "sectionId": "ai"
+        },
+        {
+          "slug": "notebooklm",
+          "name": "NotebookLM",
+          "home": "https://notebooklm.google.com/",
+          "fresh": "https://notebooklm.google.com/",
+          "search": "https://notebooklm.google.com/",
+          "desc": "Google's free research assistant — upload documents and get summaries, answers and even audio overviews from your own files.",
+          "tags": [
+            "Research",
+            "Documents",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Your docs, explained",
+          "init": "NB",
+          "sectionId": "ai"
+        }
+      ]
     },
     {
-     "slug": "google-gemini",
-     "name": "Google Gemini",
-     "home": "https://gemini.google.com/",
-     "fresh": "https://gemini.google.com/",
-     "search": "https://gemini.google.com/",
-     "desc": "Google's AI assistant — ask anything, analyse photos and documents, free with a Google account.",
-     "tags": [
-      "Chat",
-      "Images",
-      "Docs"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "",
-     "init": "GM",
-     "sectionId": "ai"
+      "id": "movies",
+      "title": "Movies & TV",
+      "blurb": "Free films, shows and video — where to watch, and where to check what's streaming before you start.",
+      "sites": [
+        {
+          "slug": "youtube",
+          "name": "YouTube",
+          "home": "https://www.youtube.com/",
+          "fresh": "https://www.youtube.com/feed/trending",
+          "search": "https://www.youtube.com/results?search_query={q}",
+          "desc": "The world's video library — films, shows, clips, trailers and full uploads of almost anything.",
+          "tags": [
+            "Video",
+            "Free"
+          ],
+          "free": true,
+          "badge": "hot",
+          "badgeText": "Everything",
+          "init": "YT",
+          "sectionId": "movies"
+        },
+        {
+          "slug": "tubi",
+          "name": "Tubi",
+          "home": "https://tubitv.com/",
+          "fresh": "https://tubitv.com/category/most_popular",
+          "search": "https://tubitv.com/search?q={q}",
+          "desc": "Free movies and TV shows, no subscription — a big rotating catalogue, supported by ads.",
+          "tags": [
+            "Free",
+            "Movies",
+            "TV"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "Free movies",
+          "init": "TB",
+          "sectionId": "movies"
+        },
+        {
+          "slug": "pluto-tv",
+          "name": "Pluto TV",
+          "home": "https://pluto.tv/",
+          "fresh": "https://pluto.tv/on-demand",
+          "search": "https://www.google.com/search?q=site%3Apluto.tv+{q}",
+          "desc": "Free live TV channels plus on-demand movies and shows — works like cable, costs nothing.",
+          "tags": [
+            "Live TV",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "PT",
+          "sectionId": "movies"
+        },
+        {
+          "slug": "justwatch",
+          "name": "JustWatch",
+          "home": "https://www.justwatch.com/",
+          "fresh": "https://www.justwatch.com/us/new",
+          "search": "https://www.justwatch.com/us/search?q={q}",
+          "desc": "Type any movie or show — it tells you exactly which service streams it, and where it's free.",
+          "tags": [
+            "Guide",
+            "Streaming"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Where to watch",
+          "init": "JW",
+          "sectionId": "movies"
+        },
+        {
+          "slug": "imdb",
+          "name": "IMDb",
+          "home": "https://www.imdb.com/",
+          "fresh": "https://www.imdb.com/chart/top/",
+          "search": "https://www.imdb.com/find?q={q}",
+          "desc": "Ratings, cast, trailers and reviews for any film or series — check before you commit two hours.",
+          "tags": [
+            "Ratings",
+            "Info"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Ratings",
+          "init": "IM",
+          "sectionId": "movies"
+        },
+        {
+          "slug": "dailymotion",
+          "name": "Dailymotion",
+          "home": "https://www.dailymotion.com/",
+          "fresh": "https://www.dailymotion.com/",
+          "search": "https://www.dailymotion.com/search/{q}",
+          "desc": "YouTube alternative with music videos, news clips, sports and full episodes.",
+          "tags": [
+            "Video",
+            "Clips"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "DM",
+          "sectionId": "movies"
+        },
+        {
+          "slug": "netflix",
+          "name": "Netflix",
+          "home": "https://www.netflix.com/",
+          "fresh": "https://www.netflix.com/browse",
+          "search": "https://www.google.com/search?q=site%3Anetflix.com+{q}",
+          "desc": "The biggest subscription streamer — originals, films and series in every language. Paid, no free tier.",
+          "tags": [
+            "Streaming",
+            "Originals",
+            "Paid"
+          ],
+          "free": false,
+          "badge": "",
+          "badgeText": "Subscription",
+          "init": "NF",
+          "sectionId": "movies"
+        },
+        {
+          "slug": "prime-video",
+          "name": "Prime Video",
+          "home": "https://www.primevideo.com/",
+          "fresh": "https://www.primevideo.com/",
+          "search": "https://www.google.com/search?q=site%3Aprimevideo.com+{q}",
+          "desc": "Amazon's streaming service — movies, series and live sport, included with a Prime membership.",
+          "tags": [
+            "Streaming",
+            "Paid"
+          ],
+          "free": false,
+          "badge": "",
+          "badgeText": "With Prime",
+          "init": "PV",
+          "sectionId": "movies"
+        },
+        {
+          "slug": "jiohotstar",
+          "name": "JioHotstar",
+          "home": "https://www.hotstar.com/",
+          "fresh": "https://www.hotstar.com/",
+          "search": "https://www.google.com/search?q=site%3Ahotstar.com+{q}",
+          "desc": "India's big streamer — Bollywood, Indian series, Disney shows and live cricket, with a free tier.",
+          "tags": [
+            "India",
+            "Cricket",
+            "Streaming"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "India + cricket",
+          "init": "JH",
+          "sectionId": "movies"
+        }
+      ]
     },
     {
-     "slug": "claude",
-     "name": "Claude",
-     "home": "https://claude.ai/",
-     "fresh": "https://claude.ai/",
-     "search": "https://claude.ai/",
-     "desc": "Anthropic's assistant — strong at long writing, documents and careful answers, free tier included.",
-     "tags": [
-      "Chat",
-      "Writing",
-      "Long docs"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "",
-     "init": "CL",
-     "sectionId": "ai"
+      "id": "music",
+      "title": "Music",
+      "blurb": "Listen free — songs, albums, mixes, podcasts and new artists.",
+      "sites": [
+        {
+          "slug": "youtube-music",
+          "name": "YouTube Music",
+          "home": "https://music.youtube.com/",
+          "fresh": "https://music.youtube.com/",
+          "search": "https://music.youtube.com/search?q={q}",
+          "desc": "Every song, live version and remix — free with ads, no account needed to start listening.",
+          "tags": [
+            "Songs",
+            "Free"
+          ],
+          "free": true,
+          "badge": "hot",
+          "badgeText": "Top pick",
+          "init": "YM",
+          "sectionId": "music"
+        },
+        {
+          "slug": "spotify",
+          "name": "Spotify",
+          "home": "https://open.spotify.com/",
+          "fresh": "https://open.spotify.com/genre/new-releases",
+          "search": "https://open.spotify.com/search/{q}",
+          "desc": "Stream songs and podcasts free with ads — every major artist and playlist is here.",
+          "tags": [
+            "Songs",
+            "Podcasts"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "SP",
+          "sectionId": "music"
+        },
+        {
+          "slug": "soundcloud",
+          "name": "SoundCloud",
+          "home": "https://soundcloud.com/",
+          "fresh": "https://soundcloud.com/discover",
+          "search": "https://soundcloud.com/search?q={q}",
+          "desc": "Independent artists, remixes, DJ sets and tracks you won't find on the big platforms.",
+          "tags": [
+            "Indie",
+            "Remixes",
+            "DJ sets"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Indie & remixes",
+          "init": "SC",
+          "sectionId": "music"
+        },
+        {
+          "slug": "bandcamp",
+          "name": "Bandcamp",
+          "home": "https://bandcamp.com/",
+          "fresh": "https://bandcamp.com/discover",
+          "search": "https://bandcamp.com/search?q={q}",
+          "desc": "Buy music straight from independent artists — lots of free and pay-what-you-want releases.",
+          "tags": [
+            "Indie",
+            "Buy direct"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Direct from artists",
+          "init": "BC",
+          "sectionId": "music"
+        },
+        {
+          "slug": "jiosaavn",
+          "name": "JioSaavn",
+          "home": "https://www.jiosaavn.com/",
+          "fresh": "https://www.jiosaavn.com/featured",
+          "search": "https://www.jiosaavn.com/search/all/{q}",
+          "desc": "Bollywood, regional Indian and international music streaming, free with ads.",
+          "tags": [
+            "Bollywood",
+            "Regional"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Indian music",
+          "init": "JS",
+          "sectionId": "music"
+        },
+        {
+          "slug": "audiomack",
+          "name": "Audiomack",
+          "home": "https://audiomack.com/",
+          "fresh": "https://audiomack.com/",
+          "search": "https://audiomack.com/search?q={q}",
+          "desc": "Stream and download new hip-hop, Afrobeats and more free — big with new and underground artists.",
+          "tags": [
+            "Songs",
+            "Free",
+            "Hip-hop"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Free streaming",
+          "init": "AU",
+          "sectionId": "music"
+        },
+        {
+          "slug": "gaana",
+          "name": "Gaana",
+          "home": "https://gaana.com/",
+          "fresh": "https://gaana.com/newrelease",
+          "search": "https://gaana.com/search/{q}",
+          "desc": "Bollywood, Punjabi, regional and international songs — India's own music streamer, free with ads.",
+          "tags": [
+            "Bollywood",
+            "Regional",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Indian music",
+          "init": "GA",
+          "sectionId": "music"
+        }
+      ]
     },
     {
-     "slug": "perplexity",
-     "name": "Perplexity",
-     "home": "https://www.perplexity.ai/",
-     "fresh": "https://www.perplexity.ai/",
-     "search": "https://www.perplexity.ai/search?q={q}",
-     "desc": "An AI search engine — ask a question and get a straight answer with the sources cited, free to use.",
-     "tags": [
-      "Search",
-      "Answers",
-      "Sources"
-     ],
-     "free": true,
-     "badge": "new",
-     "badgeText": "Answers + sources",
-     "init": "PX",
-     "sectionId": "ai"
+      "id": "anime",
+      "title": "Anime",
+      "blurb": "Watch anime legally, and look up series, episodes and ratings.",
+      "sites": [
+        {
+          "slug": "crunchyroll",
+          "name": "Crunchyroll",
+          "home": "https://www.crunchyroll.com/",
+          "fresh": "https://www.crunchyroll.com/videos/popular",
+          "search": "https://www.crunchyroll.com/search?q={q}",
+          "desc": "The biggest legal anime library — new episodes with subtitles soon after Japan, free tier with ads.",
+          "tags": [
+            "Subbed",
+            "Simulcast"
+          ],
+          "free": true,
+          "badge": "hot",
+          "badgeText": "Top pick",
+          "init": "CR",
+          "sectionId": "anime"
+        },
+        {
+          "slug": "myanimelist",
+          "name": "MyAnimeList",
+          "home": "https://myanimelist.net/",
+          "fresh": "https://myanimelist.net/topanime.php",
+          "search": "https://myanimelist.net/search/all?q={q}",
+          "desc": "Look up any anime — ratings, episode lists, seasons, and what to watch next.",
+          "tags": [
+            "Ratings",
+            "Database"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Look it up",
+          "init": "ML",
+          "sectionId": "anime"
+        },
+        {
+          "slug": "anilist",
+          "name": "AniList",
+          "home": "https://anilist.co/",
+          "fresh": "https://anilist.co/search/anime",
+          "search": "https://anilist.co/search/anime?search={q}",
+          "desc": "Track what you're watching and discover new series by genre, season and score.",
+          "tags": [
+            "Tracking",
+            "Discovery"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Track & discover",
+          "init": "AL",
+          "sectionId": "anime"
+        },
+        {
+          "slug": "anime-planet",
+          "name": "Anime-Planet",
+          "home": "https://www.anime-planet.com/",
+          "fresh": "https://www.anime-planet.com/anime/top-anime",
+          "search": "https://www.google.com/search?q=site%3Aanime-planet.com+{q}",
+          "desc": "Recommendations and legal streaming links for thousands of series.",
+          "tags": [
+            "Recommendations"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Recommendations",
+          "init": "AP",
+          "sectionId": "anime"
+        },
+        {
+          "slug": "hianime",
+          "name": "HiAnime",
+          "home": "https://hianime.ms/",
+          "fresh": "https://hianime.ms/",
+          "search": "https://www.google.com/search?q=site%3Ahianime.ms+{q}",
+          "desc": "Watch thousands of anime free in HD, subbed and dubbed, no account — an unofficial streamer, so expect ads and use an ad-blocker.",
+          "tags": [
+            "Streaming",
+            "Subbed",
+            "Dubbed",
+            "Unofficial"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "Free streaming",
+          "init": "HA",
+          "sectionId": "anime"
+        },
+        {
+          "slug": "bilibili",
+          "name": "Bilibili",
+          "home": "https://www.bilibili.com/",
+          "fresh": "https://www.bilibili.com/anime/",
+          "search": "https://www.google.com/search?q=site%3Abilibili.com+{q}",
+          "desc": "China's official anime platform — donghua (Chinese anime), Japanese series and creator videos, lots free.",
+          "tags": [
+            "Donghua",
+            "Official",
+            "Chinese"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Official donghua",
+          "init": "BL",
+          "sectionId": "anime"
+        }
+      ]
     },
     {
-     "slug": "deepseek",
-     "name": "DeepSeek",
-     "home": "https://chat.deepseek.com/",
-     "fresh": "https://chat.deepseek.com/",
-     "search": "https://chat.deepseek.com/",
-     "desc": "Powerful open AI chat for questions, maths and coding — free to use, no paid wall to start.",
-     "tags": [
-      "Chat",
-      "Coding",
-      "Free"
-     ],
-     "free": true,
-     "badge": "new",
-     "badgeText": "Fully free",
-     "init": "DS",
-     "sectionId": "ai"
+      "id": "books",
+      "title": "Books & Comics",
+      "blurb": "Free books to read online — classics, whole libraries and giant archives. Novels and web fiction have their own section right below.",
+      "sites": [
+        {
+          "slug": "project-gutenberg",
+          "name": "Project Gutenberg",
+          "home": "https://www.gutenberg.org/",
+          "fresh": "https://www.gutenberg.org/browse/scores/top",
+          "search": "https://www.gutenberg.org/ebooks/search/?query={q}",
+          "desc": "70,000+ free classic books — read online or download, no account, no catch.",
+          "tags": [
+            "Classics",
+            "Free",
+            "Download"
+          ],
+          "free": true,
+          "badge": "hot",
+          "badgeText": "Free classics",
+          "init": "PG",
+          "sectionId": "books"
+        },
+        {
+          "slug": "open-library",
+          "name": "Open Library",
+          "home": "https://openlibrary.org/",
+          "fresh": "https://openlibrary.org/trending",
+          "search": "https://openlibrary.org/search?q={q}",
+          "desc": "Borrow and read millions of books free from the Internet Archive's lending library.",
+          "tags": [
+            "Borrow",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Borrow free",
+          "init": "OL",
+          "sectionId": "books"
+        },
+        {
+          "slug": "internet-archive",
+          "name": "Internet Archive",
+          "home": "https://archive.org/",
+          "fresh": "https://archive.org/",
+          "search": "https://archive.org/search?query={q}",
+          "desc": "Books, old magazines, music, software and web history — a giant free archive of everything.",
+          "tags": [
+            "Archive",
+            "Books",
+            "Music"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Giant archive",
+          "init": "IA",
+          "sectionId": "books"
+        }
+      ]
     },
     {
-     "slug": "microsoft-copilot",
-     "name": "Microsoft Copilot",
-     "home": "https://copilot.microsoft.com/",
-     "fresh": "https://copilot.microsoft.com/",
-     "search": "https://copilot.microsoft.com/",
-     "desc": "Microsoft's free AI chat built into the web — questions, writing and image generation in one place.",
-     "tags": [
-      "Chat",
-      "Images"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "",
-     "init": "CP",
-     "sectionId": "ai"
+      "id": "novels",
+      "title": "Novels",
+      "blurb": "Web novels, light novels, fanfiction and audiobooks — read chapter by chapter or listen. Every kind of novel gets its own sub-section below, nothing mixed.",
+      "sites": [
+        {
+          "slug": "royal-road",
+          "name": "Royal Road",
+          "home": "https://www.royalroad.com/",
+          "fresh": "https://www.royalroad.com/fictions/best-rated",
+          "search": "https://www.royalroad.com/fictions/search?title={q}",
+          "desc": "Free web novels and serial fiction — LitRPG, fantasy and sci-fi updated chapter by chapter by their authors.",
+          "tags": [
+            "Web novels",
+            "Serials",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Web novels",
+          "init": "RR",
+          "sectionId": "novels"
+        },
+        {
+          "slug": "scribble-hub",
+          "name": "Scribble Hub",
+          "home": "https://www.scribblehub.com/",
+          "fresh": "https://www.scribblehub.com/",
+          "search": "https://www.google.com/search?q=site%3Ascribblehub.com+{q}",
+          "desc": "Original web novels and serial fiction from indie authors — fantasy, sci-fi, romance and horror, free to read and updated chapter by chapter.",
+          "tags": [
+            "Web novels",
+            "Serials",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Free web novels",
+          "init": "SH",
+          "sectionId": "novels"
+        },
+        {
+          "slug": "webnovel",
+          "name": "Webnovel",
+          "home": "https://www.webnovel.com/",
+          "fresh": "https://www.webnovel.com/",
+          "search": "https://www.google.com/search?q=site%3Awebnovel.com+{q}",
+          "desc": "One of the biggest web-novel platforms — translated Chinese and Korean novels plus original English stories; early chapters are free, later ones unlock with coins.",
+          "tags": [
+            "Web novels",
+            "Translations",
+            "Light Novels"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Free chapters",
+          "init": "WN",
+          "sectionId": "novels"
+        },
+        {
+          "slug": "wuxiaworld",
+          "name": "Wuxiaworld",
+          "home": "https://www.wuxiaworld.com/",
+          "fresh": "https://www.wuxiaworld.com/",
+          "search": "https://www.google.com/search?q=site%3Awuxiaworld.com+{q}",
+          "desc": "The home of translated Chinese and Korean web novels — wuxia, xianxia and cultivation epics in English, free to read.",
+          "tags": [
+            "Wuxia",
+            "Xianxia",
+            "Translations"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Free to read",
+          "init": "WX",
+          "sectionId": "novels"
+        },
+        {
+          "slug": "novelupdates",
+          "name": "NovelUpdates",
+          "home": "https://www.novelupdates.com/",
+          "fresh": "https://www.novelupdates.com/",
+          "search": "https://www.google.com/search?q=site%3Anovelupdates.com+{q}",
+          "desc": "The directory of translated Asian novels — it tracks new chapter releases from Chinese, Korean and Japanese web and light novels all over the internet.",
+          "tags": [
+            "Directory",
+            "Translations",
+            "Light Novels"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Novel directory",
+          "init": "NU",
+          "sectionId": "novels"
+        },
+        {
+          "slug": "wattpad",
+          "name": "Wattpad",
+          "home": "https://www.wattpad.com/",
+          "fresh": "https://www.wattpad.com/stories/new",
+          "search": "https://www.wattpad.com/search/{q}",
+          "desc": "Free original stories and fanfiction by millions of writers, updated chapter by chapter.",
+          "tags": [
+            "Stories",
+            "Fanfiction"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Free stories",
+          "init": "WP",
+          "sectionId": "novels"
+        },
+        {
+          "slug": "archive-of-our-own",
+          "name": "Archive of Our Own",
+          "home": "https://archiveofourown.org/",
+          "fresh": "https://archiveofourown.org/",
+          "search": "https://www.google.com/search?q=site%3Aarchiveofourown.org+{q}",
+          "desc": "The giant non-profit fanfiction archive run by fans — millions of free stories for every fandom, with the best tagging and search in fanfiction.",
+          "tags": [
+            "Fanfiction",
+            "Fandoms",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Free fanfic",
+          "init": "AO",
+          "sectionId": "novels"
+        },
+        {
+          "slug": "fanfiction-net",
+          "name": "FanFiction.net",
+          "home": "https://www.fanfiction.net/",
+          "fresh": "https://www.fanfiction.net/",
+          "search": "https://www.google.com/search?q=site%3Afanfiction.net+{q}",
+          "desc": "The oldest big fanfiction site — millions of free stories across books, anime, games, TV and movies, running since 1998.",
+          "tags": [
+            "Fanfiction",
+            "Fandoms",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Since 1998",
+          "init": "FF",
+          "sectionId": "novels"
+        },
+        {
+          "slug": "goodreads",
+          "name": "Goodreads",
+          "home": "https://www.goodreads.com/",
+          "fresh": "https://www.goodreads.com/book/popular_by_date",
+          "search": "https://www.goodreads.com/search?q={q}",
+          "desc": "Ratings and reviews for any book — check it before you start, and track your reading.",
+          "tags": [
+            "Ratings",
+            "Reviews"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Before you read",
+          "init": "GR",
+          "sectionId": "novels"
+        },
+        {
+          "slug": "audible",
+          "name": "Audible",
+          "home": "https://www.audible.in/",
+          "fresh": "https://www.audible.in/",
+          "search": "https://www.google.com/search?q=site%3Aaudible.in+{q}",
+          "desc": "The biggest audiobook store — bestsellers and Audible Originals read by professional narrators. A paid subscription, not free.",
+          "tags": [
+            "Audiobooks",
+            "Paid"
+          ],
+          "free": false,
+          "badge": "",
+          "badgeText": "Paid",
+          "init": "AU",
+          "sectionId": "novels"
+        },
+        {
+          "slug": "librivox",
+          "name": "LibriVox",
+          "home": "https://librivox.org/",
+          "fresh": "https://librivox.org/",
+          "search": "https://www.google.com/search?q=site%3Alibrivox.org+{q}",
+          "desc": "Free public-domain audiobooks read by volunteers — thousands of classics to stream or download, no account, no cost.",
+          "tags": [
+            "Audiobooks",
+            "Classics",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Fully free",
+          "init": "LV",
+          "sectionId": "novels"
+        }
+      ]
     },
     {
-     "slug": "bing-image-creator",
-     "name": "Bing Image Creator",
-     "home": "https://www.bing.com/images/create",
-     "fresh": "https://www.bing.com/images/create",
-     "search": "https://www.bing.com/images/create?q={q}",
-     "desc": "Describe a picture and it draws it for you — free AI image generation with a Microsoft account.",
-     "tags": [
-      "AI images",
-      "Free"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Free images",
-     "init": "BI",
-     "sectionId": "ai"
+      "id": "manga",
+      "title": "Manga — Japanese",
+      "blurb": "Japanese manga, plus big libraries that also carry Korean manhwa and Chinese manhua — the separate Manhwa and Manhua sections list the Korean- and Chinese-only platforms.",
+      "sites": [
+        {
+          "slug": "mangadex",
+          "name": "MangaDex",
+          "home": "https://mangadex.org/",
+          "fresh": "https://mangadex.org/titles/latest",
+          "search": "https://mangadex.org/titles?q={q}",
+          "desc": "Huge free manga and manhwa library in English — series and long reads, no account needed.",
+          "tags": [
+            "Manga",
+            "Manhwa",
+            "English"
+          ],
+          "free": true,
+          "badge": "hot",
+          "badgeText": "Free manga",
+          "init": "MD",
+          "sectionId": "manga"
+        },
+        {
+          "slug": "manga-plus",
+          "name": "MANGA Plus",
+          "home": "https://mangaplus.shueisha.co.jp/",
+          "fresh": "https://mangaplus.shueisha.co.jp/",
+          "search": "https://www.google.com/search?q=site%3Amangaplus.shueisha.co.jp+{q}",
+          "desc": "Shueisha's official manga service — read new chapters of the biggest series free, the same day as Japan, fully legal.",
+          "tags": [
+            "Official",
+            "New chapters",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Official & free",
+          "init": "MP",
+          "sectionId": "manga"
+        },
+        {
+          "slug": "viz",
+          "name": "VIZ",
+          "home": "https://www.viz.com/",
+          "fresh": "https://www.viz.com/",
+          "search": "https://www.google.com/search?q=site%3Aviz.com+{q}",
+          "desc": "Official English manga from VIZ — read the first and latest chapters of major series free.",
+          "tags": [
+            "Official",
+            "English",
+            "Free chapters"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Official chapters",
+          "init": "VZ",
+          "sectionId": "manga"
+        },
+        {
+          "slug": "mangafire",
+          "name": "MangaFire",
+          "home": "https://mangafire.to/",
+          "fresh": "https://mangafire.to/",
+          "search": "https://www.google.com/search?q=site%3Amangafire.to+{q}",
+          "desc": "Read manga, manhwa and manhua free in English with fast chapter updates and a clean reader — unofficial scans, no account needed.",
+          "tags": [
+            "Manga",
+            "Manhwa",
+            "Manhua",
+            "Unofficial"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "Fast updates",
+          "init": "MF",
+          "sectionId": "manga"
+        }
+      ]
     },
     {
-     "slug": "leonardo-ai",
-     "name": "Leonardo AI",
-     "home": "https://leonardo.ai/",
-     "fresh": "https://leonardo.ai/",
-     "search": "https://leonardo.ai/",
-     "desc": "AI art and images with a free daily allowance — posters, game art, product shots and more.",
-     "tags": [
-      "AI images",
-      "Art"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "",
-     "init": "LE",
-     "sectionId": "ai"
+      "id": "manhwa",
+      "title": "Manhwa — Korean",
+      "blurb": "Real Korean manhwa only — webtoons and English translations of the big Korean series. Japanese manga and Chinese manhua have their own sections.",
+      "sites": [
+        {
+          "slug": "webtoon",
+          "name": "WEBTOON",
+          "home": "https://www.webtoons.com/",
+          "fresh": "https://www.webtoons.com/",
+          "search": "https://www.webtoons.com/en/search?keyword={q}",
+          "desc": "Vertical-scroll webtoons and manhwa — a huge free library with new episodes every day.",
+          "tags": [
+            "Webtoons",
+            "Manhwa",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "Free webtoons",
+          "init": "WT",
+          "sectionId": "manhwa"
+        },
+        {
+          "slug": "tapas",
+          "name": "Tapas",
+          "home": "https://tapas.io/",
+          "fresh": "https://tapas.io/",
+          "search": "https://www.google.com/search?q=site%3Atapas.io+{q}",
+          "desc": "Webcomics, manhwa and novels in one place — lots free to read, updated daily by their creators.",
+          "tags": [
+            "Webcomics",
+            "Manhwa"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Webcomics & manhwa",
+          "init": "TP",
+          "sectionId": "manhwa"
+        },
+        {
+          "slug": "manta",
+          "name": "Manta",
+          "home": "https://manta.net/",
+          "fresh": "https://manta.net/",
+          "search": "https://www.google.com/search?q=site%3Amanta.net+{q}",
+          "desc": "Korean manhwa and webcomics in English — romance and fantasy hits, free episodes to start.",
+          "tags": [
+            "Manhwa",
+            "Korean",
+            "English"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Korean webcomics",
+          "init": "MT",
+          "sectionId": "manhwa"
+        },
+        {
+          "slug": "asura-scans",
+          "name": "Asura Scans",
+          "home": "https://asurascans.com/",
+          "fresh": "https://asurascans.com/",
+          "search": "https://www.google.com/search?q=site%3Aasurascans.com+{q}",
+          "desc": "High-quality fan translations of Korean manhwa — action, murim and fantasy hits, free to read in English.",
+          "tags": [
+            "Manhwa",
+            "English",
+            "Unofficial"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Manhwa scans",
+          "init": "AS",
+          "sectionId": "manhwa"
+        }
+      ]
     },
     {
-     "slug": "kling-ai",
-     "name": "Kling AI",
-     "home": "https://klingai.com/",
-     "fresh": "https://klingai.com/",
-     "search": "https://klingai.com/",
-     "desc": "Text-to-video AI — type a scene and get a short video clip, with free credits every day.",
-     "tags": [
-      "AI video",
-      "Text to video"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Free video credits",
-     "init": "KL",
-     "sectionId": "ai"
+      "id": "manhua",
+      "title": "Manhua — Chinese",
+      "blurb": "Real Chinese manhua only — China’s big manhua platforms, free to read. Japanese manga and Korean manhwa have their own sections.",
+      "sites": [
+        {
+          "slug": "kuaikan-manhua",
+          "name": "Kuaikan Manhua",
+          "home": "https://www.kuaikanmanhua.com/",
+          "fresh": "https://www.kuaikanmanhua.com/",
+          "search": "https://www.google.com/search?q=site%3Akuaikanmanhua.com+{q}",
+          "desc": "China's big manhua platform — a huge library of Chinese manhua to read free, in Chinese.",
+          "tags": [
+            "Manhua",
+            "Chinese"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Chinese manhua",
+          "init": "KK",
+          "sectionId": "manhua"
+        },
+        {
+          "slug": "bilibili-manhua",
+          "name": "Bilibili Manhua",
+          "home": "https://manga.bilibili.com/",
+          "fresh": "https://manga.bilibili.com/",
+          "search": "https://www.google.com/search?q=site%3Amanga.bilibili.com+{q}",
+          "desc": "Bilibili's official manhua library — Chinese comics in Chinese, with lots free to read.",
+          "tags": [
+            "Manhua",
+            "Chinese",
+            "Official"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Official Chinese",
+          "init": "BM",
+          "sectionId": "manhua"
+        }
+      ]
     },
     {
-     "slug": "luma-dream-machine",
-     "name": "Luma Dream Machine",
-     "home": "https://lumalabs.ai/dream-machine",
-     "fresh": "https://lumalabs.ai/dream-machine",
-     "search": "https://lumalabs.ai/dream-machine",
-     "desc": "AI video generator — turn words or a photo into moving video, free tier to try it.",
-     "tags": [
-      "AI video",
-      "Image to video"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "",
-     "init": "LM",
-     "sectionId": "ai"
+      "id": "games",
+      "title": "Games",
+      "blurb": "Buy, download or play in the browser — big stores, free weekly games and indie gems.",
+      "sites": [
+        {
+          "slug": "steam",
+          "name": "Steam",
+          "home": "https://store.steampowered.com/",
+          "fresh": "https://store.steampowered.com/explore/new/",
+          "search": "https://store.steampowered.com/search/?term={q}",
+          "desc": "The biggest PC game store — sales, reviews and a huge free-to-play section.",
+          "tags": [
+            "PC",
+            "Store",
+            "Sales"
+          ],
+          "free": false,
+          "badge": "hot",
+          "badgeText": "Biggest store",
+          "init": "ST",
+          "sectionId": "games"
+        },
+        {
+          "slug": "itch-io",
+          "name": "itch.io",
+          "home": "https://itch.io/",
+          "fresh": "https://itch.io/games/newest",
+          "search": "https://itch.io/search?q={q}",
+          "desc": "Thousands of free and cheap indie games — many run right in your browser, no install.",
+          "tags": [
+            "Indie",
+            "Free",
+            "Browser"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "Free indie",
+          "init": "IT",
+          "sectionId": "games"
+        },
+        {
+          "slug": "epic-games-store",
+          "name": "Epic Games Store",
+          "home": "https://store.epicgames.com/",
+          "fresh": "https://store.epicgames.com/en-US/free-games",
+          "search": "https://store.epicgames.com/en-US/browse?q={q}",
+          "desc": "A free game (or two) to keep every week, plus a big PC store.",
+          "tags": [
+            "PC",
+            "Free weekly"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Free every week",
+          "init": "EG",
+          "sectionId": "games"
+        },
+        {
+          "slug": "gog",
+          "name": "GOG",
+          "home": "https://www.gog.com/",
+          "fresh": "https://www.gog.com/en/games?releaseStatuses=new-arrival",
+          "search": "https://www.gog.com/en/games?query={q}",
+          "desc": "Buy games with no DRM — download the installer and own it forever.",
+          "tags": [
+            "PC",
+            "DRM-free"
+          ],
+          "free": false,
+          "badge": "",
+          "badgeText": "DRM-free",
+          "init": "GO",
+          "sectionId": "games"
+        },
+        {
+          "slug": "poki",
+          "name": "Poki",
+          "home": "https://poki.com/",
+          "fresh": "https://poki.com/en/new",
+          "search": "https://poki.com/en/search?q={q}",
+          "desc": "Instant browser games, no downloads — puzzles, racing, two-player and .io games.",
+          "tags": [
+            "Browser",
+            "No install"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Instant play",
+          "init": "PK",
+          "sectionId": "games"
+        },
+        {
+          "slug": "crazygames",
+          "name": "CrazyGames",
+          "home": "https://www.crazygames.com/",
+          "fresh": "https://www.crazygames.com/new",
+          "search": "https://www.crazygames.com/search?q={q}",
+          "desc": "Thousands of free browser games — driving, shooting, puzzles and multiplayer, no downloads.",
+          "tags": [
+            "Browser",
+            "Free",
+            "No install"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Browser games",
+          "init": "CZ",
+          "sectionId": "games"
+        }
+      ]
     },
     {
-     "slug": "suno",
-     "name": "Suno",
-     "home": "https://suno.com/",
-     "fresh": "https://suno.com/",
-     "search": "https://suno.com/",
-     "desc": "AI music maker — type an idea and get a full song with vocals and lyrics, free tier included.",
-     "tags": [
-      "AI music",
-      "Songs"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Free songs",
-     "init": "SU",
-     "sectionId": "ai"
+      "id": "software",
+      "title": "Apps & Software",
+      "blurb": "Find apps, free alternatives to paid software, and open-source tools.",
+      "sites": [
+        {
+          "slug": "alternativeto",
+          "name": "AlternativeTo",
+          "home": "https://alternativeto.net/",
+          "fresh": "https://alternativeto.net/browse/new/",
+          "search": "https://alternativeto.net/browse/search/?q={q}",
+          "desc": "Type any paid app — it lists the best free and open-source alternatives, ranked by real users.",
+          "tags": [
+            "Alternatives",
+            "Free"
+          ],
+          "free": true,
+          "badge": "hot",
+          "badgeText": "Free alternatives",
+          "init": "AT",
+          "sectionId": "software"
+        },
+        {
+          "slug": "github",
+          "name": "GitHub",
+          "home": "https://github.com/",
+          "fresh": "https://github.com/explore",
+          "search": "https://github.com/search?q={q}",
+          "desc": "The home of open-source software — free tools and apps for almost anything.",
+          "tags": [
+            "Open source",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Open source",
+          "init": "GH",
+          "sectionId": "software"
+        },
+        {
+          "slug": "product-hunt",
+          "name": "Product Hunt",
+          "home": "https://www.producthunt.com/",
+          "fresh": "https://www.producthunt.com/leaderboard/daily",
+          "search": "https://www.producthunt.com/search?q={q}",
+          "desc": "New apps and tools launched every day — find things before everyone else does.",
+          "tags": [
+            "New apps",
+            "Tools"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "New every day",
+          "init": "PH",
+          "sectionId": "software"
+        },
+        {
+          "slug": "google-play",
+          "name": "Google Play",
+          "home": "https://play.google.com/store/apps",
+          "fresh": "https://play.google.com/store/apps/collection/topselling_new_free",
+          "search": "https://play.google.com/store/search?q={q}&c=apps",
+          "desc": "Android apps and games — ratings, reviews and safe installs from the official store.",
+          "tags": [
+            "Android",
+            "Apps"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Android apps",
+          "init": "GP",
+          "sectionId": "software"
+        },
+        {
+          "slug": "sourceforge",
+          "name": "SourceForge",
+          "home": "https://sourceforge.net/",
+          "fresh": "https://sourceforge.net/directory/",
+          "search": "https://sourceforge.net/directory/?q={q}",
+          "desc": "Long-running home of free open-source software downloads for Windows, Mac and Linux.",
+          "tags": [
+            "Open source",
+            "Downloads"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Free downloads",
+          "init": "SF",
+          "sectionId": "software"
+        },
+        {
+          "slug": "f-droid",
+          "name": "F-Droid",
+          "home": "https://f-droid.org/",
+          "fresh": "https://f-droid.org/en/packages/",
+          "search": "https://search.f-droid.org/?q={q}",
+          "desc": "A store of free, open-source Android apps — no ads, no tracking, install the APKs straight from here.",
+          "tags": [
+            "Android",
+            "Open source",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Free Android apps",
+          "init": "FD",
+          "sectionId": "software"
+        },
+        {
+          "slug": "apkmirror",
+          "name": "APKMirror",
+          "home": "https://www.apkmirror.com/",
+          "fresh": "https://www.apkmirror.com/",
+          "search": "https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s={q}",
+          "desc": "Verified Android APK downloads — older versions of apps and updates before they reach the Play Store.",
+          "tags": [
+            "Android",
+            "APK",
+            "Downloads"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Safe APKs",
+          "init": "AK",
+          "sectionId": "software"
+        }
+      ]
     },
     {
-     "slug": "grok",
-     "name": "Grok",
-     "home": "https://grok.com/",
-     "fresh": "https://grok.com/",
-     "search": "https://grok.com/",
-     "desc": "xAI's assistant — chat, reasoning and image generation, with a free tier to start.",
-     "tags": [
-      "Chat",
-      "Images",
-      "Reasoning"
-     ],
-     "free": true,
-     "badge": "new",
-     "badgeText": "From xAI",
-     "init": "GR",
-     "sectionId": "ai"
+      "id": "news",
+      "title": "News",
+      "blurb": "Headlines and live coverage from around the world.",
+      "sites": [
+        {
+          "slug": "google-news",
+          "name": "Google News",
+          "home": "https://news.google.com/",
+          "fresh": "https://news.google.com/",
+          "search": "https://news.google.com/search?q={q}",
+          "desc": "Top stories from thousands of sources in one feed, personalised to your topics.",
+          "tags": [
+            "Headlines",
+            "All sources"
+          ],
+          "free": true,
+          "badge": "hot",
+          "badgeText": "All sources",
+          "init": "GN",
+          "sectionId": "news"
+        },
+        {
+          "slug": "bbc-news",
+          "name": "BBC News",
+          "home": "https://www.bbc.com/news",
+          "fresh": "https://www.bbc.com/news",
+          "search": "https://www.bbc.co.uk/search?q={q}",
+          "desc": "World news, explainers and live coverage from the BBC.",
+          "tags": [
+            "World",
+            "Live"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "World news",
+          "init": "BB",
+          "sectionId": "news"
+        },
+        {
+          "slug": "reuters",
+          "name": "Reuters",
+          "home": "https://www.reuters.com/",
+          "fresh": "https://www.reuters.com/world/",
+          "search": "https://www.reuters.com/search/news?query={q}",
+          "desc": "Fast, factual wire reporting — often the first source other outlets copy.",
+          "tags": [
+            "World",
+            "Business"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Wire news",
+          "init": "RE",
+          "sectionId": "news"
+        },
+        {
+          "slug": "al-jazeera",
+          "name": "Al Jazeera",
+          "home": "https://www.aljazeera.com/",
+          "fresh": "https://www.aljazeera.com/news/",
+          "search": "https://www.aljazeera.com/search?q={q}",
+          "desc": "International news with strong coverage of Asia, Africa and the Middle East.",
+          "tags": [
+            "World"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Global south",
+          "init": "AJ",
+          "sectionId": "news"
+        },
+        {
+          "slug": "ndtv",
+          "name": "NDTV",
+          "home": "https://www.ndtv.com/",
+          "fresh": "https://www.ndtv.com/",
+          "search": "https://www.google.com/search?q=site%3Andtv.com+{q}",
+          "desc": "Indian news live — politics, cricket, business and city news, with live TV streaming.",
+          "tags": [
+            "India",
+            "Live"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "India news",
+          "init": "ND",
+          "sectionId": "news"
+        },
+        {
+          "slug": "times-of-india",
+          "name": "Times of India",
+          "home": "https://timesofindia.indiatimes.com/",
+          "fresh": "https://timesofindia.indiatimes.com/",
+          "search": "https://www.google.com/search?q=site%3Atimesofindia.indiatimes.com+{q}",
+          "desc": "India's most-read English newspaper online — national news, entertainment, sports and city pages.",
+          "tags": [
+            "India",
+            "Headlines"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "India headlines",
+          "init": "TI",
+          "sectionId": "news"
+        }
+      ]
     },
     {
-     "slug": "poe",
-     "name": "Poe",
-     "home": "https://poe.com/",
-     "fresh": "https://poe.com/",
-     "search": "https://poe.com/",
-     "desc": "Chat with many AI models and bots in one place — GPT, Claude, Gemini and thousands of community bots, free to start.",
-     "tags": [
-      "Chat",
-      "Many models",
-      "Bots"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Many models, one app",
-     "init": "PO",
-     "sectionId": "ai"
+      "id": "learn",
+      "title": "Learn & Look Up",
+      "blurb": "Courses, tutorials and straight answers — learn anything, free.",
+      "sites": [
+        {
+          "slug": "wikipedia",
+          "name": "Wikipedia",
+          "home": "https://en.wikipedia.org/",
+          "fresh": "https://en.wikipedia.org/wiki/Main_Page",
+          "search": "https://en.wikipedia.org/wiki/Special:Search?search={q}",
+          "desc": "The free encyclopedia — the fastest first answer on almost any topic.",
+          "tags": [
+            "Reference",
+            "Free"
+          ],
+          "free": true,
+          "badge": "hot",
+          "badgeText": "Any topic",
+          "init": "WK",
+          "sectionId": "learn"
+        },
+        {
+          "slug": "khan-academy",
+          "name": "Khan Academy",
+          "home": "https://www.khanacademy.org/",
+          "fresh": "https://www.khanacademy.org/",
+          "search": "https://www.khanacademy.org/search?page_search_query={q}",
+          "desc": "Free lessons in maths, science, coding and more — school to college level, with practice.",
+          "tags": [
+            "Lessons",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Free lessons",
+          "init": "KA",
+          "sectionId": "learn"
+        },
+        {
+          "slug": "coursera",
+          "name": "Coursera",
+          "home": "https://www.coursera.org/",
+          "fresh": "https://www.coursera.org/courses?query=free",
+          "search": "https://www.coursera.org/search?query={q}",
+          "desc": "Courses from real universities online — many are free to audit without the certificate.",
+          "tags": [
+            "Courses",
+            "Certificates"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "University courses",
+          "init": "CO",
+          "sectionId": "learn"
+        },
+        {
+          "slug": "freecodecamp",
+          "name": "freeCodeCamp",
+          "home": "https://www.freecodecamp.org/",
+          "fresh": "https://www.freecodecamp.org/news/",
+          "search": "https://www.freecodecamp.org/news/search/?query={q}",
+          "desc": "Learn to code completely free — full courses, tutorials and certifications.",
+          "tags": [
+            "Coding",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Learn coding",
+          "init": "FC",
+          "sectionId": "learn"
+        },
+        {
+          "slug": "duolingo",
+          "name": "Duolingo",
+          "home": "https://www.duolingo.com/",
+          "fresh": "https://www.duolingo.com/",
+          "search": "https://www.duolingo.com/",
+          "desc": "Learn a language in five minutes a day — Hindi, Japanese, Korean, French and 40 more, free with ads.",
+          "tags": [
+            "Languages",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Languages free",
+          "init": "DU",
+          "sectionId": "learn"
+        },
+        {
+          "slug": "edx",
+          "name": "edX",
+          "home": "https://www.edx.org/",
+          "fresh": "https://www.edx.org/",
+          "search": "https://www.edx.org/search?q={q}",
+          "desc": "Free courses from Harvard, MIT and other top universities — audit most of them without paying.",
+          "tags": [
+            "Courses",
+            "University",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "University courses",
+          "init": "EX",
+          "sectionId": "learn"
+        }
+      ]
     },
     {
-     "slug": "hugging-face",
-     "name": "Hugging Face",
-     "home": "https://huggingface.co/",
-     "fresh": "https://huggingface.co/spaces",
-     "search": "https://huggingface.co/search/full-text?q={q}",
-     "desc": "Try thousands of open AI models free in your browser — image, text, audio and more, no install.",
-     "tags": [
-      "Open models",
-      "Playground",
-      "Free"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Free AI playground",
-     "init": "HF",
-     "sectionId": "ai"
+      "id": "shopping",
+      "title": "Shopping & Deals",
+      "blurb": "Compare prices and hunt deals across stores before you pay.",
+      "sites": [
+        {
+          "slug": "amazon-india",
+          "name": "Amazon India",
+          "home": "https://www.amazon.in/",
+          "fresh": "https://www.amazon.in/gp/bestsellers",
+          "search": "https://www.amazon.in/s?k={q}",
+          "desc": "India's biggest online store — check the bestsellers list for what's actually selling.",
+          "tags": [
+            "India",
+            "Everything"
+          ],
+          "free": false,
+          "badge": "hot",
+          "badgeText": "Biggest range",
+          "init": "AM",
+          "sectionId": "shopping"
+        },
+        {
+          "slug": "flipkart",
+          "name": "Flipkart",
+          "home": "https://www.flipkart.com/",
+          "fresh": "https://www.flipkart.com/offers-store",
+          "search": "https://www.flipkart.com/search?q={q}",
+          "desc": "Phones, electronics, fashion and more — often beats Amazon on Indian prices.",
+          "tags": [
+            "India",
+            "Electronics"
+          ],
+          "free": false,
+          "badge": "",
+          "badgeText": "India",
+          "init": "FK",
+          "sectionId": "shopping"
+        },
+        {
+          "slug": "google-shopping",
+          "name": "Google Shopping",
+          "home": "https://www.google.com/search?tbm=shop",
+          "fresh": "https://www.google.com/search?tbm=shop",
+          "search": "https://www.google.com/search?tbm=shop&q={q}",
+          "desc": "Compare the same product's price across many stores at once before you buy.",
+          "tags": [
+            "Compare",
+            "Prices"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Compare prices",
+          "init": "GS",
+          "sectionId": "shopping"
+        },
+        {
+          "slug": "ebay",
+          "name": "eBay",
+          "home": "https://www.ebay.com/",
+          "fresh": "https://www.ebay.com/deals",
+          "search": "https://www.ebay.com/sch/i.html?_nkw={q}",
+          "desc": "New, used and hard-to-find items from sellers worldwide, auction or buy-it-now.",
+          "tags": [
+            "Used",
+            "Auctions"
+          ],
+          "free": false,
+          "badge": "",
+          "badgeText": "Used & rare",
+          "init": "EB",
+          "sectionId": "shopping"
+        },
+        {
+          "slug": "myntra",
+          "name": "Myntra",
+          "home": "https://www.myntra.com/",
+          "fresh": "https://www.myntra.com/",
+          "search": "https://www.myntra.com/{q}",
+          "desc": "India's fashion store — clothes, shoes and accessories with frequent sales.",
+          "tags": [
+            "India",
+            "Fashion"
+          ],
+          "free": false,
+          "badge": "",
+          "badgeText": "Fashion India",
+          "init": "MY",
+          "sectionId": "shopping"
+        },
+        {
+          "slug": "meesho",
+          "name": "Meesho",
+          "home": "https://www.meesho.com/",
+          "fresh": "https://www.meesho.com/",
+          "search": "https://www.google.com/search?q=site%3Ameesho.com+{q}",
+          "desc": "Budget shopping for India — clothes, home goods and electronics at very low prices.",
+          "tags": [
+            "India",
+            "Budget",
+            "Deals"
+          ],
+          "free": false,
+          "badge": "",
+          "badgeText": "Budget India",
+          "init": "ME",
+          "sectionId": "shopping"
+        }
+      ]
     },
     {
-     "slug": "elevenlabs",
-     "name": "ElevenLabs",
-     "home": "https://elevenlabs.io/",
-     "fresh": "https://elevenlabs.io/",
-     "search": "https://elevenlabs.io/",
-     "desc": "Turn text into natural human-sounding voice in many languages — free credits every month.",
-     "tags": [
-      "Voice",
-      "Text to speech"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "AI voices",
-     "init": "EL",
-     "sectionId": "ai"
+      "id": "sports",
+      "title": "Sports & Cricket",
+      "blurb": "Live scores, ball-by-ball commentary, highlights and sports news — cricket first, then everything else.",
+      "sites": [
+        {
+          "slug": "cricbuzz",
+          "name": "Cricbuzz",
+          "home": "https://www.cricbuzz.com/",
+          "fresh": "https://www.cricbuzz.com/cricket-match/live-scores",
+          "search": "https://www.google.com/search?q=site%3Acricbuzz.com+{q}",
+          "desc": "Live cricket scores, ball-by-ball commentary, schedules and news — the fastest way to follow any match.",
+          "tags": [
+            "Cricket",
+            "Live scores",
+            "Commentary"
+          ],
+          "free": true,
+          "badge": "hot",
+          "badgeText": "Live scores",
+          "init": "CB",
+          "sectionId": "sports"
+        },
+        {
+          "slug": "espncricinfo",
+          "name": "ESPNcricinfo",
+          "home": "https://www.espncricinfo.com/",
+          "fresh": "https://www.espncricinfo.com/live-cricket-score",
+          "search": "https://www.google.com/search?q=site%3Aespncricinfo.com+{q}",
+          "desc": "Cricket scores, stats, records and long-form writing — the deepest cricket archive anywhere.",
+          "tags": [
+            "Cricket",
+            "Stats",
+            "Scores"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Cricket depth",
+          "init": "EC",
+          "sectionId": "sports"
+        },
+        {
+          "slug": "espn",
+          "name": "ESPN",
+          "home": "https://www.espn.com/",
+          "fresh": "https://www.espn.com/",
+          "search": "https://www.google.com/search?q=site%3Aespn.com+{q}",
+          "desc": "Scores and news for football, F1, NBA, tennis and more from around the world.",
+          "tags": [
+            "Football",
+            "F1",
+            "All sports"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "All sports",
+          "init": "ES",
+          "sectionId": "sports"
+        },
+        {
+          "slug": "bbc-sport",
+          "name": "BBC Sport",
+          "home": "https://www.bbc.com/sport",
+          "fresh": "https://www.bbc.com/sport",
+          "search": "https://www.google.com/search?q=site%3Abbc.com%2Fsport+{q}",
+          "desc": "Football, cricket, F1 and more — live text commentary and clean, fast score pages.",
+          "tags": [
+            "Football",
+            "Cricket",
+            "Live"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Sport news",
+          "init": "BS",
+          "sectionId": "sports"
+        }
+      ]
     },
     {
-     "slug": "runway",
-     "name": "Runway",
-     "home": "https://runwayml.com/",
-     "fresh": "https://runwayml.com/",
-     "search": "https://runwayml.com/",
-     "desc": "Professional AI video generation and editing — text to video, image to video and more, free credits to try.",
-     "tags": [
-      "AI video",
-      "Editing"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Pro AI video",
-     "init": "RW",
-     "sectionId": "ai"
+      "id": "food",
+      "title": "Food & Recipes",
+      "blurb": "Order in, or cook it yourself — delivery apps and recipe libraries.",
+      "sites": [
+        {
+          "slug": "swiggy",
+          "name": "Swiggy",
+          "home": "https://www.swiggy.com/",
+          "fresh": "https://www.swiggy.com/",
+          "search": "https://www.google.com/search?q=site%3Aswiggy.com+{q}",
+          "desc": "Order food from restaurants near you across India, plus groceries on Instamart.",
+          "tags": [
+            "Delivery",
+            "India",
+            "Food"
+          ],
+          "free": false,
+          "badge": "hot",
+          "badgeText": "Order food",
+          "init": "SW",
+          "sectionId": "food"
+        },
+        {
+          "slug": "zomato",
+          "name": "Zomato",
+          "home": "https://www.zomato.com/",
+          "fresh": "https://www.zomato.com/",
+          "search": "https://www.google.com/search?q=site%3Azomato.com+{q}",
+          "desc": "Food delivery and restaurant reviews — menus, ratings and photos before you order.",
+          "tags": [
+            "Delivery",
+            "India",
+            "Reviews"
+          ],
+          "free": false,
+          "badge": "",
+          "badgeText": "Order + reviews",
+          "init": "ZO",
+          "sectionId": "food"
+        },
+        {
+          "slug": "allrecipes",
+          "name": "Allrecipes",
+          "home": "https://www.allrecipes.com/",
+          "fresh": "https://www.allrecipes.com/",
+          "search": "https://www.allrecipes.com/search?q={q}",
+          "desc": "Millions of home-cook recipes with ratings — search by ingredient and make it yourself.",
+          "tags": [
+            "Recipes",
+            "Cooking",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Recipes",
+          "init": "AR",
+          "sectionId": "food"
+        }
+      ]
     },
     {
-     "slug": "notebooklm",
-     "name": "NotebookLM",
-     "home": "https://notebooklm.google.com/",
-     "fresh": "https://notebooklm.google.com/",
-     "search": "https://notebooklm.google.com/",
-     "desc": "Google's free research assistant — upload documents and get summaries, answers and even audio overviews from your own files.",
-     "tags": [
-      "Research",
-      "Documents",
-      "Free"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Your docs, explained",
-     "init": "NB",
-     "sectionId": "ai"
+      "id": "travel",
+      "title": "Travel",
+      "blurb": "Flights, hotels and trip planning — compare before you book.",
+      "sites": [
+        {
+          "slug": "skyscanner",
+          "name": "Skyscanner",
+          "home": "https://www.skyscanner.com/",
+          "fresh": "https://www.skyscanner.com/",
+          "search": "https://www.google.com/search?q=site%3Askyscanner.com+{q}",
+          "desc": "Compare flight prices across airlines and sites to find the cheapest dates to fly.",
+          "tags": [
+            "Flights",
+            "Compare",
+            "Deals"
+          ],
+          "free": true,
+          "badge": "hot",
+          "badgeText": "Cheapest flights",
+          "init": "SK",
+          "sectionId": "travel"
+        },
+        {
+          "slug": "makemytrip",
+          "name": "MakeMyTrip",
+          "home": "https://www.makemytrip.com/",
+          "fresh": "https://www.makemytrip.com/",
+          "search": "https://www.google.com/search?q=site%3Amakemytrip.com+{q}",
+          "desc": "Flights, hotels, trains and holiday packages for India and abroad.",
+          "tags": [
+            "Flights",
+            "Hotels",
+            "India"
+          ],
+          "free": false,
+          "badge": "",
+          "badgeText": "India travel",
+          "init": "MM",
+          "sectionId": "travel"
+        },
+        {
+          "slug": "booking-com",
+          "name": "Booking.com",
+          "home": "https://www.booking.com/",
+          "fresh": "https://www.booking.com/",
+          "search": "https://www.google.com/search?q=site%3Abooking.com+{q}",
+          "desc": "Hotels, apartments and stays worldwide with reviews and free cancellation on many rooms.",
+          "tags": [
+            "Hotels",
+            "Stays",
+            "Worldwide"
+          ],
+          "free": false,
+          "badge": "",
+          "badgeText": "Hotels",
+          "init": "BK",
+          "sectionId": "travel"
+        }
+      ]
+    },
+    {
+      "id": "jobs",
+      "title": "Jobs & Money",
+      "blurb": "Find work, track markets and grow your money.",
+      "sites": [
+        {
+          "slug": "naukri",
+          "name": "Naukri",
+          "home": "https://www.naukri.com/",
+          "fresh": "https://www.naukri.com/",
+          "search": "https://www.google.com/search?q=site%3Anaukri.com+{q}",
+          "desc": "India's biggest job board — search jobs by skill and city, and upload your resume.",
+          "tags": [
+            "Jobs",
+            "India",
+            "Careers"
+          ],
+          "free": true,
+          "badge": "hot",
+          "badgeText": "Jobs in India",
+          "init": "NK",
+          "sectionId": "jobs"
+        },
+        {
+          "slug": "indeed",
+          "name": "Indeed",
+          "home": "https://www.indeed.com/",
+          "fresh": "https://www.indeed.com/",
+          "search": "https://www.google.com/search?q=site%3Aindeed.com+{q}",
+          "desc": "Job search across companies worldwide — filters for remote, salary and experience.",
+          "tags": [
+            "Jobs",
+            "Worldwide",
+            "Remote"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Jobs worldwide",
+          "init": "IN",
+          "sectionId": "jobs"
+        },
+        {
+          "slug": "linkedin-jobs",
+          "name": "LinkedIn Jobs",
+          "home": "https://www.linkedin.com/jobs/",
+          "fresh": "https://www.linkedin.com/jobs/",
+          "search": "https://www.google.com/search?q=site%3Alinkedin.com%2Fjobs+{q}",
+          "desc": "Jobs posted on LinkedIn — apply with your profile and see who in your network works there.",
+          "tags": [
+            "Jobs",
+            "Professional",
+            "Networking"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Professional jobs",
+          "init": "LI",
+          "sectionId": "jobs"
+        },
+        {
+          "slug": "moneycontrol",
+          "name": "Moneycontrol",
+          "home": "https://www.moneycontrol.com/",
+          "fresh": "https://www.moneycontrol.com/",
+          "search": "https://www.google.com/search?q=site%3Amoneycontrol.com+{q}",
+          "desc": "Indian stock markets live — NSE, BSE, mutual funds, and business news as it happens.",
+          "tags": [
+            "Stocks",
+            "India",
+            "Markets"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Markets live",
+          "init": "MC",
+          "sectionId": "jobs"
+        },
+        {
+          "slug": "groww",
+          "name": "Groww",
+          "home": "https://groww.in/",
+          "fresh": "https://groww.in/",
+          "search": "https://www.google.com/search?q=site%3Agroww.in+{q}",
+          "desc": "Invest in stocks and mutual funds from your phone — simple charts and zero-commission mutual funds.",
+          "tags": [
+            "Investing",
+            "Stocks",
+            "Mutual funds"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Invest",
+          "init": "GW",
+          "sectionId": "jobs"
+        }
+      ]
+    },
+    {
+      "id": "images",
+      "title": "Wallpapers & Images",
+      "blurb": "Free photos and wallpapers for your phone and desktop — high quality, free to use.",
+      "sites": [
+        {
+          "slug": "unsplash",
+          "name": "Unsplash",
+          "home": "https://unsplash.com/",
+          "fresh": "https://unsplash.com/t/wallpapers",
+          "search": "https://unsplash.com/s/photos/{q}",
+          "desc": "Beautiful free photos and wallpapers from photographers worldwide — download full size, no catch.",
+          "tags": [
+            "Photos",
+            "Wallpapers",
+            "Free"
+          ],
+          "free": true,
+          "badge": "hot",
+          "badgeText": "Free photos",
+          "init": "UN",
+          "sectionId": "images"
+        },
+        {
+          "slug": "pexels",
+          "name": "Pexels",
+          "home": "https://www.pexels.com/",
+          "fresh": "https://www.pexels.com/",
+          "search": "https://www.pexels.com/search/{q}/",
+          "desc": "Free stock photos and videos for wallpapers, projects and videos — no attribution needed.",
+          "tags": [
+            "Photos",
+            "Videos",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Photos + videos",
+          "init": "PE",
+          "sectionId": "images"
+        },
+        {
+          "slug": "pixabay",
+          "name": "Pixabay",
+          "home": "https://pixabay.com/",
+          "fresh": "https://pixabay.com/",
+          "search": "https://pixabay.com/images/search/{q}/",
+          "desc": "Free photos, illustrations, vectors and music — a huge library for any project.",
+          "tags": [
+            "Photos",
+            "Illustrations",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Photos & art",
+          "init": "PX",
+          "sectionId": "images"
+        },
+        {
+          "slug": "pinterest",
+          "name": "Pinterest",
+          "home": "https://www.pinterest.com/",
+          "fresh": "https://www.pinterest.com/",
+          "search": "https://www.pinterest.com/search/pins/?q={q}",
+          "desc": "Endless images and ideas — wallpapers, art, outfits, recipes and everything visual.",
+          "tags": [
+            "Images",
+            "Ideas",
+            "Wallpapers"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Ideas & images",
+          "init": "PN",
+          "sectionId": "images"
+        }
+      ]
+    },
+    {
+      "id": "downloads",
+      "title": "Free Downloads",
+      "blurb": "Unofficial and torrent sources people actually use — movies, shows, games, books and anime. These sites are not licensed, they can be blocked by your provider, and files can carry malware: use an ad-blocker, stick to well-known uploaders, and scan everything you download.",
+      "sites": [
+        {
+          "slug": "1337x",
+          "name": "1337x",
+          "home": "https://1337x.to/",
+          "fresh": "https://1337x.to/",
+          "search": "https://www.google.com/search?q=site%3A1337x.to+{q}",
+          "desc": "The biggest general torrent index — movies, TV, games, software, music and books from named uploaders. Unofficial; use the official 1337x.to address only, copies are full of malware.",
+          "tags": [
+            "Torrents",
+            "Movies",
+            "Games",
+            "Unofficial"
+          ],
+          "free": true,
+          "badge": "hot",
+          "badgeText": "All torrents",
+          "init": "13",
+          "sectionId": "downloads"
+        },
+        {
+          "slug": "fitgirl-repacks",
+          "name": "FitGirl Repacks",
+          "home": "https://fitgirl-repacks.site/",
+          "fresh": "https://fitgirl-repacks.site/",
+          "search": "https://www.google.com/search?q=site%3Afitgirl-repacks.site+{q}",
+          "desc": "Famous compressed PC game repacks — much smaller downloads than the originals. Only fitgirl-repacks.site is real; every look-alike domain is a malware trap.",
+          "tags": [
+            "Games",
+            "PC",
+            "Repacks",
+            "Unofficial"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "PC games, small size",
+          "init": "FG",
+          "sectionId": "downloads"
+        },
+        {
+          "slug": "anna-s-archive",
+          "name": "Anna's Archive",
+          "home": "https://annas-archive.org/",
+          "fresh": "https://annas-archive.org/",
+          "search": "https://www.google.com/search?q=site%3Aannas-archive.org+{q}",
+          "desc": "A search engine over the big shadow libraries — millions of books, textbooks and papers free to download. Unofficial and blocked in some countries.",
+          "tags": [
+            "Books",
+            "Textbooks",
+            "Papers",
+            "Unofficial"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Every book",
+          "init": "AA",
+          "sectionId": "downloads"
+        },
+        {
+          "slug": "nyaa",
+          "name": "Nyaa",
+          "home": "https://nyaa.si/",
+          "fresh": "https://nyaa.si/",
+          "search": "https://www.google.com/search?q=site%3Anyaa.si+{q}",
+          "desc": "The main torrent index for anime — subbed and dubbed episodes, season batches, manga and Japanese music, with no ads on the site itself.",
+          "tags": [
+            "Anime",
+            "Torrents",
+            "Subbed",
+            "Unofficial"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Anime torrents",
+          "init": "NY",
+          "sectionId": "downloads"
+        },
+        {
+          "slug": "yts",
+          "name": "YTS",
+          "home": "https://yts.bz/",
+          "fresh": "https://yts.bz/",
+          "search": "https://www.google.com/search?q=site%3Ayts.bz+{q}",
+          "desc": "Movie torrents known for small file sizes and clean pages — 720p, 1080p and 4K rips of films only. Unofficial.",
+          "tags": [
+            "Movies",
+            "Torrents",
+            "Small files",
+            "Unofficial"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Movie torrents",
+          "init": "YT",
+          "sectionId": "downloads"
+        }
+      ]
+    },
+    {
+      "id": "adult",
+      "title": "Adults Only",
+      "blurb": "18+ only — one corner of the hub, not the whole thing. Porn tubes, hentai, adult manga, JAV, live cams, AI girlfriends and stories.",
+      "sites": [
+        {
+          "slug": "pornhub",
+          "name": "Pornhub",
+          "home": "https://www.pornhub.com/",
+          "fresh": "https://www.pornhub.com/video?o=cm",
+          "search": "https://www.pornhub.com/video/search?search={q}",
+          "desc": "The biggest adult tube — amateurs, studios, VR and every category there is.",
+          "tags": [
+            "Video tube",
+            "Amateur",
+            "VR"
+          ],
+          "free": true,
+          "badge": "hot",
+          "badgeText": "Most used",
+          "init": "PH",
+          "sectionId": "adult"
+        },
+        {
+          "slug": "xhamster",
+          "name": "xHamster",
+          "home": "https://xhamster.com/",
+          "fresh": "https://xhamster.com/newest",
+          "search": "https://xhamster.com/search/{q}",
+          "desc": "Massive free adult library with strong amateur and homemade sections.",
+          "tags": [
+            "Video tube",
+            "Amateur",
+            "Homemade"
+          ],
+          "free": true,
+          "badge": "hot",
+          "badgeText": "Huge library",
+          "init": "xH",
+          "sectionId": "adult"
+        },
+        {
+          "slug": "xvideos",
+          "name": "XVideos",
+          "home": "https://www.xvideos.com/",
+          "fresh": "https://www.xvideos.com/newest",
+          "search": "https://www.xvideos.com/?k={q}",
+          "desc": "One of the largest adult collections anywhere — loads fast, endless categories.",
+          "tags": [
+            "Video tube",
+            "All categories"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Fast & simple",
+          "init": "XV",
+          "sectionId": "adult"
+        },
+        {
+          "slug": "xnxx",
+          "name": "XNXX",
+          "home": "https://www.xnxx.com/",
+          "fresh": "https://www.xnxx.com/",
+          "search": "https://www.xnxx.com/search/{q}",
+          "desc": "XVideos' sister tube — different uploads, worth checking both.",
+          "tags": [
+            "Video tube",
+            "All categories"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "XN",
+          "sectionId": "adult"
+        },
+        {
+          "slug": "eporner",
+          "name": "Eporner",
+          "home": "https://www.eporner.com/",
+          "fresh": "https://www.eporner.com/latest-updates/",
+          "search": "https://www.eporner.com/search/{q}/",
+          "desc": "Best adult pick when quality matters — lots of full HD and 4K scenes, including a JAV section.",
+          "tags": [
+            "Video tube",
+            "HD",
+            "4K"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "HD / 4K",
+          "init": "EP",
+          "sectionId": "adult"
+        },
+        {
+          "slug": "youporn",
+          "name": "YouPorn",
+          "home": "https://www.youporn.com/",
+          "fresh": "https://www.youporn.com/browse/time/",
+          "search": "https://www.youporn.com/search/?query={q}",
+          "desc": "Clean, simple adult tube with strong studio content and easy browsing.",
+          "tags": [
+            "Video tube",
+            "Studio"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "YP",
+          "sectionId": "adult"
+        },
+        {
+          "slug": "spankbang",
+          "name": "SpankBang",
+          "home": "https://spankbang.com/",
+          "fresh": "https://spankbang.com/new_videos/",
+          "search": "https://spankbang.com/s/{q}/",
+          "desc": "Fast, light adult site that just plays — good on slow connections.",
+          "tags": [
+            "Video tube",
+            "Fast"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "No fuss",
+          "init": "SB",
+          "sectionId": "adult"
+        },
+        {
+          "slug": "redtube",
+          "name": "RedTube",
+          "home": "https://www.redtube.com/",
+          "fresh": "https://www.redtube.com/newest",
+          "search": "https://www.redtube.com/?search={q}",
+          "desc": "Long-running adult tube with tidy categories and trending charts.",
+          "tags": [
+            "Video tube",
+            "Trending"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "RT",
+          "sectionId": "adult"
+        },
+        {
+          "slug": "hanime-tv",
+          "name": "Hanime.tv",
+          "home": "https://hanime.tv/",
+          "fresh": "https://hanime.tv/browse",
+          "search": "https://hanime.tv/search?query={q}",
+          "desc": "The #1 hentai streaming site — full episodes, English subs, up to 1080p, free with no account.",
+          "tags": [
+            "Hentai video",
+            "Subbed",
+            "1080p"
+          ],
+          "free": true,
+          "badge": "hot",
+          "badgeText": "Top hentai",
+          "init": "HA",
+          "sectionId": "adult"
+        },
+        {
+          "slug": "hentaiera",
+          "name": "HentaiEra",
+          "home": "https://hentaiera.com/",
+          "fresh": "https://hentaiera.com/category/uncensored/",
+          "search": "https://hentaiera.com/search/?q={q}",
+          "desc": "Large hentai video library with genres and uncensored picks.",
+          "tags": [
+            "Hentai video",
+            "Uncensored"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "HE",
+          "sectionId": "adult"
+        },
+        {
+          "slug": "hentaicity",
+          "name": "HentaiCity",
+          "home": "https://hentaicity.com/",
+          "fresh": "https://hentaicity.com/latest/",
+          "search": "https://hentaicity.com/?s={q}",
+          "desc": "Hentai streaming with a big back-catalogue of series and episodes.",
+          "tags": [
+            "Hentai video",
+            "Series"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "HC",
+          "sectionId": "adult"
+        },
+        {
+          "slug": "nhentai",
+          "name": "nhentai",
+          "home": "https://nhentai.net/",
+          "fresh": "https://nhentai.net/search/?q=english",
+          "search": "https://nhentai.net/search/?q={q}",
+          "desc": "The home of doujinshi — search by tag to find exactly your type.",
+          "tags": [
+            "Adult manga",
+            "Doujinshi",
+            "Tags"
+          ],
+          "free": true,
+          "badge": "hot",
+          "badgeText": "Doujin home",
+          "init": "NH",
+          "sectionId": "adult"
+        },
+        {
+          "slug": "hentaifox",
+          "name": "HentaiFox",
+          "home": "https://hentaifox.com/",
+          "fresh": "https://hentaifox.com/latest/",
+          "search": "https://hentaifox.com/search/?q={q}",
+          "desc": "Fast image-gallery style hentai manga — quick reads, huge archive.",
+          "tags": [
+            "Adult manga",
+            "Galleries"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Galleries",
+          "init": "HF",
+          "sectionId": "adult"
+        },
+        {
+          "slug": "jav-guru",
+          "name": "JAV Guru",
+          "home": "https://jav.guru/",
+          "fresh": "https://jav.guru/category/english-subbed/",
+          "search": "https://jav.guru/?s={q}",
+          "desc": "JAV streaming with a big English-subtitled section — start there if subs matter.",
+          "tags": [
+            "JAV",
+            "Subbed",
+            "Streaming"
+          ],
+          "free": true,
+          "badge": "hot",
+          "badgeText": "English subs",
+          "init": "JG",
+          "sectionId": "adult"
+        },
+        {
+          "slug": "chaturbate",
+          "name": "Chaturbate",
+          "home": "https://chaturbate.com/",
+          "fresh": "https://chaturbate.com/",
+          "search": "https://www.google.com/search?q=site%3Achaturbate.com+{q}",
+          "desc": "The biggest live cam site — thousands of rooms live right now, free to watch.",
+          "tags": [
+            "Live cams",
+            "Free to watch"
+          ],
+          "free": true,
+          "badge": "hot",
+          "badgeText": "Live cams",
+          "init": "CB",
+          "sectionId": "adult"
+        },
+        {
+          "slug": "stripchat",
+          "name": "Stripchat",
+          "home": "https://stripchat.com/",
+          "fresh": "https://stripchat.com/",
+          "search": "https://www.google.com/search?q=site%3Astripchat.com+{q}",
+          "desc": "Live cams with easy category browsing — couples, solo, and more, free to watch.",
+          "tags": [
+            "Live cams",
+            "Categories"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Live cams",
+          "init": "ST",
+          "sectionId": "adult"
+        },
+        {
+          "slug": "literotica",
+          "name": "Literotica",
+          "home": "https://www.literotica.com/",
+          "fresh": "https://www.literotica.com/stories/new_submissions.php",
+          "search": "https://search.literotica.com/search?q={q}",
+          "desc": "The classic erotic story library — every category, for when you want to read instead of watch.",
+          "tags": [
+            "Stories",
+            "Read"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Stories",
+          "init": "LI",
+          "sectionId": "adult"
+        },
+        {
+          "slug": "scrolller",
+          "name": "Scrolller",
+          "home": "https://scrolller.com/",
+          "fresh": "https://scrolller.com/",
+          "search": "https://www.google.com/search?q=site%3Ascrolller.com+{q}",
+          "desc": "Endless full-screen scrolling of photos and GIFs — the laziest way to discover new stuff.",
+          "tags": [
+            "Photos",
+            "GIFs",
+            "Scroll"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "Endless scroll",
+          "init": "SC",
+          "sectionId": "adult"
+        },
+        {
+          "slug": "sex-com-gifs",
+          "name": "Sex.com — GIFs",
+          "home": "https://www.sex.com/",
+          "fresh": "https://www.sex.com/gifs/",
+          "search": "https://www.sex.com/search/videos?query={q}",
+          "desc": "Short looping adult GIFs — quick hits when you don't want a full video.",
+          "tags": [
+            "GIFs",
+            "Short"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "GIFs",
+          "init": "SX",
+          "sectionId": "adult"
+        },
+        {
+          "slug": "candy-ai",
+          "name": "Candy AI",
+          "home": "https://candy.ai/",
+          "fresh": "https://candy.ai/",
+          "search": "https://www.google.com/search?q=site%3Acandy.ai+{q}",
+          "desc": "Create your own AI girlfriend and chat live — text, voice notes and photos; free to start, paid plans unlock more.",
+          "tags": [
+            "AI girlfriend",
+            "Live chat",
+            "Voice"
+          ],
+          "free": true,
+          "badge": "hot",
+          "badgeText": "AI girlfriend",
+          "init": "CA",
+          "sectionId": "adult"
+        },
+        {
+          "slug": "crushon-ai",
+          "name": "CrushOn AI",
+          "home": "https://crushon.ai/",
+          "fresh": "https://crushon.ai/",
+          "search": "https://www.google.com/search?q=site%3Acrushon.ai+{q}",
+          "desc": "Unfiltered live chat with thousands of AI female characters — free messages included every month.",
+          "tags": [
+            "AI girlfriend",
+            "Live chat",
+            "Characters"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "AI characters",
+          "init": "CU",
+          "sectionId": "adult"
+        },
+        {
+          "slug": "dreamgf",
+          "name": "DreamGF",
+          "home": "https://dreamgf.ai/",
+          "fresh": "https://dreamgf.ai/",
+          "search": "https://www.google.com/search?q=site%3Adreamgf.ai+{q}",
+          "desc": "Build a virtual girlfriend — choose her look and personality, then chat with her live; free to try.",
+          "tags": [
+            "AI girlfriend",
+            "Live chat"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Build your own",
+          "init": "DG",
+          "sectionId": "adult"
+        },
+        {
+          "slug": "spicychat-ai",
+          "name": "SpicyChat AI",
+          "home": "https://spicychat.ai/",
+          "fresh": "https://spicychat.ai/",
+          "search": "https://www.google.com/search?q=site%3Aspicychat.ai+{q}",
+          "desc": "Adult AI chatbots with no filter — pick a character or make your own and chat live, free to start.",
+          "tags": [
+            "AI characters",
+            "Live chat",
+            "Adult"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "No filter",
+          "init": "SY",
+          "sectionId": "adult"
+        },
+        {
+          "slug": "janitor-ai",
+          "name": "Janitor AI",
+          "home": "https://janitorai.com/",
+          "fresh": "https://janitorai.com/",
+          "search": "https://www.google.com/search?q=site%3Ajanitorai.com+{q}",
+          "desc": "A huge library of AI characters to chat with live, including adult ones — free to start chatting.",
+          "tags": [
+            "AI characters",
+            "Live chat"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Character library",
+          "init": "JA",
+          "sectionId": "adult"
+        },
+        {
+          "slug": "brazzers",
+          "name": "Brazzers",
+          "home": "https://www.brazzers.com/",
+          "fresh": "https://www.brazzers.com/",
+          "search": "https://www.google.com/search?q=site%3Abrazzers.com+{q}",
+          "desc": "The big premium studio network — high-budget scenes with the most famous performers. Paid subscription, free previews only.",
+          "tags": [
+            "Video",
+            "Studio",
+            "Premium",
+            "Paid"
+          ],
+          "free": false,
+          "badge": "",
+          "badgeText": "Premium studio",
+          "init": "BZ",
+          "sectionId": "adult"
+        },
+        {
+          "slug": "livejasmin",
+          "name": "LiveJasmin",
+          "home": "https://www.livejasmin.com/",
+          "fresh": "https://www.livejasmin.com/",
+          "search": "https://www.google.com/search?q=site%3Alivejasmin.com+{q}",
+          "desc": "Premium live cam site — polished HD rooms and private shows; free to browse, credits for privates.",
+          "tags": [
+            "Live cams",
+            "Premium"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Premium cams",
+          "init": "LJ",
+          "sectionId": "adult"
+        },
+        {
+          "slug": "myfreecams",
+          "name": "MyFreeCams",
+          "home": "https://www.myfreecams.com/",
+          "fresh": "https://www.myfreecams.com/",
+          "search": "https://www.google.com/search?q=site%3Amyfreecams.com+{q}",
+          "desc": "One of the original live cam communities — thousands of rooms live at any time, free to watch.",
+          "tags": [
+            "Live cams",
+            "Free to watch"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Classic cams",
+          "init": "MF",
+          "sectionId": "adult"
+        },
+        {
+          "slug": "e-hentai",
+          "name": "E-Hentai",
+          "home": "https://e-hentai.org/",
+          "fresh": "https://e-hentai.org/",
+          "search": "https://www.google.com/search?q=site%3Ae-hentai.org+{q}",
+          "desc": "The giant hentai gallery archive — over a million doujinshi, manga and CG galleries with deep tag search.",
+          "tags": [
+            "Adult manga",
+            "Doujinshi",
+            "Galleries",
+            "Tags"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Million galleries",
+          "init": "EH",
+          "sectionId": "adult"
+        },
+        {
+          "slug": "hitomi-la",
+          "name": "Hitomi.la",
+          "home": "https://hitomi.la/",
+          "fresh": "https://hitomi.la/",
+          "search": "https://www.google.com/search?q=site%3Ahitomi.la+{q}",
+          "desc": "Fast, clean doujinshi and hentai manga reader — tag by language, artist or series, almost no ads.",
+          "tags": [
+            "Adult manga",
+            "Doujinshi",
+            "Reader"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "Clean reader",
+          "init": "HT",
+          "sectionId": "adult"
+        }
+      ]
     }
-   ]
-  },
-  {
-   "id": "movies",
-   "title": "Movies & TV",
-   "blurb": "Free films, shows and video — where to watch, and where to check what's streaming before you start.",
-   "sites": [
-    {
-     "slug": "youtube",
-     "name": "YouTube",
-     "home": "https://www.youtube.com/",
-     "fresh": "https://www.youtube.com/feed/trending",
-     "search": "https://www.youtube.com/results?search_query={q}",
-     "desc": "The world's video library — films, shows, clips, trailers and full uploads of almost anything.",
-     "tags": [
-      "Video",
-      "Free"
-     ],
-     "free": true,
-     "badge": "hot",
-     "badgeText": "Everything",
-     "init": "YT",
-     "sectionId": "movies"
-    },
-    {
-     "slug": "tubi",
-     "name": "Tubi",
-     "home": "https://tubitv.com/",
-     "fresh": "https://tubitv.com/category/most_popular",
-     "search": "https://tubitv.com/search?q={q}",
-     "desc": "Free movies and TV shows, no subscription — a big rotating catalogue, supported by ads.",
-     "tags": [
-      "Free",
-      "Movies",
-      "TV"
-     ],
-     "free": true,
-     "badge": "new",
-     "badgeText": "Free movies",
-     "init": "TB",
-     "sectionId": "movies"
-    },
-    {
-     "slug": "pluto-tv",
-     "name": "Pluto TV",
-     "home": "https://pluto.tv/",
-     "fresh": "https://pluto.tv/on-demand",
-     "search": "https://www.google.com/search?q=site%3Apluto.tv+{q}",
-     "desc": "Free live TV channels plus on-demand movies and shows — works like cable, costs nothing.",
-     "tags": [
-      "Live TV",
-      "Free"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "",
-     "init": "PT",
-     "sectionId": "movies"
-    },
-    {
-     "slug": "justwatch",
-     "name": "JustWatch",
-     "home": "https://www.justwatch.com/",
-     "fresh": "https://www.justwatch.com/us/new",
-     "search": "https://www.justwatch.com/us/search?q={q}",
-     "desc": "Type any movie or show — it tells you exactly which service streams it, and where it's free.",
-     "tags": [
-      "Guide",
-      "Streaming"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Where to watch",
-     "init": "JW",
-     "sectionId": "movies"
-    },
-    {
-     "slug": "imdb",
-     "name": "IMDb",
-     "home": "https://www.imdb.com/",
-     "fresh": "https://www.imdb.com/chart/top/",
-     "search": "https://www.imdb.com/find?q={q}",
-     "desc": "Ratings, cast, trailers and reviews for any film or series — check before you commit two hours.",
-     "tags": [
-      "Ratings",
-      "Info"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Ratings",
-     "init": "IM",
-     "sectionId": "movies"
-    },
-    {
-     "slug": "dailymotion",
-     "name": "Dailymotion",
-     "home": "https://www.dailymotion.com/",
-     "fresh": "https://www.dailymotion.com/",
-     "search": "https://www.dailymotion.com/search/{q}",
-     "desc": "YouTube alternative with music videos, news clips, sports and full episodes.",
-     "tags": [
-      "Video",
-      "Clips"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "",
-     "init": "DM",
-     "sectionId": "movies"
-    },
-    {
-     "slug": "netflix",
-     "name": "Netflix",
-     "home": "https://www.netflix.com/",
-     "fresh": "https://www.netflix.com/browse",
-     "search": "https://www.google.com/search?q=site%3Anetflix.com+{q}",
-     "desc": "The biggest subscription streamer — originals, films and series in every language. Paid, no free tier.",
-     "tags": [
-      "Streaming",
-      "Originals",
-      "Paid"
-     ],
-     "free": false,
-     "badge": "",
-     "badgeText": "Subscription",
-     "init": "NF",
-     "sectionId": "movies"
-    },
-    {
-     "slug": "prime-video",
-     "name": "Prime Video",
-     "home": "https://www.primevideo.com/",
-     "fresh": "https://www.primevideo.com/",
-     "search": "https://www.google.com/search?q=site%3Aprimevideo.com+{q}",
-     "desc": "Amazon's streaming service — movies, series and live sport, included with a Prime membership.",
-     "tags": [
-      "Streaming",
-      "Paid"
-     ],
-     "free": false,
-     "badge": "",
-     "badgeText": "With Prime",
-     "init": "PV",
-     "sectionId": "movies"
-    },
-    {
-     "slug": "jiohotstar",
-     "name": "JioHotstar",
-     "home": "https://www.hotstar.com/",
-     "fresh": "https://www.hotstar.com/",
-     "search": "https://www.google.com/search?q=site%3Ahotstar.com+{q}",
-     "desc": "India's big streamer — Bollywood, Indian series, Disney shows and live cricket, with a free tier.",
-     "tags": [
-      "India",
-      "Cricket",
-      "Streaming"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "India + cricket",
-     "init": "JH",
-     "sectionId": "movies"
-    }
-   ]
-  },
-  {
-   "id": "music",
-   "title": "Music",
-   "blurb": "Listen free — songs, albums, mixes, podcasts and new artists.",
-   "sites": [
-    {
-     "slug": "youtube-music",
-     "name": "YouTube Music",
-     "home": "https://music.youtube.com/",
-     "fresh": "https://music.youtube.com/",
-     "search": "https://music.youtube.com/search?q={q}",
-     "desc": "Every song, live version and remix — free with ads, no account needed to start listening.",
-     "tags": [
-      "Songs",
-      "Free"
-     ],
-     "free": true,
-     "badge": "hot",
-     "badgeText": "Top pick",
-     "init": "YM",
-     "sectionId": "music"
-    },
-    {
-     "slug": "spotify",
-     "name": "Spotify",
-     "home": "https://open.spotify.com/",
-     "fresh": "https://open.spotify.com/genre/new-releases",
-     "search": "https://open.spotify.com/search/{q}",
-     "desc": "Stream songs and podcasts free with ads — every major artist and playlist is here.",
-     "tags": [
-      "Songs",
-      "Podcasts"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "",
-     "init": "SP",
-     "sectionId": "music"
-    },
-    {
-     "slug": "soundcloud",
-     "name": "SoundCloud",
-     "home": "https://soundcloud.com/",
-     "fresh": "https://soundcloud.com/discover",
-     "search": "https://soundcloud.com/search?q={q}",
-     "desc": "Independent artists, remixes, DJ sets and tracks you won't find on the big platforms.",
-     "tags": [
-      "Indie",
-      "Remixes",
-      "DJ sets"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Indie & remixes",
-     "init": "SC",
-     "sectionId": "music"
-    },
-    {
-     "slug": "bandcamp",
-     "name": "Bandcamp",
-     "home": "https://bandcamp.com/",
-     "fresh": "https://bandcamp.com/discover",
-     "search": "https://bandcamp.com/search?q={q}",
-     "desc": "Buy music straight from independent artists — lots of free and pay-what-you-want releases.",
-     "tags": [
-      "Indie",
-      "Buy direct"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Direct from artists",
-     "init": "BC",
-     "sectionId": "music"
-    },
-    {
-     "slug": "jiosaavn",
-     "name": "JioSaavn",
-     "home": "https://www.jiosaavn.com/",
-     "fresh": "https://www.jiosaavn.com/featured",
-     "search": "https://www.jiosaavn.com/search/all/{q}",
-     "desc": "Bollywood, regional Indian and international music streaming, free with ads.",
-     "tags": [
-      "Bollywood",
-      "Regional"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Indian music",
-     "init": "JS",
-     "sectionId": "music"
-    },
-    {
-     "slug": "audiomack",
-     "name": "Audiomack",
-     "home": "https://audiomack.com/",
-     "fresh": "https://audiomack.com/",
-     "search": "https://audiomack.com/search?q={q}",
-     "desc": "Stream and download new hip-hop, Afrobeats and more free — big with new and underground artists.",
-     "tags": [
-      "Songs",
-      "Free",
-      "Hip-hop"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Free streaming",
-     "init": "AU",
-     "sectionId": "music"
-    },
-    {
-     "slug": "gaana",
-     "name": "Gaana",
-     "home": "https://gaana.com/",
-     "fresh": "https://gaana.com/newrelease",
-     "search": "https://gaana.com/search/{q}",
-     "desc": "Bollywood, Punjabi, regional and international songs — India's own music streamer, free with ads.",
-     "tags": [
-      "Bollywood",
-      "Regional",
-      "Free"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Indian music",
-     "init": "GA",
-     "sectionId": "music"
-    }
-   ]
-  },
-  {
-   "id": "anime",
-   "title": "Anime",
-   "blurb": "Watch anime legally, and look up series, episodes and ratings.",
-   "sites": [
-    {
-     "slug": "crunchyroll",
-     "name": "Crunchyroll",
-     "home": "https://www.crunchyroll.com/",
-     "fresh": "https://www.crunchyroll.com/videos/popular",
-     "search": "https://www.crunchyroll.com/search?q={q}",
-     "desc": "The biggest legal anime library — new episodes with subtitles soon after Japan, free tier with ads.",
-     "tags": [
-      "Subbed",
-      "Simulcast"
-     ],
-     "free": true,
-     "badge": "hot",
-     "badgeText": "Top pick",
-     "init": "CR",
-     "sectionId": "anime"
-    },
-    {
-     "slug": "myanimelist",
-     "name": "MyAnimeList",
-     "home": "https://myanimelist.net/",
-     "fresh": "https://myanimelist.net/topanime.php",
-     "search": "https://myanimelist.net/search/all?q={q}",
-     "desc": "Look up any anime — ratings, episode lists, seasons, and what to watch next.",
-     "tags": [
-      "Ratings",
-      "Database"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Look it up",
-     "init": "ML",
-     "sectionId": "anime"
-    },
-    {
-     "slug": "anilist",
-     "name": "AniList",
-     "home": "https://anilist.co/",
-     "fresh": "https://anilist.co/search/anime",
-     "search": "https://anilist.co/search/anime?search={q}",
-     "desc": "Track what you're watching and discover new series by genre, season and score.",
-     "tags": [
-      "Tracking",
-      "Discovery"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Track & discover",
-     "init": "AL",
-     "sectionId": "anime"
-    },
-    {
-     "slug": "anime-planet",
-     "name": "Anime-Planet",
-     "home": "https://www.anime-planet.com/",
-     "fresh": "https://www.anime-planet.com/anime/top-anime",
-     "search": "https://www.google.com/search?q=site%3Aanime-planet.com+{q}",
-     "desc": "Recommendations and legal streaming links for thousands of series.",
-     "tags": [
-      "Recommendations"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Recommendations",
-     "init": "AP",
-     "sectionId": "anime"
-    },
-    {
-     "slug": "hianime",
-     "name": "HiAnime",
-     "home": "https://hianime.ms/",
-     "fresh": "https://hianime.ms/",
-     "search": "https://www.google.com/search?q=site%3Ahianime.ms+{q}",
-     "desc": "Watch thousands of anime free in HD, subbed and dubbed, no account — an unofficial streamer, so expect ads and use an ad-blocker.",
-     "tags": [
-      "Streaming",
-      "Subbed",
-      "Dubbed",
-      "Unofficial"
-     ],
-     "free": true,
-     "badge": "new",
-     "badgeText": "Free streaming",
-     "init": "HA",
-     "sectionId": "anime"
-    },
-    {
-     "slug": "bilibili",
-     "name": "Bilibili",
-     "home": "https://www.bilibili.com/",
-     "fresh": "https://www.bilibili.com/anime/",
-     "search": "https://www.google.com/search?q=site%3Abilibili.com+{q}",
-     "desc": "China's official anime platform — donghua (Chinese anime), Japanese series and creator videos, lots free.",
-     "tags": [
-      "Donghua",
-      "Official",
-      "Chinese"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Official donghua",
-     "init": "BL",
-     "sectionId": "anime"
-    }
-   ]
-  },
-  {
-   "id": "books",
-   "title": "Books & Comics",
-   "blurb": "Free books to read online — classics, whole libraries and giant archives. Novels and web fiction have their own section right below.",
-   "sites": [
-    {
-     "slug": "project-gutenberg",
-     "name": "Project Gutenberg",
-     "home": "https://www.gutenberg.org/",
-     "fresh": "https://www.gutenberg.org/browse/scores/top",
-     "search": "https://www.gutenberg.org/ebooks/search/?query={q}",
-     "desc": "70,000+ free classic books — read online or download, no account, no catch.",
-     "tags": [
-      "Classics",
-      "Free",
-      "Download"
-     ],
-     "free": true,
-     "badge": "hot",
-     "badgeText": "Free classics",
-     "init": "PG",
-     "sectionId": "books"
-    },
-    {
-     "slug": "open-library",
-     "name": "Open Library",
-     "home": "https://openlibrary.org/",
-     "fresh": "https://openlibrary.org/trending",
-     "search": "https://openlibrary.org/search?q={q}",
-     "desc": "Borrow and read millions of books free from the Internet Archive's lending library.",
-     "tags": [
-      "Borrow",
-      "Free"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Borrow free",
-     "init": "OL",
-     "sectionId": "books"
-    },
-    {
-     "slug": "internet-archive",
-     "name": "Internet Archive",
-     "home": "https://archive.org/",
-     "fresh": "https://archive.org/",
-     "search": "https://archive.org/search?query={q}",
-     "desc": "Books, old magazines, music, software and web history — a giant free archive of everything.",
-     "tags": [
-      "Archive",
-      "Books",
-      "Music"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Giant archive",
-     "init": "IA",
-     "sectionId": "books"
-    }
-   ]
-  },
-  {
-   "id": "novels",
-   "title": "Novels",
-   "blurb": "Web novels, light novels, fanfiction and audiobooks — read chapter by chapter or listen. Every kind of novel gets its own sub-section below, nothing mixed.",
-   "sites": [
-    {
-     "slug": "royal-road",
-     "name": "Royal Road",
-     "home": "https://www.royalroad.com/",
-     "fresh": "https://www.royalroad.com/fictions/best-rated",
-     "search": "https://www.royalroad.com/fictions/search?title={q}",
-     "desc": "Free web novels and serial fiction — LitRPG, fantasy and sci-fi updated chapter by chapter by their authors.",
-     "tags": [
-      "Web novels",
-      "Serials",
-      "Free"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Web novels",
-     "init": "RR",
-     "sectionId": "novels"
-    },
-    {
-     "slug": "scribble-hub",
-     "name": "Scribble Hub",
-     "home": "https://www.scribblehub.com/",
-     "fresh": "https://www.scribblehub.com/",
-     "search": "https://www.google.com/search?q=site%3Ascribblehub.com+{q}",
-     "desc": "Original web novels and serial fiction from indie authors — fantasy, sci-fi, romance and horror, free to read and updated chapter by chapter.",
-     "tags": [
-      "Web novels",
-      "Serials",
-      "Free"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Free web novels",
-     "init": "SH",
-     "sectionId": "novels"
-    },
-    {
-     "slug": "webnovel",
-     "name": "Webnovel",
-     "home": "https://www.webnovel.com/",
-     "fresh": "https://www.webnovel.com/",
-     "search": "https://www.google.com/search?q=site%3Awebnovel.com+{q}",
-     "desc": "One of the biggest web-novel platforms — translated Chinese and Korean novels plus original English stories; early chapters are free, later ones unlock with coins.",
-     "tags": [
-      "Web novels",
-      "Translations",
-      "Light Novels"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Free chapters",
-     "init": "WN",
-     "sectionId": "novels"
-    },
-    {
-     "slug": "wuxiaworld",
-     "name": "Wuxiaworld",
-     "home": "https://www.wuxiaworld.com/",
-     "fresh": "https://www.wuxiaworld.com/",
-     "search": "https://www.google.com/search?q=site%3Awuxiaworld.com+{q}",
-     "desc": "The home of translated Chinese and Korean web novels — wuxia, xianxia and cultivation epics in English, free to read.",
-     "tags": [
-      "Wuxia",
-      "Xianxia",
-      "Translations"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Free to read",
-     "init": "WX",
-     "sectionId": "novels"
-    },
-    {
-     "slug": "novelupdates",
-     "name": "NovelUpdates",
-     "home": "https://www.novelupdates.com/",
-     "fresh": "https://www.novelupdates.com/",
-     "search": "https://www.google.com/search?q=site%3Anovelupdates.com+{q}",
-     "desc": "The directory of translated Asian novels — it tracks new chapter releases from Chinese, Korean and Japanese web and light novels all over the internet.",
-     "tags": [
-      "Directory",
-      "Translations",
-      "Light Novels"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Novel directory",
-     "init": "NU",
-     "sectionId": "novels"
-    },
-    {
-     "slug": "wattpad",
-     "name": "Wattpad",
-     "home": "https://www.wattpad.com/",
-     "fresh": "https://www.wattpad.com/stories/new",
-     "search": "https://www.wattpad.com/search/{q}",
-     "desc": "Free original stories and fanfiction by millions of writers, updated chapter by chapter.",
-     "tags": [
-      "Stories",
-      "Fanfiction"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Free stories",
-     "init": "WP",
-     "sectionId": "novels"
-    },
-    {
-     "slug": "archive-of-our-own",
-     "name": "Archive of Our Own",
-     "home": "https://archiveofourown.org/",
-     "fresh": "https://archiveofourown.org/",
-     "search": "https://www.google.com/search?q=site%3Aarchiveofourown.org+{q}",
-     "desc": "The giant non-profit fanfiction archive run by fans — millions of free stories for every fandom, with the best tagging and search in fanfiction.",
-     "tags": [
-      "Fanfiction",
-      "Fandoms",
-      "Free"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Free fanfic",
-     "init": "AO",
-     "sectionId": "novels"
-    },
-    {
-     "slug": "fanfiction-net",
-     "name": "FanFiction.net",
-     "home": "https://www.fanfiction.net/",
-     "fresh": "https://www.fanfiction.net/",
-     "search": "https://www.google.com/search?q=site%3Afanfiction.net+{q}",
-     "desc": "The oldest big fanfiction site — millions of free stories across books, anime, games, TV and movies, running since 1998.",
-     "tags": [
-      "Fanfiction",
-      "Fandoms",
-      "Free"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Since 1998",
-     "init": "FF",
-     "sectionId": "novels"
-    },
-    {
-     "slug": "goodreads",
-     "name": "Goodreads",
-     "home": "https://www.goodreads.com/",
-     "fresh": "https://www.goodreads.com/book/popular_by_date",
-     "search": "https://www.goodreads.com/search?q={q}",
-     "desc": "Ratings and reviews for any book — check it before you start, and track your reading.",
-     "tags": [
-      "Ratings",
-      "Reviews"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Before you read",
-     "init": "GR",
-     "sectionId": "novels"
-    },
-    {
-     "slug": "audible",
-     "name": "Audible",
-     "home": "https://www.audible.in/",
-     "fresh": "https://www.audible.in/",
-     "search": "https://www.google.com/search?q=site%3Aaudible.in+{q}",
-     "desc": "The biggest audiobook store — bestsellers and Audible Originals read by professional narrators. A paid subscription, not free.",
-     "tags": [
-      "Audiobooks",
-      "Paid"
-     ],
-     "free": false,
-     "badge": "",
-     "badgeText": "Paid",
-     "init": "AU",
-     "sectionId": "novels"
-    },
-    {
-     "slug": "librivox",
-     "name": "LibriVox",
-     "home": "https://librivox.org/",
-     "fresh": "https://librivox.org/",
-     "search": "https://www.google.com/search?q=site%3Alibrivox.org+{q}",
-     "desc": "Free public-domain audiobooks read by volunteers — thousands of classics to stream or download, no account, no cost.",
-     "tags": [
-      "Audiobooks",
-      "Classics",
-      "Free"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Fully free",
-     "init": "LV",
-     "sectionId": "novels"
-    }
-   ]
-  },
-  {
-   "id": "manga",
-   "title": "Manga — Japanese",
-   "blurb": "Real Japanese manga only — official chapters and big free libraries. Korean manhwa and Chinese manhua have their own sections, and hentai stays in Adults Only.",
-   "sites": [
-    {
-     "slug": "mangadex",
-     "name": "MangaDex",
-     "home": "https://mangadex.org/",
-     "fresh": "https://mangadex.org/titles/latest",
-     "search": "https://mangadex.org/titles?q={q}",
-     "desc": "Huge free manga and manhwa library in English — series and long reads, no account needed.",
-     "tags": [
-      "Manga",
-      "Manhwa",
-      "English"
-     ],
-     "free": true,
-     "badge": "hot",
-     "badgeText": "Free manga",
-     "init": "MD",
-     "sectionId": "manga"
-    },
-    {
-     "slug": "manga-plus",
-     "name": "MANGA Plus",
-     "home": "https://mangaplus.shueisha.co.jp/",
-     "fresh": "https://mangaplus.shueisha.co.jp/",
-     "search": "https://www.google.com/search?q=site%3Amangaplus.shueisha.co.jp+{q}",
-     "desc": "Shueisha's official manga service — read new chapters of the biggest series free, the same day as Japan, fully legal.",
-     "tags": [
-      "Official",
-      "New chapters",
-      "Free"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Official & free",
-     "init": "MP",
-     "sectionId": "manga"
-    },
-    {
-     "slug": "viz",
-     "name": "VIZ",
-     "home": "https://www.viz.com/",
-     "fresh": "https://www.viz.com/",
-     "search": "https://www.google.com/search?q=site%3Aviz.com+{q}",
-     "desc": "Official English manga from VIZ — read the first and latest chapters of major series free.",
-     "tags": [
-      "Official",
-      "English",
-      "Free chapters"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Official chapters",
-     "init": "VZ",
-     "sectionId": "manga"
-    },
-    {
-     "slug": "mangafire",
-     "name": "MangaFire",
-     "home": "https://mangafire.to/",
-     "fresh": "https://mangafire.to/",
-     "search": "https://www.google.com/search?q=site%3Amangafire.to+{q}",
-     "desc": "Read manga, manhwa and manhua free in English with fast chapter updates and a clean reader — unofficial scans, no account needed.",
-     "tags": [
-      "Manga",
-      "Manhwa",
-      "Manhua",
-      "Unofficial"
-     ],
-     "free": true,
-     "badge": "new",
-     "badgeText": "Fast updates",
-     "init": "MF",
-     "sectionId": "manga"
-    }
-   ]
-  },
-  {
-   "id": "manhwa",
-   "title": "Manhwa — Korean",
-   "blurb": "Real Korean manhwa only — webtoons and English translations of the big Korean series. Japanese manga and Chinese manhua have their own sections.",
-   "sites": [
-    {
-     "slug": "webtoon",
-     "name": "WEBTOON",
-     "home": "https://www.webtoons.com/",
-     "fresh": "https://www.webtoons.com/",
-     "search": "https://www.webtoons.com/en/search?keyword={q}",
-     "desc": "Vertical-scroll webtoons and manhwa — a huge free library with new episodes every day.",
-     "tags": [
-      "Webtoons",
-      "Manhwa",
-      "Free"
-     ],
-     "free": true,
-     "badge": "new",
-     "badgeText": "Free webtoons",
-     "init": "WT",
-     "sectionId": "manhwa"
-    },
-    {
-     "slug": "tapas",
-     "name": "Tapas",
-     "home": "https://tapas.io/",
-     "fresh": "https://tapas.io/",
-     "search": "https://www.google.com/search?q=site%3Atapas.io+{q}",
-     "desc": "Webcomics, manhwa and novels in one place — lots free to read, updated daily by their creators.",
-     "tags": [
-      "Webcomics",
-      "Manhwa"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Webcomics & manhwa",
-     "init": "TP",
-     "sectionId": "manhwa"
-    },
-    {
-     "slug": "manta",
-     "name": "Manta",
-     "home": "https://manta.net/",
-     "fresh": "https://manta.net/",
-     "search": "https://www.google.com/search?q=site%3Amanta.net+{q}",
-     "desc": "Korean manhwa and webcomics in English — romance and fantasy hits, free episodes to start.",
-     "tags": [
-      "Manhwa",
-      "Korean",
-      "English"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Korean webcomics",
-     "init": "MT",
-     "sectionId": "manhwa"
-    },
-    {
-     "slug": "asura-scans",
-     "name": "Asura Scans",
-     "home": "https://asurascans.com/",
-     "fresh": "https://asurascans.com/",
-     "search": "https://www.google.com/search?q=site%3Aasurascans.com+{q}",
-     "desc": "High-quality fan translations of Korean manhwa — action, murim and fantasy hits, free to read in English.",
-     "tags": [
-      "Manhwa",
-      "English",
-      "Unofficial"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Manhwa scans",
-     "init": "AS",
-     "sectionId": "manhwa"
-    }
-   ]
-  },
-  {
-   "id": "manhua",
-   "title": "Manhua — Chinese",
-   "blurb": "Real Chinese manhua only — China’s big manhua platforms, free to read. Japanese manga and Korean manhwa have their own sections.",
-   "sites": [
-    {
-     "slug": "kuaikan-manhua",
-     "name": "Kuaikan Manhua",
-     "home": "https://www.kuaikanmanhua.com/",
-     "fresh": "https://www.kuaikanmanhua.com/",
-     "search": "https://www.google.com/search?q=site%3Akuaikanmanhua.com+{q}",
-     "desc": "China's big manhua platform — a huge library of Chinese manhua to read free, in Chinese.",
-     "tags": [
-      "Manhua",
-      "Chinese"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Chinese manhua",
-     "init": "KK",
-     "sectionId": "manhua"
-    },
-    {
-     "slug": "bilibili-manhua",
-     "name": "Bilibili Manhua",
-     "home": "https://manga.bilibili.com/",
-     "fresh": "https://manga.bilibili.com/",
-     "search": "https://www.google.com/search?q=site%3Amanga.bilibili.com+{q}",
-     "desc": "Bilibili's official manhua library — Chinese comics in Chinese, with lots free to read.",
-     "tags": [
-      "Manhua",
-      "Chinese",
-      "Official"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Official Chinese",
-     "init": "BM",
-     "sectionId": "manhua"
-    }
-   ]
-  },
-  {
-   "id": "games",
-   "title": "Games",
-   "blurb": "Buy, download or play in the browser — big stores, free weekly games and indie gems.",
-   "sites": [
-    {
-     "slug": "steam",
-     "name": "Steam",
-     "home": "https://store.steampowered.com/",
-     "fresh": "https://store.steampowered.com/explore/new/",
-     "search": "https://store.steampowered.com/search/?term={q}",
-     "desc": "The biggest PC game store — sales, reviews and a huge free-to-play section.",
-     "tags": [
-      "PC",
-      "Store",
-      "Sales"
-     ],
-     "free": false,
-     "badge": "hot",
-     "badgeText": "Biggest store",
-     "init": "ST",
-     "sectionId": "games"
-    },
-    {
-     "slug": "itch-io",
-     "name": "itch.io",
-     "home": "https://itch.io/",
-     "fresh": "https://itch.io/games/newest",
-     "search": "https://itch.io/search?q={q}",
-     "desc": "Thousands of free and cheap indie games — many run right in your browser, no install.",
-     "tags": [
-      "Indie",
-      "Free",
-      "Browser"
-     ],
-     "free": true,
-     "badge": "new",
-     "badgeText": "Free indie",
-     "init": "IT",
-     "sectionId": "games"
-    },
-    {
-     "slug": "epic-games-store",
-     "name": "Epic Games Store",
-     "home": "https://store.epicgames.com/",
-     "fresh": "https://store.epicgames.com/en-US/free-games",
-     "search": "https://store.epicgames.com/en-US/browse?q={q}",
-     "desc": "A free game (or two) to keep every week, plus a big PC store.",
-     "tags": [
-      "PC",
-      "Free weekly"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Free every week",
-     "init": "EG",
-     "sectionId": "games"
-    },
-    {
-     "slug": "gog",
-     "name": "GOG",
-     "home": "https://www.gog.com/",
-     "fresh": "https://www.gog.com/en/games?releaseStatuses=new-arrival",
-     "search": "https://www.gog.com/en/games?query={q}",
-     "desc": "Buy games with no DRM — download the installer and own it forever.",
-     "tags": [
-      "PC",
-      "DRM-free"
-     ],
-     "free": false,
-     "badge": "",
-     "badgeText": "DRM-free",
-     "init": "GO",
-     "sectionId": "games"
-    },
-    {
-     "slug": "poki",
-     "name": "Poki",
-     "home": "https://poki.com/",
-     "fresh": "https://poki.com/en/new",
-     "search": "https://poki.com/en/search?q={q}",
-     "desc": "Instant browser games, no downloads — puzzles, racing, two-player and .io games.",
-     "tags": [
-      "Browser",
-      "No install"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Instant play",
-     "init": "PK",
-     "sectionId": "games"
-    },
-    {
-     "slug": "crazygames",
-     "name": "CrazyGames",
-     "home": "https://www.crazygames.com/",
-     "fresh": "https://www.crazygames.com/new",
-     "search": "https://www.crazygames.com/search?q={q}",
-     "desc": "Thousands of free browser games — driving, shooting, puzzles and multiplayer, no downloads.",
-     "tags": [
-      "Browser",
-      "Free",
-      "No install"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Browser games",
-     "init": "CZ",
-     "sectionId": "games"
-    }
-   ]
-  },
-  {
-   "id": "software",
-   "title": "Apps & Software",
-   "blurb": "Find apps, free alternatives to paid software, and open-source tools.",
-   "sites": [
-    {
-     "slug": "alternativeto",
-     "name": "AlternativeTo",
-     "home": "https://alternativeto.net/",
-     "fresh": "https://alternativeto.net/browse/new/",
-     "search": "https://alternativeto.net/browse/search/?q={q}",
-     "desc": "Type any paid app — it lists the best free and open-source alternatives, ranked by real users.",
-     "tags": [
-      "Alternatives",
-      "Free"
-     ],
-     "free": true,
-     "badge": "hot",
-     "badgeText": "Free alternatives",
-     "init": "AT",
-     "sectionId": "software"
-    },
-    {
-     "slug": "github",
-     "name": "GitHub",
-     "home": "https://github.com/",
-     "fresh": "https://github.com/explore",
-     "search": "https://github.com/search?q={q}",
-     "desc": "The home of open-source software — free tools and apps for almost anything.",
-     "tags": [
-      "Open source",
-      "Free"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Open source",
-     "init": "GH",
-     "sectionId": "software"
-    },
-    {
-     "slug": "product-hunt",
-     "name": "Product Hunt",
-     "home": "https://www.producthunt.com/",
-     "fresh": "https://www.producthunt.com/leaderboard/daily",
-     "search": "https://www.producthunt.com/search?q={q}",
-     "desc": "New apps and tools launched every day — find things before everyone else does.",
-     "tags": [
-      "New apps",
-      "Tools"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "New every day",
-     "init": "PH",
-     "sectionId": "software"
-    },
-    {
-     "slug": "google-play",
-     "name": "Google Play",
-     "home": "https://play.google.com/store/apps",
-     "fresh": "https://play.google.com/store/apps/collection/topselling_new_free",
-     "search": "https://play.google.com/store/search?q={q}&c=apps",
-     "desc": "Android apps and games — ratings, reviews and safe installs from the official store.",
-     "tags": [
-      "Android",
-      "Apps"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Android apps",
-     "init": "GP",
-     "sectionId": "software"
-    },
-    {
-     "slug": "sourceforge",
-     "name": "SourceForge",
-     "home": "https://sourceforge.net/",
-     "fresh": "https://sourceforge.net/directory/",
-     "search": "https://sourceforge.net/directory/?q={q}",
-     "desc": "Long-running home of free open-source software downloads for Windows, Mac and Linux.",
-     "tags": [
-      "Open source",
-      "Downloads"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Free downloads",
-     "init": "SF",
-     "sectionId": "software"
-    },
-    {
-     "slug": "f-droid",
-     "name": "F-Droid",
-     "home": "https://f-droid.org/",
-     "fresh": "https://f-droid.org/en/packages/",
-     "search": "https://search.f-droid.org/?q={q}",
-     "desc": "A store of free, open-source Android apps — no ads, no tracking, install the APKs straight from here.",
-     "tags": [
-      "Android",
-      "Open source",
-      "Free"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Free Android apps",
-     "init": "FD",
-     "sectionId": "software"
-    },
-    {
-     "slug": "apkmirror",
-     "name": "APKMirror",
-     "home": "https://www.apkmirror.com/",
-     "fresh": "https://www.apkmirror.com/",
-     "search": "https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s={q}",
-     "desc": "Verified Android APK downloads — older versions of apps and updates before they reach the Play Store.",
-     "tags": [
-      "Android",
-      "APK",
-      "Downloads"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Safe APKs",
-     "init": "AK",
-     "sectionId": "software"
-    }
-   ]
-  },
-  {
-   "id": "news",
-   "title": "News",
-   "blurb": "Headlines and live coverage from around the world.",
-   "sites": [
-    {
-     "slug": "google-news",
-     "name": "Google News",
-     "home": "https://news.google.com/",
-     "fresh": "https://news.google.com/",
-     "search": "https://news.google.com/search?q={q}",
-     "desc": "Top stories from thousands of sources in one feed, personalised to your topics.",
-     "tags": [
-      "Headlines",
-      "All sources"
-     ],
-     "free": true,
-     "badge": "hot",
-     "badgeText": "All sources",
-     "init": "GN",
-     "sectionId": "news"
-    },
-    {
-     "slug": "bbc-news",
-     "name": "BBC News",
-     "home": "https://www.bbc.com/news",
-     "fresh": "https://www.bbc.com/news",
-     "search": "https://www.bbc.co.uk/search?q={q}",
-     "desc": "World news, explainers and live coverage from the BBC.",
-     "tags": [
-      "World",
-      "Live"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "World news",
-     "init": "BB",
-     "sectionId": "news"
-    },
-    {
-     "slug": "reuters",
-     "name": "Reuters",
-     "home": "https://www.reuters.com/",
-     "fresh": "https://www.reuters.com/world/",
-     "search": "https://www.reuters.com/search/news?query={q}",
-     "desc": "Fast, factual wire reporting — often the first source other outlets copy.",
-     "tags": [
-      "World",
-      "Business"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Wire news",
-     "init": "RE",
-     "sectionId": "news"
-    },
-    {
-     "slug": "al-jazeera",
-     "name": "Al Jazeera",
-     "home": "https://www.aljazeera.com/",
-     "fresh": "https://www.aljazeera.com/news/",
-     "search": "https://www.aljazeera.com/search?q={q}",
-     "desc": "International news with strong coverage of Asia, Africa and the Middle East.",
-     "tags": [
-      "World"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Global south",
-     "init": "AJ",
-     "sectionId": "news"
-    },
-    {
-     "slug": "ndtv",
-     "name": "NDTV",
-     "home": "https://www.ndtv.com/",
-     "fresh": "https://www.ndtv.com/",
-     "search": "https://www.google.com/search?q=site%3Andtv.com+{q}",
-     "desc": "Indian news live — politics, cricket, business and city news, with live TV streaming.",
-     "tags": [
-      "India",
-      "Live"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "India news",
-     "init": "ND",
-     "sectionId": "news"
-    },
-    {
-     "slug": "times-of-india",
-     "name": "Times of India",
-     "home": "https://timesofindia.indiatimes.com/",
-     "fresh": "https://timesofindia.indiatimes.com/",
-     "search": "https://www.google.com/search?q=site%3Atimesofindia.indiatimes.com+{q}",
-     "desc": "India's most-read English newspaper online — national news, entertainment, sports and city pages.",
-     "tags": [
-      "India",
-      "Headlines"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "India headlines",
-     "init": "TI",
-     "sectionId": "news"
-    }
-   ]
-  },
-  {
-   "id": "learn",
-   "title": "Learn & Look Up",
-   "blurb": "Courses, tutorials and straight answers — learn anything, free.",
-   "sites": [
-    {
-     "slug": "wikipedia",
-     "name": "Wikipedia",
-     "home": "https://en.wikipedia.org/",
-     "fresh": "https://en.wikipedia.org/wiki/Main_Page",
-     "search": "https://en.wikipedia.org/wiki/Special:Search?search={q}",
-     "desc": "The free encyclopedia — the fastest first answer on almost any topic.",
-     "tags": [
-      "Reference",
-      "Free"
-     ],
-     "free": true,
-     "badge": "hot",
-     "badgeText": "Any topic",
-     "init": "WK",
-     "sectionId": "learn"
-    },
-    {
-     "slug": "khan-academy",
-     "name": "Khan Academy",
-     "home": "https://www.khanacademy.org/",
-     "fresh": "https://www.khanacademy.org/",
-     "search": "https://www.khanacademy.org/search?page_search_query={q}",
-     "desc": "Free lessons in maths, science, coding and more — school to college level, with practice.",
-     "tags": [
-      "Lessons",
-      "Free"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Free lessons",
-     "init": "KA",
-     "sectionId": "learn"
-    },
-    {
-     "slug": "coursera",
-     "name": "Coursera",
-     "home": "https://www.coursera.org/",
-     "fresh": "https://www.coursera.org/courses?query=free",
-     "search": "https://www.coursera.org/search?query={q}",
-     "desc": "Courses from real universities online — many are free to audit without the certificate.",
-     "tags": [
-      "Courses",
-      "Certificates"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "University courses",
-     "init": "CO",
-     "sectionId": "learn"
-    },
-    {
-     "slug": "freecodecamp",
-     "name": "freeCodeCamp",
-     "home": "https://www.freecodecamp.org/",
-     "fresh": "https://www.freecodecamp.org/news/",
-     "search": "https://www.freecodecamp.org/news/search/?query={q}",
-     "desc": "Learn to code completely free — full courses, tutorials and certifications.",
-     "tags": [
-      "Coding",
-      "Free"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Learn coding",
-     "init": "FC",
-     "sectionId": "learn"
-    },
-    {
-     "slug": "duolingo",
-     "name": "Duolingo",
-     "home": "https://www.duolingo.com/",
-     "fresh": "https://www.duolingo.com/",
-     "search": "https://www.duolingo.com/",
-     "desc": "Learn a language in five minutes a day — Hindi, Japanese, Korean, French and 40 more, free with ads.",
-     "tags": [
-      "Languages",
-      "Free"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Languages free",
-     "init": "DU",
-     "sectionId": "learn"
-    },
-    {
-     "slug": "edx",
-     "name": "edX",
-     "home": "https://www.edx.org/",
-     "fresh": "https://www.edx.org/",
-     "search": "https://www.edx.org/search?q={q}",
-     "desc": "Free courses from Harvard, MIT and other top universities — audit most of them without paying.",
-     "tags": [
-      "Courses",
-      "University",
-      "Free"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "University courses",
-     "init": "EX",
-     "sectionId": "learn"
-    }
-   ]
-  },
-  {
-   "id": "shopping",
-   "title": "Shopping & Deals",
-   "blurb": "Compare prices and hunt deals across stores before you pay.",
-   "sites": [
-    {
-     "slug": "amazon-india",
-     "name": "Amazon India",
-     "home": "https://www.amazon.in/",
-     "fresh": "https://www.amazon.in/gp/bestsellers",
-     "search": "https://www.amazon.in/s?k={q}",
-     "desc": "India's biggest online store — check the bestsellers list for what's actually selling.",
-     "tags": [
-      "India",
-      "Everything"
-     ],
-     "free": false,
-     "badge": "hot",
-     "badgeText": "Biggest range",
-     "init": "AM",
-     "sectionId": "shopping"
-    },
-    {
-     "slug": "flipkart",
-     "name": "Flipkart",
-     "home": "https://www.flipkart.com/",
-     "fresh": "https://www.flipkart.com/offers-store",
-     "search": "https://www.flipkart.com/search?q={q}",
-     "desc": "Phones, electronics, fashion and more — often beats Amazon on Indian prices.",
-     "tags": [
-      "India",
-      "Electronics"
-     ],
-     "free": false,
-     "badge": "",
-     "badgeText": "India",
-     "init": "FK",
-     "sectionId": "shopping"
-    },
-    {
-     "slug": "google-shopping",
-     "name": "Google Shopping",
-     "home": "https://www.google.com/search?tbm=shop",
-     "fresh": "https://www.google.com/search?tbm=shop",
-     "search": "https://www.google.com/search?tbm=shop&q={q}",
-     "desc": "Compare the same product's price across many stores at once before you buy.",
-     "tags": [
-      "Compare",
-      "Prices"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Compare prices",
-     "init": "GS",
-     "sectionId": "shopping"
-    },
-    {
-     "slug": "ebay",
-     "name": "eBay",
-     "home": "https://www.ebay.com/",
-     "fresh": "https://www.ebay.com/deals",
-     "search": "https://www.ebay.com/sch/i.html?_nkw={q}",
-     "desc": "New, used and hard-to-find items from sellers worldwide, auction or buy-it-now.",
-     "tags": [
-      "Used",
-      "Auctions"
-     ],
-     "free": false,
-     "badge": "",
-     "badgeText": "Used & rare",
-     "init": "EB",
-     "sectionId": "shopping"
-    },
-    {
-     "slug": "myntra",
-     "name": "Myntra",
-     "home": "https://www.myntra.com/",
-     "fresh": "https://www.myntra.com/",
-     "search": "https://www.myntra.com/{q}",
-     "desc": "India's fashion store — clothes, shoes and accessories with frequent sales.",
-     "tags": [
-      "India",
-      "Fashion"
-     ],
-     "free": false,
-     "badge": "",
-     "badgeText": "Fashion India",
-     "init": "MY",
-     "sectionId": "shopping"
-    },
-    {
-     "slug": "meesho",
-     "name": "Meesho",
-     "home": "https://www.meesho.com/",
-     "fresh": "https://www.meesho.com/",
-     "search": "https://www.google.com/search?q=site%3Ameesho.com+{q}",
-     "desc": "Budget shopping for India — clothes, home goods and electronics at very low prices.",
-     "tags": [
-      "India",
-      "Budget",
-      "Deals"
-     ],
-     "free": false,
-     "badge": "",
-     "badgeText": "Budget India",
-     "init": "ME",
-     "sectionId": "shopping"
-    }
-   ]
-  },
-  {
-   "id": "sports",
-   "title": "Sports & Cricket",
-   "blurb": "Live scores, ball-by-ball commentary, highlights and sports news — cricket first, then everything else.",
-   "sites": [
-    {
-     "slug": "cricbuzz",
-     "name": "Cricbuzz",
-     "home": "https://www.cricbuzz.com/",
-     "fresh": "https://www.cricbuzz.com/cricket-match/live-scores",
-     "search": "https://www.google.com/search?q=site%3Acricbuzz.com+{q}",
-     "desc": "Live cricket scores, ball-by-ball commentary, schedules and news — the fastest way to follow any match.",
-     "tags": [
-      "Cricket",
-      "Live scores",
-      "Commentary"
-     ],
-     "free": true,
-     "badge": "hot",
-     "badgeText": "Live scores",
-     "init": "CB",
-     "sectionId": "sports"
-    },
-    {
-     "slug": "espncricinfo",
-     "name": "ESPNcricinfo",
-     "home": "https://www.espncricinfo.com/",
-     "fresh": "https://www.espncricinfo.com/live-cricket-score",
-     "search": "https://www.google.com/search?q=site%3Aespncricinfo.com+{q}",
-     "desc": "Cricket scores, stats, records and long-form writing — the deepest cricket archive anywhere.",
-     "tags": [
-      "Cricket",
-      "Stats",
-      "Scores"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Cricket depth",
-     "init": "EC",
-     "sectionId": "sports"
-    },
-    {
-     "slug": "espn",
-     "name": "ESPN",
-     "home": "https://www.espn.com/",
-     "fresh": "https://www.espn.com/",
-     "search": "https://www.google.com/search?q=site%3Aespn.com+{q}",
-     "desc": "Scores and news for football, F1, NBA, tennis and more from around the world.",
-     "tags": [
-      "Football",
-      "F1",
-      "All sports"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "All sports",
-     "init": "ES",
-     "sectionId": "sports"
-    },
-    {
-     "slug": "bbc-sport",
-     "name": "BBC Sport",
-     "home": "https://www.bbc.com/sport",
-     "fresh": "https://www.bbc.com/sport",
-     "search": "https://www.google.com/search?q=site%3Abbc.com%2Fsport+{q}",
-     "desc": "Football, cricket, F1 and more — live text commentary and clean, fast score pages.",
-     "tags": [
-      "Football",
-      "Cricket",
-      "Live"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Sport news",
-     "init": "BS",
-     "sectionId": "sports"
-    }
-   ]
-  },
-  {
-   "id": "food",
-   "title": "Food & Recipes",
-   "blurb": "Order in, or cook it yourself — delivery apps and recipe libraries.",
-   "sites": [
-    {
-     "slug": "swiggy",
-     "name": "Swiggy",
-     "home": "https://www.swiggy.com/",
-     "fresh": "https://www.swiggy.com/",
-     "search": "https://www.google.com/search?q=site%3Aswiggy.com+{q}",
-     "desc": "Order food from restaurants near you across India, plus groceries on Instamart.",
-     "tags": [
-      "Delivery",
-      "India",
-      "Food"
-     ],
-     "free": false,
-     "badge": "hot",
-     "badgeText": "Order food",
-     "init": "SW",
-     "sectionId": "food"
-    },
-    {
-     "slug": "zomato",
-     "name": "Zomato",
-     "home": "https://www.zomato.com/",
-     "fresh": "https://www.zomato.com/",
-     "search": "https://www.google.com/search?q=site%3Azomato.com+{q}",
-     "desc": "Food delivery and restaurant reviews — menus, ratings and photos before you order.",
-     "tags": [
-      "Delivery",
-      "India",
-      "Reviews"
-     ],
-     "free": false,
-     "badge": "",
-     "badgeText": "Order + reviews",
-     "init": "ZO",
-     "sectionId": "food"
-    },
-    {
-     "slug": "allrecipes",
-     "name": "Allrecipes",
-     "home": "https://www.allrecipes.com/",
-     "fresh": "https://www.allrecipes.com/",
-     "search": "https://www.allrecipes.com/search?q={q}",
-     "desc": "Millions of home-cook recipes with ratings — search by ingredient and make it yourself.",
-     "tags": [
-      "Recipes",
-      "Cooking",
-      "Free"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Recipes",
-     "init": "AR",
-     "sectionId": "food"
-    }
-   ]
-  },
-  {
-   "id": "travel",
-   "title": "Travel",
-   "blurb": "Flights, hotels and trip planning — compare before you book.",
-   "sites": [
-    {
-     "slug": "skyscanner",
-     "name": "Skyscanner",
-     "home": "https://www.skyscanner.com/",
-     "fresh": "https://www.skyscanner.com/",
-     "search": "https://www.google.com/search?q=site%3Askyscanner.com+{q}",
-     "desc": "Compare flight prices across airlines and sites to find the cheapest dates to fly.",
-     "tags": [
-      "Flights",
-      "Compare",
-      "Deals"
-     ],
-     "free": true,
-     "badge": "hot",
-     "badgeText": "Cheapest flights",
-     "init": "SK",
-     "sectionId": "travel"
-    },
-    {
-     "slug": "makemytrip",
-     "name": "MakeMyTrip",
-     "home": "https://www.makemytrip.com/",
-     "fresh": "https://www.makemytrip.com/",
-     "search": "https://www.google.com/search?q=site%3Amakemytrip.com+{q}",
-     "desc": "Flights, hotels, trains and holiday packages for India and abroad.",
-     "tags": [
-      "Flights",
-      "Hotels",
-      "India"
-     ],
-     "free": false,
-     "badge": "",
-     "badgeText": "India travel",
-     "init": "MM",
-     "sectionId": "travel"
-    },
-    {
-     "slug": "booking-com",
-     "name": "Booking.com",
-     "home": "https://www.booking.com/",
-     "fresh": "https://www.booking.com/",
-     "search": "https://www.google.com/search?q=site%3Abooking.com+{q}",
-     "desc": "Hotels, apartments and stays worldwide with reviews and free cancellation on many rooms.",
-     "tags": [
-      "Hotels",
-      "Stays",
-      "Worldwide"
-     ],
-     "free": false,
-     "badge": "",
-     "badgeText": "Hotels",
-     "init": "BK",
-     "sectionId": "travel"
-    }
-   ]
-  },
-  {
-   "id": "jobs",
-   "title": "Jobs & Money",
-   "blurb": "Find work, track markets and grow your money.",
-   "sites": [
-    {
-     "slug": "naukri",
-     "name": "Naukri",
-     "home": "https://www.naukri.com/",
-     "fresh": "https://www.naukri.com/",
-     "search": "https://www.google.com/search?q=site%3Anaukri.com+{q}",
-     "desc": "India's biggest job board — search jobs by skill and city, and upload your resume.",
-     "tags": [
-      "Jobs",
-      "India",
-      "Careers"
-     ],
-     "free": true,
-     "badge": "hot",
-     "badgeText": "Jobs in India",
-     "init": "NK",
-     "sectionId": "jobs"
-    },
-    {
-     "slug": "indeed",
-     "name": "Indeed",
-     "home": "https://www.indeed.com/",
-     "fresh": "https://www.indeed.com/",
-     "search": "https://www.google.com/search?q=site%3Aindeed.com+{q}",
-     "desc": "Job search across companies worldwide — filters for remote, salary and experience.",
-     "tags": [
-      "Jobs",
-      "Worldwide",
-      "Remote"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Jobs worldwide",
-     "init": "IN",
-     "sectionId": "jobs"
-    },
-    {
-     "slug": "linkedin-jobs",
-     "name": "LinkedIn Jobs",
-     "home": "https://www.linkedin.com/jobs/",
-     "fresh": "https://www.linkedin.com/jobs/",
-     "search": "https://www.google.com/search?q=site%3Alinkedin.com%2Fjobs+{q}",
-     "desc": "Jobs posted on LinkedIn — apply with your profile and see who in your network works there.",
-     "tags": [
-      "Jobs",
-      "Professional",
-      "Networking"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Professional jobs",
-     "init": "LI",
-     "sectionId": "jobs"
-    },
-    {
-     "slug": "moneycontrol",
-     "name": "Moneycontrol",
-     "home": "https://www.moneycontrol.com/",
-     "fresh": "https://www.moneycontrol.com/",
-     "search": "https://www.google.com/search?q=site%3Amoneycontrol.com+{q}",
-     "desc": "Indian stock markets live — NSE, BSE, mutual funds, and business news as it happens.",
-     "tags": [
-      "Stocks",
-      "India",
-      "Markets"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Markets live",
-     "init": "MC",
-     "sectionId": "jobs"
-    },
-    {
-     "slug": "groww",
-     "name": "Groww",
-     "home": "https://groww.in/",
-     "fresh": "https://groww.in/",
-     "search": "https://www.google.com/search?q=site%3Agroww.in+{q}",
-     "desc": "Invest in stocks and mutual funds from your phone — simple charts and zero-commission mutual funds.",
-     "tags": [
-      "Investing",
-      "Stocks",
-      "Mutual funds"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Invest",
-     "init": "GW",
-     "sectionId": "jobs"
-    }
-   ]
-  },
-  {
-   "id": "images",
-   "title": "Wallpapers & Images",
-   "blurb": "Free photos and wallpapers for your phone and desktop — high quality, free to use.",
-   "sites": [
-    {
-     "slug": "unsplash",
-     "name": "Unsplash",
-     "home": "https://unsplash.com/",
-     "fresh": "https://unsplash.com/t/wallpapers",
-     "search": "https://unsplash.com/s/photos/{q}",
-     "desc": "Beautiful free photos and wallpapers from photographers worldwide — download full size, no catch.",
-     "tags": [
-      "Photos",
-      "Wallpapers",
-      "Free"
-     ],
-     "free": true,
-     "badge": "hot",
-     "badgeText": "Free photos",
-     "init": "UN",
-     "sectionId": "images"
-    },
-    {
-     "slug": "pexels",
-     "name": "Pexels",
-     "home": "https://www.pexels.com/",
-     "fresh": "https://www.pexels.com/",
-     "search": "https://www.pexels.com/search/{q}/",
-     "desc": "Free stock photos and videos for wallpapers, projects and videos — no attribution needed.",
-     "tags": [
-      "Photos",
-      "Videos",
-      "Free"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Photos + videos",
-     "init": "PE",
-     "sectionId": "images"
-    },
-    {
-     "slug": "pixabay",
-     "name": "Pixabay",
-     "home": "https://pixabay.com/",
-     "fresh": "https://pixabay.com/",
-     "search": "https://pixabay.com/images/search/{q}/",
-     "desc": "Free photos, illustrations, vectors and music — a huge library for any project.",
-     "tags": [
-      "Photos",
-      "Illustrations",
-      "Free"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Photos & art",
-     "init": "PX",
-     "sectionId": "images"
-    },
-    {
-     "slug": "pinterest",
-     "name": "Pinterest",
-     "home": "https://www.pinterest.com/",
-     "fresh": "https://www.pinterest.com/",
-     "search": "https://www.pinterest.com/search/pins/?q={q}",
-     "desc": "Endless images and ideas — wallpapers, art, outfits, recipes and everything visual.",
-     "tags": [
-      "Images",
-      "Ideas",
-      "Wallpapers"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Ideas & images",
-     "init": "PN",
-     "sectionId": "images"
-    }
-   ]
-  },
-  {
-   "id": "downloads",
-   "title": "Free Downloads",
-   "blurb": "Unofficial and torrent sources people actually use — movies, shows, games, books and anime. These sites are not licensed, they can be blocked by your provider, and files can carry malware: use an ad-blocker, stick to well-known uploaders, and scan everything you download.",
-   "sites": [
-    {
-     "slug": "1337x",
-     "name": "1337x",
-     "home": "https://1337x.to/",
-     "fresh": "https://1337x.to/",
-     "search": "https://www.google.com/search?q=site%3A1337x.to+{q}",
-     "desc": "The biggest general torrent index — movies, TV, games, software, music and books from named uploaders. Unofficial; use the official 1337x.to address only, copies are full of malware.",
-     "tags": [
-      "Torrents",
-      "Movies",
-      "Games",
-      "Unofficial"
-     ],
-     "free": true,
-     "badge": "hot",
-     "badgeText": "All torrents",
-     "init": "13",
-     "sectionId": "downloads"
-    },
-    {
-     "slug": "fitgirl-repacks",
-     "name": "FitGirl Repacks",
-     "home": "https://fitgirl-repacks.site/",
-     "fresh": "https://fitgirl-repacks.site/",
-     "search": "https://www.google.com/search?q=site%3Afitgirl-repacks.site+{q}",
-     "desc": "Famous compressed PC game repacks — much smaller downloads than the originals. Only fitgirl-repacks.site is real; every look-alike domain is a malware trap.",
-     "tags": [
-      "Games",
-      "PC",
-      "Repacks",
-      "Unofficial"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "PC games, small size",
-     "init": "FG",
-     "sectionId": "downloads"
-    },
-    {
-     "slug": "anna-s-archive",
-     "name": "Anna's Archive",
-     "home": "https://annas-archive.org/",
-     "fresh": "https://annas-archive.org/",
-     "search": "https://www.google.com/search?q=site%3Aannas-archive.org+{q}",
-     "desc": "A search engine over the big shadow libraries — millions of books, textbooks and papers free to download. Unofficial and blocked in some countries.",
-     "tags": [
-      "Books",
-      "Textbooks",
-      "Papers",
-      "Unofficial"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Every book",
-     "init": "AA",
-     "sectionId": "downloads"
-    },
-    {
-     "slug": "nyaa",
-     "name": "Nyaa",
-     "home": "https://nyaa.si/",
-     "fresh": "https://nyaa.si/",
-     "search": "https://www.google.com/search?q=site%3Anyaa.si+{q}",
-     "desc": "The main torrent index for anime — subbed and dubbed episodes, season batches, manga and Japanese music, with no ads on the site itself.",
-     "tags": [
-      "Anime",
-      "Torrents",
-      "Subbed",
-      "Unofficial"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Anime torrents",
-     "init": "NY",
-     "sectionId": "downloads"
-    },
-    {
-     "slug": "yts",
-     "name": "YTS",
-     "home": "https://yts.bz/",
-     "fresh": "https://yts.bz/",
-     "search": "https://www.google.com/search?q=site%3Ayts.bz+{q}",
-     "desc": "Movie torrents known for small file sizes and clean pages — 720p, 1080p and 4K rips of films only. Unofficial.",
-     "tags": [
-      "Movies",
-      "Torrents",
-      "Small files",
-      "Unofficial"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Movie torrents",
-     "init": "YT",
-     "sectionId": "downloads"
-    }
-   ]
-  },
-  {
-   "id": "adult",
-   "title": "Adults Only",
-   "blurb": "18+ only — one corner of the hub, not the whole thing. Porn tubes, hentai, adult manga, JAV, live cams, AI girlfriends and stories.",
-   "sites": [
-    {
-     "slug": "pornhub",
-     "name": "Pornhub",
-     "home": "https://www.pornhub.com/",
-     "fresh": "https://www.pornhub.com/video?o=cm",
-     "search": "https://www.pornhub.com/video/search?search={q}",
-     "desc": "The biggest adult tube — amateurs, studios, VR and every category there is.",
-     "tags": [
-      "Video tube",
-      "Amateur",
-      "VR"
-     ],
-     "free": true,
-     "badge": "hot",
-     "badgeText": "Most used",
-     "init": "PH",
-     "sectionId": "adult"
-    },
-    {
-     "slug": "xhamster",
-     "name": "xHamster",
-     "home": "https://xhamster.com/",
-     "fresh": "https://xhamster.com/newest",
-     "search": "https://xhamster.com/search/{q}",
-     "desc": "Massive free adult library with strong amateur and homemade sections.",
-     "tags": [
-      "Video tube",
-      "Amateur",
-      "Homemade"
-     ],
-     "free": true,
-     "badge": "hot",
-     "badgeText": "Huge library",
-     "init": "xH",
-     "sectionId": "adult"
-    },
-    {
-     "slug": "xvideos",
-     "name": "XVideos",
-     "home": "https://www.xvideos.com/",
-     "fresh": "https://www.xvideos.com/newest",
-     "search": "https://www.xvideos.com/?k={q}",
-     "desc": "One of the largest adult collections anywhere — loads fast, endless categories.",
-     "tags": [
-      "Video tube",
-      "All categories"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Fast & simple",
-     "init": "XV",
-     "sectionId": "adult"
-    },
-    {
-     "slug": "xnxx",
-     "name": "XNXX",
-     "home": "https://www.xnxx.com/",
-     "fresh": "https://www.xnxx.com/",
-     "search": "https://www.xnxx.com/search/{q}",
-     "desc": "XVideos' sister tube — different uploads, worth checking both.",
-     "tags": [
-      "Video tube",
-      "All categories"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "",
-     "init": "XN",
-     "sectionId": "adult"
-    },
-    {
-     "slug": "eporner",
-     "name": "Eporner",
-     "home": "https://www.eporner.com/",
-     "fresh": "https://www.eporner.com/latest-updates/",
-     "search": "https://www.eporner.com/search/{q}/",
-     "desc": "Best adult pick when quality matters — lots of full HD and 4K scenes, including a JAV section.",
-     "tags": [
-      "Video tube",
-      "HD",
-      "4K"
-     ],
-     "free": true,
-     "badge": "new",
-     "badgeText": "HD / 4K",
-     "init": "EP",
-     "sectionId": "adult"
-    },
-    {
-     "slug": "youporn",
-     "name": "YouPorn",
-     "home": "https://www.youporn.com/",
-     "fresh": "https://www.youporn.com/browse/time/",
-     "search": "https://www.youporn.com/search/?query={q}",
-     "desc": "Clean, simple adult tube with strong studio content and easy browsing.",
-     "tags": [
-      "Video tube",
-      "Studio"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "",
-     "init": "YP",
-     "sectionId": "adult"
-    },
-    {
-     "slug": "spankbang",
-     "name": "SpankBang",
-     "home": "https://spankbang.com/",
-     "fresh": "https://spankbang.com/new_videos/",
-     "search": "https://spankbang.com/s/{q}/",
-     "desc": "Fast, light adult site that just plays — good on slow connections.",
-     "tags": [
-      "Video tube",
-      "Fast"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "No fuss",
-     "init": "SB",
-     "sectionId": "adult"
-    },
-    {
-     "slug": "redtube",
-     "name": "RedTube",
-     "home": "https://www.redtube.com/",
-     "fresh": "https://www.redtube.com/newest",
-     "search": "https://www.redtube.com/?search={q}",
-     "desc": "Long-running adult tube with tidy categories and trending charts.",
-     "tags": [
-      "Video tube",
-      "Trending"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "",
-     "init": "RT",
-     "sectionId": "adult"
-    },
-    {
-     "slug": "hanime-tv",
-     "name": "Hanime.tv",
-     "home": "https://hanime.tv/",
-     "fresh": "https://hanime.tv/browse",
-     "search": "https://hanime.tv/search?query={q}",
-     "desc": "The #1 hentai streaming site — full episodes, English subs, up to 1080p, free with no account.",
-     "tags": [
-      "Hentai video",
-      "Subbed",
-      "1080p"
-     ],
-     "free": true,
-     "badge": "hot",
-     "badgeText": "Top hentai",
-     "init": "HA",
-     "sectionId": "adult"
-    },
-    {
-     "slug": "hentaiera",
-     "name": "HentaiEra",
-     "home": "https://hentaiera.com/",
-     "fresh": "https://hentaiera.com/category/uncensored/",
-     "search": "https://hentaiera.com/search/?q={q}",
-     "desc": "Large hentai video library with genres and uncensored picks.",
-     "tags": [
-      "Hentai video",
-      "Uncensored"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "",
-     "init": "HE",
-     "sectionId": "adult"
-    },
-    {
-     "slug": "hentaicity",
-     "name": "HentaiCity",
-     "home": "https://hentaicity.com/",
-     "fresh": "https://hentaicity.com/latest/",
-     "search": "https://hentaicity.com/?s={q}",
-     "desc": "Hentai streaming with a big back-catalogue of series and episodes.",
-     "tags": [
-      "Hentai video",
-      "Series"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "",
-     "init": "HC",
-     "sectionId": "adult"
-    },
-    {
-     "slug": "nhentai",
-     "name": "nhentai",
-     "home": "https://nhentai.net/",
-     "fresh": "https://nhentai.net/search/?q=english",
-     "search": "https://nhentai.net/search/?q={q}",
-     "desc": "The home of doujinshi — search by tag to find exactly your type.",
-     "tags": [
-      "Adult manga",
-      "Doujinshi",
-      "Tags"
-     ],
-     "free": true,
-     "badge": "hot",
-     "badgeText": "Doujin home",
-     "init": "NH",
-     "sectionId": "adult"
-    },
-    {
-     "slug": "hentaifox",
-     "name": "HentaiFox",
-     "home": "https://hentaifox.com/",
-     "fresh": "https://hentaifox.com/latest/",
-     "search": "https://hentaifox.com/search/?q={q}",
-     "desc": "Fast image-gallery style hentai manga — quick reads, huge archive.",
-     "tags": [
-      "Adult manga",
-      "Galleries"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Galleries",
-     "init": "HF",
-     "sectionId": "adult"
-    },
-    {
-     "slug": "jav-guru",
-     "name": "JAV Guru",
-     "home": "https://jav.guru/",
-     "fresh": "https://jav.guru/category/english-subbed/",
-     "search": "https://jav.guru/?s={q}",
-     "desc": "JAV streaming with a big English-subtitled section — start there if subs matter.",
-     "tags": [
-      "JAV",
-      "Subbed",
-      "Streaming"
-     ],
-     "free": true,
-     "badge": "hot",
-     "badgeText": "English subs",
-     "init": "JG",
-     "sectionId": "adult"
-    },
-    {
-     "slug": "chaturbate",
-     "name": "Chaturbate",
-     "home": "https://chaturbate.com/",
-     "fresh": "https://chaturbate.com/",
-     "search": "https://www.google.com/search?q=site%3Achaturbate.com+{q}",
-     "desc": "The biggest live cam site — thousands of rooms live right now, free to watch.",
-     "tags": [
-      "Live cams",
-      "Free to watch"
-     ],
-     "free": true,
-     "badge": "hot",
-     "badgeText": "Live cams",
-     "init": "CB",
-     "sectionId": "adult"
-    },
-    {
-     "slug": "stripchat",
-     "name": "Stripchat",
-     "home": "https://stripchat.com/",
-     "fresh": "https://stripchat.com/",
-     "search": "https://www.google.com/search?q=site%3Astripchat.com+{q}",
-     "desc": "Live cams with easy category browsing — couples, solo, and more, free to watch.",
-     "tags": [
-      "Live cams",
-      "Categories"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Live cams",
-     "init": "ST",
-     "sectionId": "adult"
-    },
-    {
-     "slug": "literotica",
-     "name": "Literotica",
-     "home": "https://www.literotica.com/",
-     "fresh": "https://www.literotica.com/stories/new_submissions.php",
-     "search": "https://search.literotica.com/search?q={q}",
-     "desc": "The classic erotic story library — every category, for when you want to read instead of watch.",
-     "tags": [
-      "Stories",
-      "Read"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Stories",
-     "init": "LI",
-     "sectionId": "adult"
-    },
-    {
-     "slug": "scrolller",
-     "name": "Scrolller",
-     "home": "https://scrolller.com/",
-     "fresh": "https://scrolller.com/",
-     "search": "https://www.google.com/search?q=site%3Ascrolller.com+{q}",
-     "desc": "Endless full-screen scrolling of photos and GIFs — the laziest way to discover new stuff.",
-     "tags": [
-      "Photos",
-      "GIFs",
-      "Scroll"
-     ],
-     "free": true,
-     "badge": "new",
-     "badgeText": "Endless scroll",
-     "init": "SC",
-     "sectionId": "adult"
-    },
-    {
-     "slug": "sex-com-gifs",
-     "name": "Sex.com — GIFs",
-     "home": "https://www.sex.com/",
-     "fresh": "https://www.sex.com/gifs/",
-     "search": "https://www.sex.com/search/videos?query={q}",
-     "desc": "Short looping adult GIFs — quick hits when you don't want a full video.",
-     "tags": [
-      "GIFs",
-      "Short"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "GIFs",
-     "init": "SX",
-     "sectionId": "adult"
-    },
-    {
-     "slug": "candy-ai",
-     "name": "Candy AI",
-     "home": "https://candy.ai/",
-     "fresh": "https://candy.ai/",
-     "search": "https://www.google.com/search?q=site%3Acandy.ai+{q}",
-     "desc": "Create your own AI girlfriend and chat live — text, voice notes and photos; free to start, paid plans unlock more.",
-     "tags": [
-      "AI girlfriend",
-      "Live chat",
-      "Voice"
-     ],
-     "free": true,
-     "badge": "hot",
-     "badgeText": "AI girlfriend",
-     "init": "CA",
-     "sectionId": "adult"
-    },
-    {
-     "slug": "crushon-ai",
-     "name": "CrushOn AI",
-     "home": "https://crushon.ai/",
-     "fresh": "https://crushon.ai/",
-     "search": "https://www.google.com/search?q=site%3Acrushon.ai+{q}",
-     "desc": "Unfiltered live chat with thousands of AI female characters — free messages included every month.",
-     "tags": [
-      "AI girlfriend",
-      "Live chat",
-      "Characters"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "AI characters",
-     "init": "CU",
-     "sectionId": "adult"
-    },
-    {
-     "slug": "dreamgf",
-     "name": "DreamGF",
-     "home": "https://dreamgf.ai/",
-     "fresh": "https://dreamgf.ai/",
-     "search": "https://www.google.com/search?q=site%3Adreamgf.ai+{q}",
-     "desc": "Build a virtual girlfriend — choose her look and personality, then chat with her live; free to try.",
-     "tags": [
-      "AI girlfriend",
-      "Live chat"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Build your own",
-     "init": "DG",
-     "sectionId": "adult"
-    },
-    {
-     "slug": "spicychat-ai",
-     "name": "SpicyChat AI",
-     "home": "https://spicychat.ai/",
-     "fresh": "https://spicychat.ai/",
-     "search": "https://www.google.com/search?q=site%3Aspicychat.ai+{q}",
-     "desc": "Adult AI chatbots with no filter — pick a character or make your own and chat live, free to start.",
-     "tags": [
-      "AI characters",
-      "Live chat",
-      "Adult"
-     ],
-     "free": true,
-     "badge": "new",
-     "badgeText": "No filter",
-     "init": "SY",
-     "sectionId": "adult"
-    },
-    {
-     "slug": "janitor-ai",
-     "name": "Janitor AI",
-     "home": "https://janitorai.com/",
-     "fresh": "https://janitorai.com/",
-     "search": "https://www.google.com/search?q=site%3Ajanitorai.com+{q}",
-     "desc": "A huge library of AI characters to chat with live, including adult ones — free to start chatting.",
-     "tags": [
-      "AI characters",
-      "Live chat"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Character library",
-     "init": "JA",
-     "sectionId": "adult"
-    },
-    {
-     "slug": "brazzers",
-     "name": "Brazzers",
-     "home": "https://www.brazzers.com/",
-     "fresh": "https://www.brazzers.com/",
-     "search": "https://www.google.com/search?q=site%3Abrazzers.com+{q}",
-     "desc": "The big premium studio network — high-budget scenes with the most famous performers. Paid subscription, free previews only.",
-     "tags": [
-      "Video",
-      "Studio",
-      "Premium",
-      "Paid"
-     ],
-     "free": false,
-     "badge": "",
-     "badgeText": "Premium studio",
-     "init": "BZ",
-     "sectionId": "adult"
-    },
-    {
-     "slug": "livejasmin",
-     "name": "LiveJasmin",
-     "home": "https://www.livejasmin.com/",
-     "fresh": "https://www.livejasmin.com/",
-     "search": "https://www.google.com/search?q=site%3Alivejasmin.com+{q}",
-     "desc": "Premium live cam site — polished HD rooms and private shows; free to browse, credits for privates.",
-     "tags": [
-      "Live cams",
-      "Premium"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Premium cams",
-     "init": "LJ",
-     "sectionId": "adult"
-    },
-    {
-     "slug": "myfreecams",
-     "name": "MyFreeCams",
-     "home": "https://www.myfreecams.com/",
-     "fresh": "https://www.myfreecams.com/",
-     "search": "https://www.google.com/search?q=site%3Amyfreecams.com+{q}",
-     "desc": "One of the original live cam communities — thousands of rooms live at any time, free to watch.",
-     "tags": [
-      "Live cams",
-      "Free to watch"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Classic cams",
-     "init": "MF",
-     "sectionId": "adult"
-    },
-    {
-     "slug": "e-hentai",
-     "name": "E-Hentai",
-     "home": "https://e-hentai.org/",
-     "fresh": "https://e-hentai.org/",
-     "search": "https://www.google.com/search?q=site%3Ae-hentai.org+{q}",
-     "desc": "The giant hentai gallery archive — over a million doujinshi, manga and CG galleries with deep tag search.",
-     "tags": [
-      "Adult manga",
-      "Doujinshi",
-      "Galleries",
-      "Tags"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Million galleries",
-     "init": "EH",
-     "sectionId": "adult"
-    },
-    {
-     "slug": "hitomi-la",
-     "name": "Hitomi.la",
-     "home": "https://hitomi.la/",
-     "fresh": "https://hitomi.la/",
-     "search": "https://www.google.com/search?q=site%3Ahitomi.la+{q}",
-     "desc": "Fast, clean doujinshi and hentai manga reader — tag by language, artist or series, almost no ads.",
-     "tags": [
-      "Adult manga",
-      "Doujinshi",
-      "Reader"
-     ],
-     "free": true,
-     "badge": "",
-     "badgeText": "Clean reader",
-     "init": "HT",
-     "sectionId": "adult"
-    }
-   ]
-  }
- ],
- "groups": {
-  "adult": [
-   {
-    "title": "🎥 Porn Videos",
-    "names": [
-     "Pornhub",
-     "xHamster",
-     "XVideos",
-     "XNXX",
-     "Eporner",
-     "YouPorn",
-     "SpankBang",
-     "RedTube",
-     "Brazzers"
-    ]
-   },
-   {
-    "title": "🎌 Hentai Video",
-    "names": [
-     "Hanime.tv",
-     "HentaiEra",
-     "HentaiCity"
-    ]
-   },
-   {
-    "title": "📕 Hentai & Adult Manga — All Languages",
-    "names": [
-     "nhentai",
-     "HentaiFox",
-     "E-Hentai",
-     "Hitomi.la"
-    ]
-   },
-   {
-    "title": "🇯🇵 JAV",
-    "names": [
-     "JAV Guru"
-    ]
-   },
-   {
-    "title": "📹 Live Cams",
-    "names": [
-     "Chaturbate",
-     "Stripchat",
-     "LiveJasmin",
-     "MyFreeCams"
-    ]
-   },
-   {
-    "title": "🤖 AI Girlfriends — Live Female AI",
-    "names": [
-     "Candy AI",
-     "CrushOn AI",
-     "DreamGF",
-     "SpicyChat AI",
-     "Janitor AI"
-    ]
-   },
-   {
-    "title": "📖 Stories, Photos & GIFs",
-    "names": [
-     "Literotica",
-     "Scrolller",
-     "Sex.com — GIFs"
-    ]
-   }
   ],
-  "novels": [
-   {
-    "title": "Webnovels",
-    "names": [
-     "Royal Road",
-     "Scribble Hub",
-     "Webnovel",
-     "Wuxiaworld",
-     "NovelUpdates"
+  "groups": {
+    "adult": [
+      {
+        "title": "🎥 Porn Videos",
+        "names": [
+          "Pornhub",
+          "xHamster",
+          "XVideos",
+          "XNXX",
+          "Eporner",
+          "YouPorn",
+          "SpankBang",
+          "RedTube",
+          "Brazzers"
+        ]
+      },
+      {
+        "title": "🎌 Hentai Video",
+        "names": [
+          "Hanime.tv",
+          "HentaiEra",
+          "HentaiCity"
+        ]
+      },
+      {
+        "title": "📕 Hentai & Adult Manga — All Languages",
+        "names": [
+          "nhentai",
+          "HentaiFox",
+          "E-Hentai",
+          "Hitomi.la"
+        ]
+      },
+      {
+        "title": "🇯🇵 JAV",
+        "names": [
+          "JAV Guru"
+        ]
+      },
+      {
+        "title": "📹 Live Cams",
+        "names": [
+          "Chaturbate",
+          "Stripchat",
+          "LiveJasmin",
+          "MyFreeCams"
+        ]
+      },
+      {
+        "title": "🤖 AI Girlfriends — Live Female AI",
+        "names": [
+          "Candy AI",
+          "CrushOn AI",
+          "DreamGF",
+          "SpicyChat AI",
+          "Janitor AI"
+        ]
+      },
+      {
+        "title": "📖 Stories, Photos & GIFs",
+        "names": [
+          "Literotica",
+          "Scrolller",
+          "Sex.com — GIFs"
+        ]
+      }
+    ],
+    "novels": [
+      {
+        "title": "Webnovels",
+        "names": [
+          "Royal Road",
+          "Scribble Hub",
+          "Webnovel",
+          "Wuxiaworld",
+          "NovelUpdates"
+        ]
+      },
+      {
+        "title": "Light Novels",
+        "names": [
+          "Webnovel",
+          "Wuxiaworld",
+          "NovelUpdates"
+        ]
+      },
+      {
+        "title": "Fanfiction",
+        "names": [
+          "Wattpad",
+          "Archive of Our Own",
+          "FanFiction.net"
+        ]
+      },
+      {
+        "title": "Audiobooks",
+        "names": [
+          "Audible",
+          "LibriVox"
+        ]
+      }
     ]
-   },
-   {
-    "title": "Light Novels",
-    "names": [
-     "Webnovel",
-     "Wuxiaworld",
-     "NovelUpdates"
-    ]
-   },
-   {
-    "title": "Fanfiction",
-    "names": [
-     "Wattpad",
-     "Archive of Our Own",
-     "FanFiction.net"
-    ]
-   },
-   {
-    "title": "Audiobooks",
-    "names": [
-     "Audible",
-     "LibriVox"
-    ]
-   }
-  ]
- },
- "totalSites": 147
+  },
+  "totalSites": 147
 }

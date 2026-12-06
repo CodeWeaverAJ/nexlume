@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useLang } from "./LangProvider";
 import { getBookmarks, toggleBookmark, recordClick } from "../lib/store";
 import { StarIcon, StarFilled, ExternalIcon } from "./Icons";
+import { SiteLogo, clampWords } from "./SiteLogo";
 
 export type SiteLite = {
   slug: string; name: string; home: string; desc: string; tags: string[];
@@ -18,7 +19,7 @@ export function SiteCard({ site }: { site: SiteLite }) {
     <article className="card group flex flex-col gap-2 p-4">
       <div className="flex items-start justify-between gap-2">
         <Link href={`/website/${site.slug}`} className="flex items-center gap-3 min-w-0">
-          <span className="tile" aria-hidden="true">{site.init}</span>
+          <SiteLogo name={site.name} home={site.home} />
           <span className="min-w-0">
             <span className="block truncate font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">{site.name}</span>
             <span className="block text-xs text-[var(--muted)]">{site.badgeText || (site.free ? t("free") : t("paid"))}</span>
@@ -34,7 +35,7 @@ export function SiteCard({ site }: { site: SiteLite }) {
           {saved ? <StarFilled size={18} /> : <StarIcon size={18} />}
         </button>
       </div>
-      <p className="line-clamp-2 text-sm text-[var(--muted)]">{site.desc}</p>
+      <p className="break-words text-sm leading-snug text-[var(--muted)]">{clampWords(site.desc, 110)}</p>
       <div className="mt-auto flex items-center justify-between gap-2 pt-1">
         <span className={`pill ${site.free ? "pill-free" : "pill-paid"}`}>{site.free ? t("free") : t("paid")}</span>
         <a href={site.home} target="_blank" rel="noopener noreferrer" onClick={() => recordClick(site.slug)}

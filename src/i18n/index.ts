@@ -23,7 +23,7 @@ export type DictKey =
 const en: Record<DictKey, string> = {
   discover: "Discover", categories: "Categories", aiTools: "AI Tools", trending: "Trending",
   bookmarks: "Bookmarks", nyra: "NYRA", profile: "Profile", home: "Home", ludo: "Ludo",
-  searchPlaceholder: "Search 147 websites — try “free coding websites”…",
+  searchPlaceholder: "Search 147 websites…",
   search: "Search", popular: "Popular", heroTitle: "EXPLORE BEYOND LIMITS",
   heroSubtitle: "147 hand-picked websites, one search away. Movies, AI tools, novels, manga, music and more.",
   meetNyra: "Meet NYRA", featured: "Featured Websites", discoverAi: "Discover AI",

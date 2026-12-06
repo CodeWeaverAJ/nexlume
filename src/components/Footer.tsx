@@ -1,14 +1,15 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { useLang, LANGS } from "./LangProvider";
+import { useLang } from "./LangProvider";
 import { ChatIcon, XIcon, LockIcon } from "./Icons";
 
 export function Footer() {
-  const { t, lang, setLangCode } = useLang();
+  const { t } = useLang();
   const [contactOpen, setContactOpen] = useState(false);
   return (
-    <footer className="mt-16 border-t border-[var(--border)] bg-[var(--surface)]">
+    // Bottom padding on phones so the fixed mobile nav never covers the links.
+    <footer className="mt-16 border-t border-[var(--border)] bg-[var(--surface)] pb-24 md:pb-0">
       <div className="mx-auto max-w-7xl px-4 py-10">
         <div className="grid gap-8 md:grid-cols-3">
           {/* Talk to NYRA card — CSS orb graphic, not a stock photo */}
@@ -31,13 +32,7 @@ export function Footer() {
             <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-red-500/50 px-2.5 py-1 text-xs font-semibold text-red-400">
               <LockIcon size={13} /> 18+ Adults Only section is age-gated
             </p>
-            <div className="mt-4 flex items-center gap-2">
-              <label htmlFor="footer-lang" className="text-sm text-[var(--muted)]">{t("language")}</label>
-              <select id="footer-lang" value={lang} onChange={(e) => setLangCode(e.target.value as never)}
-                className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-sm text-[var(--text)]">
-                {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
-              </select>
-            </div>
+            {/* Language lives in the header only — one selector, not two. */}
           </div>
           <div className="flex flex-col gap-2 text-sm">
             <Link className="text-[var(--muted)] hover:text-[var(--text)]" href="/about">{t("about")}</Link>

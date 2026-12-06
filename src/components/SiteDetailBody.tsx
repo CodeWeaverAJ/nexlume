@@ -5,6 +5,7 @@ import { useLang } from "./LangProvider";
 import { getBookmarks, toggleBookmark, recordClick } from "../lib/store";
 import { StarIcon, StarFilled, ExternalIcon } from "./Icons";
 import { SiteCard, type SiteLite } from "./SiteCard";
+import { SiteLogo } from "./SiteLogo";
 
 export function SiteDetailBody({ site, related }: { site: SiteLite; related: SiteLite[] }) {
   const { t } = useLang();
@@ -13,10 +14,10 @@ export function SiteDetailBody({ site, related }: { site: SiteLite; related: Sit
     <div className="space-y-8 pt-6">
       <Link href={`/category/${site.sectionId}`} className="text-sm text-[var(--muted)] hover:text-[var(--text)]">← <T2 k="back" /></Link>
       <div className="card flex flex-col gap-5 p-6 sm:flex-row">
-        <span className="tile !h-20 !w-20 !text-2xl" aria-hidden="true">{site.init}</span>
+        <SiteLogo name={site.name} home={site.home} size="lg" />
         <div className="min-w-0 flex-1">
           <h1 className="text-3xl font-black text-[var(--text)]">{site.name}</h1>
-          <p className="mt-2 text-[var(--muted)]">{site.desc}</p>
+          <p className="mt-2 break-words text-[var(--muted)]">{site.desc}</p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <span className={`pill ${site.free ? "pill-free" : "pill-paid"}`}>{site.free ? t("free") : t("paid")}</span>
             {site.tags.map((tag) => <span key={tag} className="pill bg-[var(--surface2)] text-[var(--muted)]">{tag}</span>)}

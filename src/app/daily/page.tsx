@@ -16,7 +16,8 @@ export default function DailyPage() {
         <h1 className="text-3xl font-black text-[var(--text)]">Daily Discovery</h1>
         <p className="mx-auto mt-2 max-w-xl text-[var(--muted)]">
           One site a day, picked deterministically from the catalog — the same pick for everyone, every day.
-          Today is day {dayIndex + 1} of {total}.
+          Today is day {dayIndex + 1} of {total} in the daily rotation. The rotation covers the {total} non-adult
+          sites — the 29 Adults Only sites are not in it. {total} + 29 = 147 sites in total.
         </p>
       </div>
 
