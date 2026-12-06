@@ -2,12 +2,13 @@ import Link from "next/link";
 import { publicSections, codingSites } from "../../lib/catalog";
 import { LockIcon, CodeIcon } from "../../components/Icons";
 import { SectionIcon } from "../../components/SectionIcon";
+import { BackButton } from "../../components/BackButton";
 
 export default function CategoriesPage() {
   const sections = publicSections(false);
   return (
     <div className="space-y-6 pt-6">
-      <Link href="/" className="text-sm text-[var(--muted)] hover:text-[var(--text)]">← Home</Link>
+      <BackButton />
       <div>
         <h1 className="font-display text-3xl font-black text-[var(--text)]">Categories</h1>
         <p className="mt-2 max-w-2xl text-[var(--muted)]">Every section in NexLume. Adults Only stays locked until you unlock it for this visit.</p>

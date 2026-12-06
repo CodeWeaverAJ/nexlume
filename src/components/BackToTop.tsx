@@ -2,13 +2,14 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
-/** Back-to-top, as in the original: NOT permanent — it appears only on a
- *  fast scroll up (or at the page end) and hides again after 5s.
- *  Bottom-left, 48px primary circle, docked ABOVE the bottom tab bar
- *  (bottom calc(96px + safe-area)) — the port had it at bottom-5, so it
- *  sat ON TOP of the Home tab on phones (the purple ↑ in AJ's
- *  screenshot). Hidden on /nyra (a chat page has no page to top) and
- *  while the phone keyboard is open (.kb-open). */
+/** Back-to-top: NOT permanent — it appears only on a fast scroll up (or
+ *  at the page end) and fades out again after 1.5s of no scrolling, so
+ *  it never sits on top of content for long. Small: a 36px circle, not
+ *  the old 48px one. Bottom-left, docked ABOVE the bottom tab bar
+ *  (bottom calc(96px + safe-area)) — the port once had it at bottom-5,
+ *  so it sat ON TOP of the Home tab on phones. Hidden on /freya (a
+ *  chat page has no page to top) and while the phone keyboard is open
+ *  (.kb-open). */
 export function BackToTop() {
   const pathname = usePathname();
   const [show, setShow] = useState(false);
@@ -25,7 +26,7 @@ export function BackToTop() {
       const atEnd = window.innerHeight + y >= document.body.scrollHeight - 4;
       if ((speed > 1.4 && y < lastY.current) || atEnd) {
         setShow(true);
-        hideAt.current = now + 5000;
+        hideAt.current = now + 1500;
       }
       lastY.current = y;
       lastT.current = now;
@@ -50,7 +51,7 @@ export function BackToTop() {
       type="button"
       aria-label="Back to top"
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      className="back-to-top btn-primary fixed bottom-[calc(96px+env(safe-area-inset-bottom,0px))] left-4 z-40 h-12 w-12 rounded-full text-lg sm:left-6 lg:bottom-5"
+      className="back-to-top btn-primary fixed bottom-[calc(96px+env(safe-area-inset-bottom,0px))] left-4 z-40 h-9 w-9 rounded-full text-sm sm:left-6 lg:bottom-5"
     >
       ↑
     </button>

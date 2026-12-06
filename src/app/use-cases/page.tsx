@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { USE_CASES } from "../../lib/catalog";
 import { CompassIcon, SparkleIcon, GradIcon, CodeIcon, FilmIcon, TrendIcon, BookIcon } from "../../components/Icons";
+import { BackButton } from "../../components/BackButton";
 
 export const USE_CASE_ICONS: Record<string, React.ReactNode> = {
   sparkle: <SparkleIcon size={22} />, grad: <GradIcon size={22} />, code: <CodeIcon size={22} />,
@@ -13,7 +14,7 @@ export const USE_CASE_ICONS: Record<string, React.ReactNode> = {
 export default function UseCasesPage() {
   return (
     <div className="space-y-6 pt-6">
-      <Link href="/" className="text-sm text-[var(--muted)] hover:text-[var(--text)]">← Home</Link>
+      <BackButton />
       <div className="flex items-start gap-4">
         <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]">
           <CompassIcon size={28} />

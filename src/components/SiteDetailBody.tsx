@@ -7,6 +7,7 @@ import { getBookmarks, toggleBookmark, recordClick } from "../lib/store";
 import { StarIcon, StarFilled, ExternalIcon, SearchIcon } from "./Icons";
 import { SiteCard, type SiteLite } from "./SiteCard";
 import { SiteLogo } from "./SiteLogo";
+import { BackButton } from "./BackButton";
 
 /** Canonical site detail: back link to the section, main card with a
  *  64px tile, 24/30px title, section link + Free/Paid (+ red 18+ chip),
@@ -23,17 +24,17 @@ export function SiteDetailBody({ site, related, sectionTitle }: { site: SiteLite
 
   return (
     <div className="space-y-8 pt-6">
-      <Link href={`/category/${site.sectionId}`} className="text-sm text-[var(--muted)] hover:text-[var(--text)]">← {sectionTitle}</Link>
+      <BackButton />
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[0_1px_2px_rgb(4_2_12/0.5),0_10px_28px_-14px_rgb(4_2_12/0.75)] sm:p-6">
         <div className="flex items-start gap-4">
           <SiteLogo name={site.name} home={site.home} size="2xl" />
           <div className="min-w-0 flex-1">
             <h1 className="font-display break-words text-2xl font-black text-[var(--text)] sm:text-3xl">{site.name}</h1>
-            <p className="mt-1 text-sm text-[var(--muted)]">
+            <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-[var(--muted)]">
               <Link href={`/category/${site.sectionId}`} className="font-semibold text-[var(--accent)] underline">{sectionTitle}</Link>
-              {" · "}{site.free ? "Free" : "Paid / store"}
+              <span className={`pill ${site.free ? "pill-free" : "pill-paid"}`}>{site.free ? "Free" : "Paid"}</span>
               {site.sectionId === "adult" && (
-                <span className="ml-2 rounded-md bg-[#dc2626] px-1.5 py-0.5 text-xs font-black text-white">18+</span>
+                <span className="rounded-md bg-[#dc2626] px-1.5 py-0.5 text-xs font-black text-white">18+</span>
               )}
             </p>
           </div>

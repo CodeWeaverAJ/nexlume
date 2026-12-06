@@ -1,6 +1,6 @@
 "use client";
-import Link from "next/link";
 import { useLang, LANGS } from "../../components/LangProvider";
+import { BackButton } from "../../components/BackButton";
 
 /** Languages page — the 12 interface languages, opened from the footer
  *  language bar. Site descriptions stay in English. */
@@ -8,7 +8,7 @@ export default function LanguagesPage() {
   const { lang, setLangCode } = useLang();
   return (
     <div className="mx-auto max-w-2xl space-y-6 pt-6">
-      <Link href="/" className="text-sm text-[var(--muted)] hover:text-[var(--text)]">← Home</Link>
+      <BackButton />
       <div>
         <h1 className="font-display text-3xl font-black text-[var(--text)]">Language</h1>
         <p className="mt-2 text-[var(--muted)]">Choose the language for NexLume&apos;s interface. Site descriptions stay in English.</p>

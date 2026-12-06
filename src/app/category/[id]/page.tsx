@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { sections, sectionById, codingSites, novelGroups, aiGroups, ADULT_SECTION_ID } from "../../../lib/catalog";
 import { AdultGate } from "../../../components/AdultGate";
@@ -6,6 +5,7 @@ import { AdultCategoryContent } from "../../../components/AdultContent";
 import { CategoryContent } from "../../../components/CategoryContent";
 import { BookIcon, CodeIcon, LockIcon } from "../../../components/Icons";
 import { SectionIcon } from "../../../components/SectionIcon";
+import { BackButton } from "../../../components/BackButton";
 
 export function generateStaticParams() {
   return [...sections.map((s) => ({ id: s.id })), { id: "coding" }];
@@ -17,7 +17,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ id: s
   if (id === ADULT_SECTION_ID) {
     return (
       <div className="space-y-6 pt-6">
-        <Link href="/" className="text-sm text-[var(--muted)] hover:text-[var(--text)]">← Home</Link>
+        <BackButton />
         <div className="flex items-start gap-4">
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]">
             <LockIcon size={28} />

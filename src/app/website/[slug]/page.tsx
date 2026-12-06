@@ -4,6 +4,7 @@ import { SiteDetailBody } from "../../../components/SiteDetailBody";
 import { AdultGate } from "../../../components/AdultGate";
 import { AdultSiteContent } from "../../../components/AdultContent";
 import Link from "next/link";
+import { BackButton } from "../../../components/BackButton";
 
 export function generateStaticParams() {
   return allSites.map((s) => ({ slug: s.slug }));
@@ -16,7 +17,7 @@ export default async function WebsitePage({ params }: { params: Promise<{ slug: 
   if (!site) {
     return (
       <div className="space-y-6 pt-6">
-        <Link href="/" className="text-sm text-[var(--muted)] hover:text-[var(--text)]">← Home</Link>
+        <BackButton />
         <p className="text-[var(--muted)]">That site is no longer in the hub.</p>
       </div>
     );

@@ -6,6 +6,7 @@ import { Header, MobileNav } from "../components/Header";
 import { Footer } from "../components/Footer";
 import { FloatingNyra } from "../components/NyraChat";
 import { BackToTop } from "../components/BackToTop";
+import { MainShell } from "../components/MainShell";
 
 /* Canonical fonts: Archivo (display) + Manrope (body), self-hosted by
  * next/font at build time — no Google Fonts dependency at runtime. */
@@ -39,13 +40,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <LangProvider>
           <Header />
-          {/* Mobile bottom clearance: the floating Freya button is docked
-              96px above the tab bar and is 54px tall, so its top edge sits
-              150px above the viewport bottom (+ safe-area). pb-24 (96px)
-              let the last ~54px of content slide under it at phone width
-              (Daily card, use-case cards, Ludo "Your progress"). 180px
-              clears the button with room to spare. */}
-          <main className="mx-auto min-h-[60vh] w-full max-w-[1200px] px-4 pb-[180px] md:pb-8">{children}</main>
+          {/* Mobile bottom clearance lives in MainShell now: 180px on
+              phones so the floating Freya button (top edge 150px above
+              the viewport bottom) never covers content; the Freya chat
+              page is full-screen with no padding at all. */}
+          <MainShell>{children}</MainShell>
           <Footer />
           <MobileNav />
           <FloatingNyra />

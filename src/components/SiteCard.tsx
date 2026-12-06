@@ -42,7 +42,7 @@ export function SiteCard({ site, tilt = false }: { site: SiteLite; tilt?: boolea
           <SiteLogo name={site.name} home={site.home} />
           <span className="min-w-0">
             <span className="font-display block truncate text-lg font-extrabold leading-tight text-[var(--text)] group-hover:text-[var(--accent)]">{site.name}</span>
-            <span className="block text-xs text-[var(--muted)]">{site.free ? t("free") : t("paid")}</span>
+            <span className="mt-1 block"><span className={`pill ${site.free ? "pill-free" : "pill-paid"}`}>{site.free ? t("free") : t("paid")}</span></span>
           </span>
         </Link>
         <button

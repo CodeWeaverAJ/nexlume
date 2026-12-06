@@ -4,7 +4,8 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useLang } from "./LangProvider";
 import { adjustMood, isAdultUnlocked, lsGet, lsSet, setAdultUnlocked } from "../lib/store";
-import { LockIcon, PlayIcon, ExternalIcon, NyraMark, XIcon } from "./Icons";
+import { LockIcon, PlayIcon, ExternalIcon, ChatIcon, XIcon } from "./Icons";
+import { BackButton } from "./BackButton";
 import { AdultUnlockModal } from "./AdultGate";
 import { SiteLogo, clampWords } from "./SiteLogo";
 import type { SiteLite } from "./SiteCard";
@@ -128,7 +129,7 @@ function VideoCard({ item, playing, onPlay }: { item: MediaItem; playing: boolea
   );
 }
 
-export function NyraChat({ compact = false, onClose }: { compact?: boolean; onClose?: () => void }) {
+export function NyraChat({ compact = false, full = false, onClose }: { compact?: boolean; full?: boolean; onClose?: () => void }) {
   const { t } = useLang();
   // Canonical empty state: no seeded greeting message — when there are no
   // messages the chat shows the centred orb + "Hi — ask me anything."
@@ -226,32 +227,39 @@ export function NyraChat({ compact = false, onClose }: { compact?: boolean; onCl
     setTimeout(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 120);
   }
 
-  // Root height is an exact fit so the page never scrolls on /nyra and
-  // the chat header can never scroll away: mobile 60px site header +
-  // 24px page padding + 96px main bottom padding = 180px; desktop
-  // 72 + 24 + 32 = 128px. (The old calc(100dvh-125px) left ~95px of
-  // page scroll, which is how the header slid out of view.) While the
-  // keyboard is open the height is the visible area instead (see above).
+  // Root height — full-screen chat (ChatGPT-style): the page is the
+  // chat. The only chrome above it is the 60px site header (72px
+  // desktop), so the chat is exactly 100dvh minus that — no card, no
+  // page padding, no bottom tab bar, no page scroll, header never
+  // scrolls away. While the keyboard is open the height is the visible
+  // area instead (vvHeight − 60: the header only), so the composer
+  // sits just above the keys and the message column shrinks to fit.
+  // The compact mini-chat window is 80dvh (was 70dvh — it felt
+  // cramped). The old card height is kept only as a fallback.
+  const fullHeight = "h-[calc(100dvh-60px-env(safe-area-inset-bottom))] lg:h-[calc(100dvh-72px)]";
   return (
     <div
-      className={`flex flex-col ${compact ? "h-[70dvh]" : "h-[calc(100dvh-180px-env(safe-area-inset-bottom))] min-h-[420px] lg:h-[calc(100dvh-128px)]"}`}
-      style={!compact && keyboardOpen && vvHeight !== null ? { height: Math.max(240, vvHeight - 84), minHeight: 0 } : undefined}
+      className={`flex flex-col ${compact ? "h-[80dvh]" : full ? fullHeight : "h-[calc(100dvh-180px-env(safe-area-inset-bottom))] min-h-[420px] lg:h-[calc(100dvh-128px)]"}`}
+      style={!compact && keyboardOpen && vvHeight !== null ? { height: Math.max(240, vvHeight - (full ? 60 : 84)), minHeight: 0 } : undefined}
     >
-      {/* Canonical chat header: back arrow (full page) or NyraMark
-        * (floating), 42px orb, NYRA in lavender + LIVE AI chip, subtitle
-        * full width below, Clear pill only when messages exist, 18+ lock
-        * pill. Unlocking is NOT a single tap: it opens the age-confirmation
-        * step (date of birth + explicit 18+ confirmation). */}
-      <div className="border-b border-[var(--border)] px-4 py-3">
+      {/* Chat header: back button (full page — goes back in history)
+        * or chat glyph (mini window), 40px orb, just "Freya" in
+        * lavender — the LIVE AI chip is gone (unnecessary, looked bad,
+        * took space, and wrapped as LIVE / AI on the mini window).
+        * Subtitle once, here only — the empty state used to repeat it.
+        * Clear pill only when messages exist, 18+ lock pill. Unlocking
+        * is NOT a single tap: it opens the age-confirmation step (date
+        * of birth + explicit 18+ confirmation). */}
+      <div className={`border-b border-[var(--border)] px-4 ${full ? "py-2.5" : "py-3"}`}>
         <div className="flex items-center gap-3">
           {!compact ? (
-            <Link href="/" aria-label="Back" className="shrink-0 rounded-full p-1.5 text-[var(--muted)] hover:text-[var(--text)]">←</Link>
+            <BackButton iconOnly />
           ) : (
-            <span className="shrink-0"><NyraMark size={22} /></span>
+            <span className="shrink-0 text-[var(--lavender)]"><ChatIcon size={22} /></span>
           )}
           <div className="nyra-orb nyra-orb-sm" aria-hidden="true" />
           <div className="min-w-0 flex-1">
-            <p className="font-display text-xl font-black text-[var(--lavender)]">Freya <span className="ml-1 rounded-full bg-[var(--lavender)] px-2 py-0.5 align-middle text-[10px] font-black text-black">LIVE AI</span></p>
+            <p className="font-display text-xl font-black text-[var(--lavender)]">Freya</p>
           </div>
           {messages.length > 0 && (
             <button
@@ -282,18 +290,18 @@ export function NyraChat({ compact = false, onClose }: { compact?: boolean; onCl
       </div>
 
       {/* Message column, max-w-3xl, own scroll box scrolling to the end.
-        *  Canonical: no suggestion chips anywhere — the empty state is
-        *  only the orb + "Hi — ask me anything." + "Your intelligent
-        *  companion." The empty state is vertically centred (my-auto in
-        *  a min-h-full flex column), not top-aligned — top-aligned left
-        *  a big empty dark gap below it on phones. */}
+        *  The empty state is only the orb + "Hi — ask me anything." +
+        *  chips (the "Your intelligent companion." subtitle lives once
+        *  in the header above, it used to be repeated here). The empty
+        *  state is vertically centred (my-auto in a min-h-full flex
+        *  column), not top-aligned — top-aligned left a big empty dark
+        *  gap below it on phones. */}
       <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-5 sm:px-4">
         <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col space-y-6">
           {messages.length === 0 && !typing ? (
             <div className="my-auto flex flex-col items-center py-6 text-center">
               <div className="nyra-orb" style={{ width: 76, height: 76 }} aria-hidden="true" />
               <p className="font-display mt-5 text-2xl font-black text-[var(--text)]">Hi — ask me anything.</p>
-              <p className="mt-1 max-w-sm text-[15px] text-[var(--muted)]">Your intelligent companion.</p>
               {/* Suggestion chips — an APPROVED improvement from the 6 Dec
                 *  NYRA behaviour fix (e4af118), NOT an artifact regression:
                 *  the restore removed them to match the artifact, AJ's
@@ -403,13 +411,15 @@ export function NyraChat({ compact = false, onClose }: { compact?: boolean; onCl
   );
 }
 
-/** Floating NYRA button — canonical: a 54px (60px desktop) lavender
- *  circle with ONLY the dark NyraMark, no text, no orb, at right-4 /
+/** Floating Freya button — a 54px (60px desktop) lavender circle with
+ *  ONLY a clean chat-bubble glyph, no text, no orb, at right-4 /
  *  bottom calc(96px + safe-area) on phones (above the 5-tab bottom nav)
- *  and bottom-5 on desktop. Open state shows a black X. Hidden on the
- *  NYRA page itself and while the phone menu is open. The window sits
- *  above it: bottom calc(164px + safe-area), w min(92vw, 370px),
- *  max-h 70vh, rounded-2xl, lavender/60 border.
+ *  and bottom-5 on desktop. The old abstract Y mark read as the letter
+ *  "Y" and looked wrong, so it is gone. Open state shows a black X.
+ *  Hidden on the Freya page itself and while the phone menu is open.
+ *  The window sits above it: bottom calc(164px + safe-area),
+ *  w min(94vw, 420px), max-h 85dvh — bigger than the old 370px / 70vh
+ *  card, which felt cramped — rounded-2xl, lavender/60 border.
  *  Keyboard fix: when the on-screen keyboard opens, the visual viewport
  *  shrinks — the launcher and window are lifted by that gap, otherwise
  *  the composer and the newest reply hide behind the keyboard (the exact
@@ -447,10 +457,10 @@ export function FloatingNyra() {
       <button type="button" onClick={() => setOpen((v) => !v)} aria-label={open ? "Close Freya chat" : "Chat with Freya"}
         className="fixed right-4 z-50 flex h-[54px] w-[54px] items-center justify-center rounded-full bg-[var(--lavender)] text-black shadow-[0_12px_30px_-8px_rgb(192_132_252/0.8)] bottom-[calc(96px+env(safe-area-inset-bottom)+var(--kb,0px))] sm:right-6 lg:bottom-[calc(20px+var(--kb,0px))] lg:h-[60px] lg:w-[60px]"
         style={{ ["--kb" as string]: `${kb}px` }}>
-        {open ? <span className="text-xl font-black">✕</span> : <NyraMark size={30} />}
+        {open ? <span className="text-xl font-black">✕</span> : <ChatIcon size={28} />}
       </button>
       {open && (
-        <div className="fixed right-4 z-50 w-[min(92vw,370px)] overflow-hidden rounded-2xl border border-[var(--lavender)]/60 bg-[var(--surface)] bottom-[calc(164px+env(safe-area-inset-bottom)+var(--kb,0px))] max-h-[70vh] sm:right-6 lg:bottom-[calc(92px+var(--kb,0px))]"
+        <div className="fixed right-4 z-50 w-[min(94vw,420px)] overflow-hidden rounded-2xl border border-[var(--lavender)]/60 bg-[var(--surface)] bottom-[calc(164px+env(safe-area-inset-bottom)+var(--kb,0px))] max-h-[85dvh] sm:right-6 lg:bottom-[calc(92px+var(--kb,0px))]"
           style={{ ["--kb" as string]: `${kb}px` }}>
           <NyraChat compact onClose={() => setOpen(false)} />
         </div>

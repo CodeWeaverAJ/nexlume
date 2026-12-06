@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import Link from "next/link";
+import { BackButton } from "../../components/BackButton";
 import { SiteLogo } from "../../components/SiteLogo";
 import type { SiteLite } from "../../components/SiteCard";
 import { getLudo, saveLudo, isAdultUnlocked, getBookmarks, toggleBookmark, type LudoProgress } from "../../lib/store";
@@ -317,9 +318,7 @@ export default function LudoPage() {
 
   return (
     <div className="rise mx-auto w-full max-w-[560px] pt-6 lg:pt-8">
-      <Link href="/" className="font-bold text-[var(--dim)] hover:text-[var(--text)]">
-        ← Home
-      </Link>
+      <BackButton />
       <header className="mt-3 flex items-start gap-4">
         <span className="flex h-14 w-14 flex-none items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]">
           <DiceIcon size={28} />
@@ -483,8 +482,9 @@ export default function LudoPage() {
               <SiteLogo name={found.name} home={found.home} size="xl" />
               <span className="min-w-0">
                 <span className="block truncate font-display text-2xl font-extrabold text-[var(--text)]">{found.name}</span>
-                <span className="block text-sm text-[var(--muted)]">
-                  {foundSectionTitle} · {found.free ? "Free" : "Paid / store"}
+                <span className="mt-1 flex flex-wrap items-center gap-2 text-sm text-[var(--muted)]">
+                  {foundSectionTitle}
+                  <span className={`pill ${found.free ? "pill-free" : "pill-paid"}`}>{found.free ? "Free" : "Paid"}</span>
                 </span>
               </span>
             </Link>

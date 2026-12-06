@@ -1,28 +1,43 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { register, login, currentSession, currentDisplayName, signOut, type Session } from "../../lib/auth";
-import { mergeGuestBookmarks } from "../../lib/store";
-import { NexMark } from "../../components/Icons";
+import { mergeGuestBookmarks, getBookmarks } from "../../lib/store";
+import { useLang, LANGS } from "../../components/LangProvider";
+import { NexMark, BookmarkIcon, ChatIcon } from "../../components/Icons";
+import { BackButton } from "../../components/BackButton";
 
-/** Canonical AuthPage: centred max-w-md card, NexMark 34 + NEXLUME,
- *  Sign in / Create account tabs, email + password only (register adds
- *  "Your name"), NO Google button — with the explicit on-page note that
- *  Google sign-in isn't available yet. Signed-in view shows the avatar
- *  initial, "You're signed in", name · email, My bookmarks / Sign out.
- *  Accounts are local to this device (no NexLume account server yet);
- *  on success the page navigates to Bookmarks. */
+/** Profile — a modern account page in the Midnight Aurora style.
+ *  Signed out: email + password only (register adds "Your name"), NO
+ *  Google button — with the explicit note that Google sign-in isn't
+ *  available yet. Signed in: identity card (avatar, name, email,
+ *  "Signed in" status), real stats (bookmarks saved, interface
+ *  language) and real actions (My bookmarks, Chat with Freya, Sign
+ *  out). Nothing here is invented: no fake stats, no backend features.
+ *  Accounts live on this device; on success the page goes to Bookmarks. */
 export default function ProfilePage() {
   const router = useRouter();
+  const { lang } = useLang();
+  const langLabel = (LANGS.find((l) => l.code === lang) ?? LANGS[0]).label;
   const [session, setSession] = useState<Session | null>(() => (typeof window === "undefined" ? null : currentSession()));
   const [displayName, setDisplayName] = useState<string | null>(null);
+  const [bookmarkCount, setBookmarkCount] = useState(0);
   const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  // Load the saved name + bookmark count whenever the session changes —
+  // the signed-in view used to show only the email initial until the
+  // user signed in again in the same visit.
+  useEffect(() => {
+    if (!session) { setDisplayName(null); setBookmarkCount(getBookmarks().length); return; }
+    currentDisplayName().then(setDisplayName);
+    setBookmarkCount(getBookmarks().length);
+  }, [session]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -43,94 +58,144 @@ export default function ProfilePage() {
     if (!res.ok) { setError(res.error ?? "Something went wrong."); return; }
     mergeGuestBookmarks(mail);
     setSession(currentSession());
-    currentDisplayName().then(setDisplayName);
     router.push("/bookmarks");
   }
 
+  const inputCls =
+    "min-h-12 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-base text-[var(--text)] outline-none transition-all placeholder:text-[var(--faint)] focus:border-[var(--accent)] focus:shadow-[0_0_0_3px_rgb(139_92_246/0.18)]";
+
   return (
     <div className="mx-auto max-w-md pt-6 lg:pt-10">
-      <Link href="/" className="text-sm text-[var(--muted)] hover:text-[var(--text)]">← Browse without an account</Link>
-      <div className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[0_1px_2px_rgb(4_2_12/0.5),0_10px_28px_-14px_rgb(4_2_12/0.75)]">
-        <p className="flex items-center gap-2">
-          <NexMark size={34} />
-          <span className="font-display text-xl font-black tracking-[0.05em] text-[var(--text)]">NEXLUME</span>
-        </p>
+      <BackButton />
+      <div className="mt-4 overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_1px_2px_rgb(4_2_12/0.5),0_10px_28px_-14px_rgb(4_2_12/0.75)]">
+        {/* Brand band — the same violet wash as the hero, so the page
+          * reads as part of NexLume instead of a bare form. */}
+        <div className="relative border-b border-[var(--border)] bg-[radial-gradient(ellipse_80%_120%_at_50%_0%,rgb(139_92_246/0.22),transparent_70%)] px-6 pb-5 pt-6">
+          <p className="flex items-center gap-2">
+            <NexMark size={34} />
+            <span className="font-display text-xl font-black tracking-[0.05em] text-[var(--text)]">NEXLUME</span>
+          </p>
+          <p className="mt-2 text-sm text-[var(--muted)]">
+            {session ? "Your account" : mode === "login" ? "Welcome back" : "Create your account"}
+          </p>
+        </div>
 
-        {session ? (
-          <div className="mt-6 text-center">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[var(--accent)] text-2xl font-black text-white">
-              {(displayName ?? session.email).charAt(0).toUpperCase()}
-            </span>
-            <h1 className="font-display mt-4 text-2xl font-extrabold text-[var(--text)]">You&apos;re signed in</h1>
-            <p className="mt-1 break-all text-sm text-[var(--muted)]">{displayName ?? session.email.split("@")[0]} · {session.email}</p>
-            <p className="mt-2 text-sm text-[var(--muted)]">Your bookmarks save to this account. Sign in with the same email anywhere and they&apos;re there.</p>
-            <div className="mt-5 flex gap-2">
-              <Link href="/bookmarks" className="btn-primary flex-1 px-4 py-2.5 text-sm">My bookmarks</Link>
-              <button type="button" className="btn-ghost px-4 py-2.5 text-sm" onClick={() => { signOut(); setSession(null); setDisplayName(null); }}>
-                Sign out
-              </button>
-            </div>
-          </div>
-        ) : (
-          <>
-            <h1 className="font-display mt-5 text-2xl font-extrabold text-[var(--text)]">
-              {mode === "login" ? "Sign in" : "Create your account"}
-            </h1>
-            <p className="mt-1 text-sm text-[var(--muted)]">
-              {mode === "login"
-                ? "Welcome back — your personal bookmarks are saved to your email account."
-                : "One account for your bookmarks. Anything you starred as a guest on this device moves into your account automatically."}
-            </p>
-            <div className="mt-5 grid grid-cols-2 rounded-xl bg-[var(--bg)] p-1" role="group" aria-label="Auth mode">
-              <button type="button" onClick={() => { setMode("login"); setError(""); }}
-                className={`min-h-11 rounded-xl px-3 py-2 text-sm font-semibold ${mode === "login" ? "bg-[var(--accent)] text-white" : "text-[var(--muted)]"}`}>
-                Sign in
-              </button>
-              <button type="button" onClick={() => { setMode("register"); setError(""); }}
-                className={`min-h-11 rounded-xl px-3 py-2 text-sm font-semibold ${mode === "register" ? "bg-[var(--accent)] text-white" : "text-[var(--muted)]"}`}>
-                Create account
-              </button>
-            </div>
-            <form onSubmit={submit} className="mt-5 space-y-4">
-              {mode === "register" && (
-                <div>
-                  <label htmlFor="p-name" className="mb-1 block text-sm font-semibold text-[var(--text)]">Your name</label>
-                  <input id="p-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="What should NexLume call you?"
-                    className="min-h-12 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-base text-[var(--text)] outline-none focus:border-[var(--accent)]" />
+        <div className="p-6">
+          {session ? (
+            <div>
+              {/* Identity: avatar with a violet ring, name, email, and a
+                * live "Signed in" status pill. */}
+              <div className="flex items-center gap-4">
+                <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#8b5cf6] to-[#6d28d9] text-3xl font-black text-white ring-4 ring-[var(--accent-soft)]">
+                  {(displayName ?? session.email).charAt(0).toUpperCase()}
+                </span>
+                <div className="min-w-0">
+                  <h1 className="font-display break-words text-2xl font-extrabold leading-tight text-[var(--text)]">
+                    {displayName ?? session.email.split("@")[0]}
+                  </h1>
+                  <p className="mt-0.5 break-all text-sm text-[var(--muted)]">{session.email}</p>
+                  <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[rgba(34,197,94,0.14)] px-2.5 py-1 text-xs font-bold text-[#4ade80]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#4ade80]" aria-hidden="true" /> Signed in
+                  </p>
                 </div>
-              )}
-              <div>
-                <label htmlFor="p-email" className="mb-1 block text-sm font-semibold text-[var(--text)]">Email</label>
-                <input id="p-email" required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com"
-                  className="min-h-12 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-base text-[var(--text)] outline-none focus:border-[var(--accent)]" />
               </div>
-              <div>
-                <label htmlFor="p-pass" className="mb-1 block text-sm font-semibold text-[var(--text)]">Password</label>
-                <input id="p-pass" required type="password" value={password} onChange={(e) => setPassword(e.target.value)}
-                  placeholder={mode === "login" ? "Your password" : "At least 6 characters"}
-                  className="min-h-12 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-base text-[var(--text)] outline-none focus:border-[var(--accent)]" />
+
+              {/* Real stats only: bookmarks actually saved on this
+                * device, and the interface language actually in use. */}
+              <div className="mt-6 grid grid-cols-2 gap-3">
+                <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg)] px-4 py-3 transition-colors hover:border-[var(--accent)]">
+                  <p className="font-display text-2xl font-black text-[var(--text)]">{bookmarkCount}</p>
+                  <p className="mt-0.5 text-xs font-semibold text-[var(--muted)]">Bookmarks saved</p>
+                </div>
+                <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg)] px-4 py-3 transition-colors hover:border-[var(--accent)]">
+                  <p className="font-display truncate text-2xl font-black text-[var(--text)]">{langLabel}</p>
+                  <p className="mt-0.5 text-xs font-semibold text-[var(--muted)]">Language</p>
+                </div>
               </div>
-              {error && <p className="text-sm font-bold text-[var(--cyan)]" role="alert">{error}</p>}
-              <button type="submit" disabled={busy} className="btn-primary min-h-12 w-full px-5 py-2.5 disabled:opacity-60">
-                {busy ? "One moment…" : mode === "register" ? "Create account" : "Sign in"}
-              </button>
-            </form>
-            <p className="mt-4 text-center text-sm text-[var(--muted)]">
-              {mode === "login" ? (
-                <>New to NexLume? <button type="button" onClick={() => setMode("register")} className="font-semibold text-[var(--accent)] hover:underline">Create an account</button></>
-              ) : (
-                <>Already have an account? <button type="button" onClick={() => setMode("login")} className="font-semibold text-[var(--accent)] hover:underline">Sign in</button></>
-              )}
-            </p>
-            <p className="mt-4 text-xs leading-relaxed text-[var(--muted)]">
-              Google sign-in isn&apos;t available yet — any email works for an account here, Gmail included.
-            </p>
-            <p className="mt-2 text-xs leading-relaxed text-[var(--muted)]">
-              No account needed to browse — signing in only saves your bookmarks. Your password is never
-              stored in plain text, and accounts currently live on this device.
-            </p>
-          </>
-        )}
+              <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">
+                Your bookmarks save to this account. Sign in with the same email anywhere and they&apos;re there.
+              </p>
+
+              <div className="mt-5 space-y-2">
+                <Link href="/bookmarks" className="btn-primary min-h-12 w-full px-4 py-2.5 text-sm transition-transform active:scale-[0.98]">
+                  <BookmarkIcon size={16} /> My bookmarks
+                </Link>
+                <div className="flex gap-2">
+                  <Link href="/freya" className="btn-ghost min-h-12 flex-1 px-4 py-2.5 text-sm transition-transform active:scale-[0.98]">
+                    <ChatIcon size={16} /> Chat with Freya
+                  </Link>
+                  <button type="button" className="btn-ghost min-h-12 flex-1 px-4 py-2.5 text-sm transition-transform active:scale-[0.98]"
+                    onClick={() => { signOut(); setSession(null); setDisplayName(null); }}>
+                    Sign out
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <>
+              <h1 className="font-display text-2xl font-extrabold text-[var(--text)]">
+                {mode === "login" ? "Sign in" : "Create your account"}
+              </h1>
+              <p className="mt-1 text-sm text-[var(--muted)]">
+                {mode === "login"
+                  ? "Welcome back — your personal bookmarks are saved to your email account."
+                  : "One account for your bookmarks. Anything you starred as a guest on this device moves into your account automatically."}
+              </p>
+              <div className="mt-5 grid grid-cols-2 rounded-xl bg-[var(--bg)] p-1" role="group" aria-label="Auth mode">
+                <button type="button" onClick={() => { setMode("login"); setError(""); }}
+                  className={`min-h-11 rounded-xl px-3 py-2 text-sm font-semibold transition-all ${mode === "login" ? "bg-[var(--accent)] text-white shadow-[0_4px_14px_-4px_rgb(139_92_246/0.7)]" : "text-[var(--muted)] hover:text-[var(--text)]"}`}>
+                  Sign in
+                </button>
+                <button type="button" onClick={() => { setMode("register"); setError(""); }}
+                  className={`min-h-11 rounded-xl px-3 py-2 text-sm font-semibold transition-all ${mode === "register" ? "bg-[var(--accent)] text-white shadow-[0_4px_14px_-4px_rgb(139_92_246/0.7)]" : "text-[var(--muted)] hover:text-[var(--text)]"}`}>
+                  Create account
+                </button>
+              </div>
+              <form onSubmit={submit} className="mt-5 space-y-4">
+                {mode === "register" && (
+                  <div>
+                    <label htmlFor="p-name" className="mb-1 block text-sm font-semibold text-[var(--text)]">Your name</label>
+                    <input id="p-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="What should NexLume call you?"
+                      className={inputCls} />
+                  </div>
+                )}
+                <div>
+                  <label htmlFor="p-email" className="mb-1 block text-sm font-semibold text-[var(--text)]">Email</label>
+                  <input id="p-email" required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com"
+                    className={inputCls} />
+                </div>
+                <div>
+                  <label htmlFor="p-pass" className="mb-1 block text-sm font-semibold text-[var(--text)]">Password</label>
+                  <input id="p-pass" required type="password" value={password} onChange={(e) => setPassword(e.target.value)}
+                    placeholder={mode === "login" ? "Your password" : "At least 6 characters"}
+                    className={inputCls} />
+                </div>
+                {error && (
+                  <p className="rounded-xl border border-[rgba(248,113,113,0.4)] bg-[rgba(248,113,113,0.1)] px-3 py-2 text-sm font-semibold text-[#fca5a5]" role="alert">
+                    {error}
+                  </p>
+                )}
+                <button type="submit" disabled={busy} className="btn-primary min-h-12 w-full px-5 py-2.5 transition-transform active:scale-[0.98] disabled:opacity-60">
+                  {busy ? "One moment…" : mode === "register" ? "Create account" : "Sign in"}
+                </button>
+              </form>
+              <p className="mt-4 text-center text-sm text-[var(--muted)]">
+                {mode === "login" ? (
+                  <>New to NexLume? <button type="button" onClick={() => setMode("register")} className="font-semibold text-[var(--accent)] hover:underline">Create an account</button></>
+                ) : (
+                  <>Already have an account? <button type="button" onClick={() => setMode("login")} className="font-semibold text-[var(--accent)] hover:underline">Sign in</button></>
+                )}
+              </p>
+              <p className="mt-4 text-xs leading-relaxed text-[var(--muted)]">
+                Google sign-in isn&apos;t available yet — any email works for an account here, Gmail included.
+              </p>
+              <p className="mt-2 text-xs leading-relaxed text-[var(--muted)]">
+                No account needed to browse — signing in only saves your bookmarks. Your password is never
+                stored in plain text, and accounts currently live on this device.
+              </p>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

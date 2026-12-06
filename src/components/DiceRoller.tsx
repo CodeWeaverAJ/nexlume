@@ -120,8 +120,9 @@ export function DiceRoller({ initialSection, showLudoLink = true }: { initialSec
             <SiteLogo name={pick.name} home={pick.home} size="xl" />
             <div className="min-w-0 flex-1">
               <p className="font-display truncate text-[24px] font-extrabold leading-tight text-[var(--text)] sm:text-[24px]">{pick.name}</p>
-              <p className="mt-0.5 text-xs text-[var(--muted)]">
-                {sectionTitle(pick.sectionId)} · {pick.free ? t("free") : t("paid")}
+              <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[var(--muted)]">
+                {sectionTitle(pick.sectionId)}
+                <span className={`pill ${pick.free ? "pill-free" : "pill-paid"}`}>{pick.free ? t("free") : t("paid")}</span>
               </p>
               <p className="mt-1 line-clamp-2 break-words text-sm text-[var(--muted)]">{clampWords(pick.desc, 110)}</p>
             </div>

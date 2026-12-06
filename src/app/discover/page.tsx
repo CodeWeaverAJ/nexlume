@@ -5,6 +5,7 @@ import { useLang } from "../../components/LangProvider";
 import { DiceRoller } from "../../components/DiceRoller";
 import { DiceIcon } from "../../components/Icons";
 import { SectionIcon } from "../../components/SectionIcon";
+import { BackButton } from "../../components/BackButton";
 import { DiceFace } from "../../components/DiceFace";
 import { isAdultUnlocked } from "../../lib/store";
 
@@ -28,6 +29,7 @@ function DiscoverInner() {
 
   return (
     <div className="space-y-12 pt-6 lg:space-y-[72px]">
+      <BackButton />
       <div className="text-center">
         <h1 className="font-display text-3xl font-black text-[var(--text)]">{t("discover")}</h1>
         <p className="mx-auto mt-2 max-w-xl text-[var(--muted)]">Roll the dice and let NexLume pick a site for you — from the whole catalog, or from one section.</p>

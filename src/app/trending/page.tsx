@@ -3,6 +3,7 @@ import { trendingSites, featuredSites, recentlyAdded, sectionById } from "../../
 import { SiteGrid, SiteCard } from "../../components/SiteCard";
 import { SiteLogo } from "../../components/SiteLogo";
 import { TrendIcon } from "../../components/Icons";
+import { BackButton } from "../../components/BackButton";
 
 /** Canonical Trending page — static grids, NOT a marquee (the marquee
  *  lives on the home page). Header, blurb, then three sections: the
@@ -15,7 +16,7 @@ export default function TrendingPage() {
   return (
     <div className="space-y-10 pt-6">
       <div>
-        <Link href="/" className="text-sm text-[var(--muted)] hover:text-[var(--text)]">← Home</Link>
+        <BackButton />
         <div className="mt-4 flex items-center gap-4">
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]">
             <TrendIcon size={28} />

@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { addSuggestion } from "../../lib/store";
 import { SendIcon } from "../../components/Icons";
+import { BackButton } from "../../components/BackButton";
 
 /** Canonical Suggest a Website: back link, 56px send tile, h1, two
  *  stacked cards ("A website to add" + "Anything else?") with the
@@ -64,7 +64,7 @@ export default function SuggestPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6 pt-6">
-      <Link href="/" className="text-sm text-[var(--muted)] hover:text-[var(--text)]">← Home</Link>
+      <BackButton />
       <div className="flex items-start gap-4">
         <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]">
           <SendIcon size={28} />

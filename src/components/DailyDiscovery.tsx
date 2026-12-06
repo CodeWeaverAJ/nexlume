@@ -124,9 +124,10 @@ function DayPanel({ day, index, active, refCb }: { day: DayPick; index: number; 
         <SiteLogo name={day.site.name} home={day.site.home} size="xl" />
         <h3 className="font-display min-w-0 text-2xl font-extrabold text-[var(--text)]">{day.site.name}</h3>
       </div>
-      <p className="mt-2 text-sm text-[var(--muted)]">
-        {day.sectionTitle} · {day.site.free ? "Free" : "Paid / store"}
-        {day.site.sectionId === "adult" && <span className="ml-2 rounded-md bg-[#dc2626] px-1.5 py-0.5 text-xs font-black text-white">18+</span>}
+      <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-[var(--muted)]">
+        {day.sectionTitle}
+        <span className={`pill ${day.site.free ? "pill-free" : "pill-paid"}`}>{day.site.free ? "Free" : "Paid"}</span>
+        {day.site.sectionId === "adult" && <span className="rounded-md bg-[#dc2626] px-1.5 py-0.5 text-xs font-black text-white">18+</span>}
       </p>
       {/* The original's hand-written two-sentence DAILY_WHY note when one
           exists for this site, falling back to the catalog description. */}

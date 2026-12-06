@@ -5,6 +5,7 @@ import { useLang } from "../../components/LangProvider";
 import { SiteGrid, type SiteLite } from "../../components/SiteCard";
 import { SearchIcon } from "../../components/Icons";
 import { isAdultUnlocked, pushRecentSearch } from "../../lib/store";
+import { BackButton } from "../../components/BackButton";
 
 function SearchInner() {
   const { t } = useLang();
@@ -43,6 +44,7 @@ function SearchInner() {
 
   return (
     <div className="space-y-6 pt-6">
+      <BackButton />
       <h1 className="text-2xl font-black text-[var(--text)]">
         {t("resultsFor")} “{q}” {sites !== null && <span className="text-base font-normal text-[var(--muted)]">({shown.length})</span>}
       </h1>

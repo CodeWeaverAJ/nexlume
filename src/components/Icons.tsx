@@ -27,14 +27,6 @@ export const NexMark = ({ size = 28, className }: P) => (
   </svg>
 );
 
-/** NyraMark — NYRA's abstract Y mark, deep purple #2a1548 on lavender. */
-export const NyraMark = ({ size = 20, className }: P) => (
-  <svg width={size} height={size} viewBox="0 0 48 48" fill="none" stroke="#2a1548" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-    <path d="M10 9 L24 25 L38 9" />
-    <path d="M24 25 V39" />
-  </svg>
-);
-
 export const ClockIcon = ({ size = 18, className }: P) => base(size, className, <><circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15.5 14" /></>);
 export const TrophyIcon = ({ size = 18, className }: P) => base(size, className, <><path d="M8 21h8" /><path d="M12 17v4" /><path d="M7 4h10v6a5 5 0 0 1-10 0z" /><path d="M7 6H4a2 2 0 0 0 2 4h1" /><path d="M17 6h3a2 2 0 0 1-2 4h-1" /></>);
 export const BotIcon = ({ size = 18, className }: P) => base(size, className, <><rect x="5" y="8" width="14" height="11" rx="2" /><path d="M12 8V4" /><circle cx="12" cy="4" r="1.2" fill="currentColor" stroke="none" /><circle cx="9" cy="13" r="1.1" fill="currentColor" stroke="none" /><circle cx="15" cy="13" r="1.1" fill="currentColor" stroke="none" /><line x1="9" y1="16" x2="15" y2="16" /></>);

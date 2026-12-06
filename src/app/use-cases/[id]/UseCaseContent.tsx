@@ -1,9 +1,9 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
 import { SiteCard, type SiteLite } from "../../../components/SiteCard";
 import { SparkleIcon } from "../../../components/Icons";
 import { getBookmarks } from "../../../lib/store";
+import { BackButton } from "../../../components/BackButton";
 
 /** Single use-case guide: each entry is a cyan sparkle + "Why it's
  *  here:" + the note above its normal site card, with a Free only /
@@ -21,7 +21,7 @@ export function UseCaseContent({ title, blurb, icon, entries, total }: {
 
   return (
     <div className="space-y-6 pt-6">
-      <Link href="/use-cases" className="text-sm text-[var(--muted)] hover:text-[var(--text)]">← Use cases</Link>
+      <BackButton />
       <div className="flex items-start gap-4">
         <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]">
           {icon}

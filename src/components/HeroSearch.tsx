@@ -261,8 +261,8 @@ export function HeroSearch() {
 
       {/* Canonical popular row. */}
       <p className="mt-3 text-center text-sm text-[var(--muted)]">
-        Popular: AI · Gaming · Design · Coding&nbsp;&nbsp;|&nbsp;&nbsp;
-        <Link href="/freya" className="whitespace-nowrap font-semibold text-[var(--lavender)] hover:underline">Meet Freya →</Link>
+        Popular: AI · Gaming · Design · Coding
+        <span className="whitespace-nowrap">&nbsp;&nbsp;|&nbsp;&nbsp;<Link href="/freya" className="font-semibold text-[var(--lavender)] hover:underline">Meet Freya →</Link></span>
       </p>
 
       {/* Inline search results panel. */}
@@ -286,8 +286,9 @@ export function HeroSearch() {
                             <SiteLogo name={s.name} home={s.home} size="sm" />
                             <span className="min-w-0 flex-1">
                               <Link href={`/website/${s.slug}`} className="block truncate font-bold text-[var(--text)] hover:text-[var(--accent)]">{s.name}</Link>
-                              <span className="block truncate text-xs text-[var(--muted)]">
-                                {results.sections.get(s.sectionId) ?? s.sectionId} · {s.free ? "Free" : "Paid / store"}
+                              <span className="mt-0.5 flex flex-wrap items-center gap-2 truncate text-xs text-[var(--muted)]">
+                                {results.sections.get(s.sectionId) ?? s.sectionId}
+                                <span className={`pill ${s.free ? "pill-free" : "pill-paid"}`}>{s.free ? "Free" : "Paid"}</span>
                               </span>
                             </span>
                             <RowStar slug={s.slug} name={s.name} />

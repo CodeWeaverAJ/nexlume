@@ -6,6 +6,7 @@ import { StarIcon, LockIcon } from "../../components/Icons";
 import { getBookmarks, isAdultUnlocked } from "../../lib/store";
 import { currentSession, currentDisplayName, signOut } from "../../lib/auth";
 import { AdultUnlockModal } from "../../components/AdultGate";
+import { BackButton } from "../../components/BackButton";
 
 /** Canonical Bookmarks: back link, 56px lavender star tile, h1, guest
  *  vs signed-in banners with the original's exact copy, count line,
@@ -35,7 +36,7 @@ export default function BookmarksPage() {
 
   return (
     <div className="space-y-6 pt-6">
-      <Link href="/" className="text-sm text-[var(--muted)] hover:text-[var(--text)]">← Home</Link>
+      <BackButton />
       <div className="flex items-start gap-4">
         <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--lavender)]">
           <StarIcon size={28} />

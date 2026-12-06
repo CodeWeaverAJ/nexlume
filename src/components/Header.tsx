@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLang, LANGS } from "./LangProvider";
 import { currentSession, currentDisplayName, signOut } from "../lib/auth";
-import { CompassIcon, GridIcon, SparkleIcon, TrendIcon, BookmarkIcon, UserIcon, SunIcon, MoonIcon, HomeIcon, DiceIcon, MenuIcon, XIcon, ChevronRightIcon, BookIcon, NexMark, NyraMark } from "./Icons";
+import { CompassIcon, GridIcon, SparkleIcon, TrendIcon, BookmarkIcon, UserIcon, SunIcon, MoonIcon, HomeIcon, DiceIcon, MenuIcon, XIcon, ChevronRightIcon, BookIcon, NexMark, ChatIcon } from "./Icons";
 import { SectionIcon } from "./SectionIcon";
 
 type SectionMeta = { id: string; title: string; count: number };
@@ -85,7 +85,7 @@ export function Header() {
             {theme === "dark" ? <SunIcon size={16} /> : <MoonIcon size={16} />}
           </button>
           <Link href="/freya" className="hidden items-center gap-1.5 rounded-xl bg-[var(--lavender)] px-3 py-1.5 text-sm font-extrabold text-black md:inline-flex">
-            <NyraMark size={20} /> <span className="max-[420px]:hidden">Freya</span>
+            <ChatIcon size={20} /> <span className="max-[420px]:hidden">Freya</span>
           </Link>
           {signedIn ? (
             <Link href="/profile" aria-label={t("profile")} title={session?.email ?? ""}
@@ -122,7 +122,7 @@ export function Header() {
               {menuItem("/trending", t("trending"), <TrendIcon size={18} />)}
               {menuItem("/ludo", t("ludo"), <DiceIcon size={18} />)}
               {menuItem("/bookmarks", t("bookmarks"), <BookmarkIcon size={18} />)}
-              {menuItem("/freya", t("chatWithNyra"), <NyraMark size={18} />)}
+              {menuItem("/freya", t("chatWithNyra"), <ChatIcon size={18} />)}
               {menuItem("/suggest", t("suggestSite"), <BookIcon size={18} />)}
               {menuItem("/profile", signedIn ? t("profile") : t("signIn"), <UserIcon size={18} />)}
             </div>
@@ -144,6 +144,10 @@ export function Header() {
 export function MobileNav() {
   const { t } = useLang();
   const pathname = usePathname();
+  // No bottom tab bar on the Freya chat page: it is full-screen, and
+  // the tabs just eat space there (they are also hidden while the
+  // keyboard is open, via .kb-open). Every other page keeps them.
+  if (pathname === "/freya" || pathname === "/nyra") return null;
   const signedIn = typeof window !== "undefined" && Boolean(currentSession());
   // Canonical fifth tab: the display name when signed in, else "Sign in".
   const [displayName, setDisplayName] = useState<string | null>(null);

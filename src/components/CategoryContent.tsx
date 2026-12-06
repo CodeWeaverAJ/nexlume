@@ -4,6 +4,7 @@ import Link from "next/link";
 import { SiteGrid, type SiteLite } from "./SiteCard";
 import { DiceIcon } from "./Icons";
 import { getBookmarks } from "../lib/store";
+import { BackButton } from "./BackButton";
 
 export type CategoryGroup = { title: string; blurb?: string; sites: SiteLite[]; emptyNote?: string };
 
@@ -37,7 +38,7 @@ export function CategoryContent({
 
   return (
     <div className="space-y-6 pt-6">
-      <Link href="/" className="text-sm text-[var(--muted)] hover:text-[var(--text)]">← Home</Link>
+      <BackButton />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex items-start gap-4">
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]">

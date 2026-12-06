@@ -46,7 +46,9 @@ export function SectionDice({ sites, label }: { sites: SiteLite[]; label: string
           <SiteLogo name={pick.name} home={pick.home} />
           <span className="min-w-0 flex-1">
             <Link href={`/website/${pick.slug}`} className="block truncate font-bold text-[var(--text)] hover:text-[var(--accent)]">{pick.name}</Link>
-            <span className="block truncate text-xs text-[var(--muted)]">{pick.free ? "Free" : "Paid / store"}</span>
+            <span className="mt-0.5 flex flex-wrap items-center gap-2">
+              <span className={`pill ${pick.free ? "pill-free" : "pill-paid"}`}>{pick.free ? "Free" : "Paid"}</span>
+            </span>
           </span>
           <a href={pick.home} target="_blank" rel="noopener noreferrer" className="btn-primary shrink-0 px-3 py-1.5 text-sm">Visit</a>
           <button type="button" onClick={roll} className="btn-ghost shrink-0 px-3 py-1.5 text-sm">Roll again</button>
