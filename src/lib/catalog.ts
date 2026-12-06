@@ -228,23 +228,24 @@ export function recentlyAdded(adultUnlocked = false): Site[] {
   return visibleSites(adultUnlocked).filter((s) => s.badge === "new");
 }
 
-/** Daily Discovery — canonical pick logic: one site per day from a FIXED
- *  hash order of the pool, same all day, dayNumber/poolSize — so the
- *  rotation walks the whole catalog with no repeats until every site has
- *  had its turn. Free-only narrows the pool (and its day count). */
+/** Daily Discovery — canonical pick logic, verified against the original's
+ *  captured render (1 Dec 2026 = Reuters day 21, 2 Dec = Wattpad day 22,
+ *  3 Dec = Allrecipes day 23 of 118): sites sorted by a SIGNED 32-bit
+ *  h*31+charCode hash of the site NAME (not the slug), indexed by the
+ *  absolute UTC day number mod pool size. Same site all day for everyone,
+ *  no repeats until the pool cycles. Free-only narrows the pool. */
 function hashStr(s: string): number {
   let h = 0;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
   return h;
 }
 function dailyPool(adultUnlocked: boolean, freeOnly: boolean): Site[] {
   const pool = visibleSites(adultUnlocked).filter((s) => !freeOnly || s.free);
-  return [...pool].sort((a, b) => hashStr(a.slug) - hashStr(b.slug));
+  return [...pool].sort((a, b) => hashStr(a.name) - hashStr(b.name));
 }
 export function dailySite(dateStr: string, adultUnlocked = false, freeOnly = false): { site: Site; dayIndex: number; dayNumber: number; poolSize: number } {
   const pool = dailyPool(adultUnlocked, freeOnly);
-  const epoch = Date.UTC(2026, 0, 1);
-  const day = Math.floor((new Date(dateStr + "T00:00:00Z").getTime() - epoch) / 86400000);
+  const day = Math.floor(new Date(dateStr + "T00:00:00Z").getTime() / 86400000);
   const dayIndex = ((day % pool.length) + pool.length) % pool.length;
   return { site: pool[dayIndex], dayIndex, dayNumber: dayIndex + 1, poolSize: pool.length };
 }
