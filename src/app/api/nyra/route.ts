@@ -131,13 +131,17 @@ async function videoLookup(query: string): Promise<MediaItem[]> {
 }
 
 async function newsLookup(query: string): Promise<MediaItem[]> {
+  // Google News RSS flakes from Workers egress (roughly 1 in 3 fails), so
+  // retry once before giving up — the honest "couldn't fetch" reply stays
+  // for a real failure.
+  for (let attempt = 0; attempt < 2; attempt++) {
   try {
     const res = await fetchWithTimeout(
       `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=en-IN&gl=IN&ceid=IN:en`,
       4000,
       { headers: { "User-Agent": "NexLume-NYRA/1.0" } },
     );
-    if (!res.ok) return [];
+    if (!res.ok) continue;
     const xml = await res.text();
     const items: MediaItem[] = [];
     const blocks = xml.match(/<item>[\s\S]*?<\/item>/g) ?? [];
@@ -149,7 +153,9 @@ async function newsLookup(query: string): Promise<MediaItem[]> {
       if (title && link) items.push({ kind: "news", title, url: link, snippet: desc.slice(0, 160) || undefined, source: source || "Google News" });
     }
     return items;
-  } catch { return []; }
+  } catch { /* fall through and retry once */ }
+  }
+  return [];
 }
 
 async function callFreeModel(key: string, system: string, messages: { role: string; content: string }[]): Promise<string | null> {
