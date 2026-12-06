@@ -39,7 +39,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <LangProvider>
           <Header />
-          <main className="mx-auto min-h-[60vh] w-full max-w-[1200px] px-4 pb-24 md:pb-8">{children}</main>
+          {/* Mobile bottom clearance: the floating Freya button is docked
+              96px above the tab bar and is 54px tall, so its top edge sits
+              150px above the viewport bottom (+ safe-area). pb-24 (96px)
+              let the last ~54px of content slide under it at phone width
+              (Daily card, use-case cards, Ludo "Your progress"). 180px
+              clears the button with room to spare. */}
+          <main className="mx-auto min-h-[60vh] w-full max-w-[1200px] px-4 pb-[180px] md:pb-8">{children}</main>
           <Footer />
           <MobileNav />
           <FloatingNyra />

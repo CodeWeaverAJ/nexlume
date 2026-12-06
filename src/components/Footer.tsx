@@ -51,7 +51,7 @@ export function Footer() {
 
   return (
     // Bottom padding on phones so the fixed mobile nav never covers the links.
-    <footer className="mt-14 border-t border-[var(--border)] pb-24 md:pb-8 lg:mt-[72px]">
+    <footer className="mt-14 border-t border-[var(--border)] pb-[180px] md:pb-8 lg:mt-[72px]">{/* 180px: same clearance as <main> — the floating Freya button's top edge sits 150px above the viewport bottom at phone width, so the footer's last links must clear it too. */}
       <div className="mx-auto max-w-[1200px] px-4 pt-8">
         {/* NYRA 24/7 support card */}
         <div className="mb-10 flex items-center gap-4 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[0_1px_2px_rgb(4_2_12/0.5),0_10px_28px_-14px_rgb(4_2_12/0.75)] sm:p-6">
