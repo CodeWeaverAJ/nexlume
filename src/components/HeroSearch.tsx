@@ -213,7 +213,7 @@ export function HeroSearch() {
                 </div>
               )}
               {(!live || live.length === 0) && catMatches.length === 0 && (
-                <p className="text-sm text-[var(--muted)]">No quick matches — press Search and NexLume will open those words on every site, or ask NYRA.</p>
+                <p className="text-sm text-[var(--muted)]">No quick matches — press Search and NexLume will open those words on every site, or ask Freya.</p>
               )}
             </>
           ) : (
@@ -262,7 +262,7 @@ export function HeroSearch() {
       {/* Canonical popular row. */}
       <p className="mt-3 text-center text-sm text-[var(--muted)]">
         Popular: AI · Gaming · Design · Coding&nbsp;&nbsp;|&nbsp;&nbsp;
-        <Link href="/nyra" className="font-semibold text-[var(--lavender)] hover:underline">Meet NYRA -&gt;</Link>
+        <Link href="/freya" className="font-semibold text-[var(--lavender)] hover:underline">Meet Freya -&gt;</Link>
       </p>
 
       {/* Inline search results panel. */}
@@ -274,7 +274,7 @@ export function HeroSearch() {
             <>
               <h2 className="font-display text-xl font-extrabold text-[var(--text)]">“{results.q}”</h2>
               {results.best.length === 0 && results.openAll.length === 0 ? (
-                <p className="mt-3 text-sm text-[var(--muted)]">Nothing matched those words in the hub — try different words, or ask NYRA to find it.</p>
+                <p className="mt-3 text-sm text-[var(--muted)]">Nothing matched those words in the hub — try different words, or ask Freya to find it.</p>
               ) : (
                 <>
                   {results.best.length > 0 && (

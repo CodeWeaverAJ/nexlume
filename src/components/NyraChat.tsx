@@ -251,7 +251,7 @@ export function NyraChat({ compact = false, onClose }: { compact?: boolean; onCl
           )}
           <div className="nyra-orb nyra-orb-sm" aria-hidden="true" />
           <div className="min-w-0 flex-1">
-            <p className="font-display text-xl font-black text-[var(--lavender)]">NYRA <span className="ml-1 rounded-full bg-[var(--lavender)] px-2 py-0.5 align-middle text-[10px] font-black text-black">LIVE AI</span></p>
+            <p className="font-display text-xl font-black text-[var(--lavender)]">Freya <span className="ml-1 rounded-full bg-[var(--lavender)] px-2 py-0.5 align-middle text-[10px] font-black text-black">LIVE AI</span></p>
           </div>
           {messages.length > 0 && (
             <button
@@ -356,7 +356,7 @@ export function NyraChat({ compact = false, onClose }: { compact?: boolean; onCl
           {typing && (
             <div className="flex items-start gap-2">
               <div className="nyra-orb nyra-orb-xs mt-1 shrink-0" aria-hidden="true" />
-              <div className="bubble-nyra typing-dots" aria-label="NYRA is typing"><span /><span /><span /></div>
+              <div className="bubble-nyra typing-dots" aria-label="Freya is typing"><span /><span /><span /></div>
             </div>
           )}
           <div ref={endRef} />
@@ -394,7 +394,7 @@ export function NyraChat({ compact = false, onClose }: { compact?: boolean; onCl
           the keyboard opened. Hidden while typing (also via .kb-open). */}
         {!compact && !keyboardOpen && (
           <p className="nyra-disclaimer mx-auto mt-2.5 w-full max-w-3xl px-2 text-center text-xs leading-relaxed text-[var(--muted)]">
-            NYRA only recommends real sites from the NexLume catalog and never invents links.
+            Freya only recommends real sites from the NexLume catalog and never invents links.
             Her tone shifts with how you talk to her — be kind and she warms up.
           </p>
         )}
@@ -441,10 +441,10 @@ export function FloatingNyra() {
     vv.addEventListener("resize", onResize);
     return () => { vv.removeEventListener("resize", onResize); document.documentElement.classList.remove("kb-open"); };
   }, []);
-  if (pathname === "/nyra" || menuOpen) return null;
+  if (pathname === "/freya" || pathname === "/nyra" || menuOpen) return null;
   return (
     <>
-      <button type="button" onClick={() => setOpen((v) => !v)} aria-label={open ? "Close NYRA chat" : "Chat with NYRA"}
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-label={open ? "Close Freya chat" : "Chat with Freya"}
         className="fixed right-4 z-50 flex h-[54px] w-[54px] items-center justify-center rounded-full bg-[var(--lavender)] text-black shadow-[0_12px_30px_-8px_rgb(192_132_252/0.8)] bottom-[calc(96px+env(safe-area-inset-bottom)+var(--kb,0px))] sm:right-6 lg:bottom-[calc(20px+var(--kb,0px))] lg:h-[60px] lg:w-[60px]"
         style={{ ["--kb" as string]: `${kb}px` }}>
         {open ? <span className="text-xl font-black">✕</span> : <NyraMark size={30} />}

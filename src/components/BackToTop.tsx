@@ -44,7 +44,7 @@ export function BackToTop() {
     };
   }, [show]);
 
-  if (!show || pathname === "/nyra") return null;
+  if (!show || pathname === "/freya" || pathname === "/nyra") return null;
   return (
     <button
       type="button"

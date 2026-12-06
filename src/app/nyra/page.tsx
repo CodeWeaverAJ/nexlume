@@ -1,15 +1,7 @@
-import { NyraChat } from "../../components/NyraChat";
+import { redirect } from "next/navigation";
 
+// /nyra is the old address — Freya lives at /freya now.
+// AJ's saved /nyra link keeps working via this redirect.
 export default function NyraPage() {
-  return (
-    <div className="pt-6">
-      <div className="card overflow-hidden">
-        <NyraChat />
-      </div>
-      {/* The disclaimer lives inside the chat card, right under the
-        composer (ChatGPT-style), and hides while typing — it used to sit
-        here in the page flow, cluttering the gap between the input and
-        the bottom nav when the keyboard opened. */}
-    </div>
-  );
+  redirect("/freya");
 }

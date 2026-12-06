@@ -35,7 +35,7 @@ const ADULT_WORDS = ["porn", "sex", "nsfw", "xxx", "adult site", "adult sites", 
 
 function cleanQuery(message: string): string {
   return message
-    .replace(/^(hey|hi|hello|please|nyra|can you|could you|play|watch|listen to|find|show me|search for)\s+/gi, "")
+    .replace(/^(hey|hi|hello|please|nyra|freya|can you|could you|play|watch|listen to|find|show me|search for)\s+/gi, "")
     .replace(/\s+(please|for me|on youtube|on yt)$/i, "")
     .trim();
 }
@@ -73,7 +73,7 @@ async function invidiousLookup(query: string): Promise<MediaItem[]> {
   const attempts = await Promise.allSettled(
     INVIDIOUS.map(async (base) => {
       const res = await fetchWithTimeout(`${base}/api/v1/search?q=${q}&type=video`, 4000, {
-        headers: { "User-Agent": "NexLume-NYRA/1.0", Accept: "application/json" },
+        headers: { "User-Agent": "NexLume-Freya/1.0", Accept: "application/json" },
       });
       if (!res.ok) return null;
       const data = (await res.json()) as { videoId?: string; title?: string; author?: string }[];
@@ -202,7 +202,7 @@ async function newsLookup(query: string): Promise<MediaItem[]> {
   ];
   const results = await Promise.allSettled(
     sources.map(async (s) => {
-      const res = await fetchWithTimeout(s.url, 4000, { headers: { "User-Agent": "NexLume-NYRA/1.0" } });
+      const res = await fetchWithTimeout(s.url, 4000, { headers: { "User-Agent": "NexLume-Freya/1.0" } });
       if (!res.ok) return [] as MediaItem[];
       const xml = await res.text();
       const blocks = xml.match(/<item>[\s\S]*?<\/item>/g) ?? [];
@@ -436,7 +436,7 @@ function conversationReply(opts: {
   // A proper capabilities reply: what she can do, with examples — never
   // a bare one-liner and never a fall-through to a site list.
   if (/who are you|what are you|what can you do|what do you do/.test(lower)) {
-    return { reply: "I'm NYRA, your NexLume companion — here's what I can do:\n\n• Find websites — ask for anything, like \"free AI image generators\" or \"best manga sites\"\n• Play songs and videos — say \"play Faded by Alan Walker\"\n• Fetch the latest news — ask \"what's the latest news\"\n• Remember you — tell me your name or your favourites and I'll remember them\n• Beat boredom — say \"I'm bored\" and I'll find you a game or a surprise\n• Roll the dice — say \"surprise me\" and I'll pick a site for you\n\nJust talk to me like a friend — and be kind, I warm right up." };
+    return { reply: "I'm Freya, your NexLume companion — here's what I can do:\n\n• Find websites — ask for anything, like \"free AI image generators\" or \"best manga sites\"\n• Play songs and videos — say \"play Faded by Alan Walker\"\n• Fetch the latest news — ask \"what's the latest news\"\n• Remember you — tell me your name or your favourites and I'll remember them\n• Beat boredom — say \"I'm bored\" and I'll find you a game or a surprise\n• Roll the dice — say \"surprise me\" and I'll pick a site for you\n\nJust talk to me like a friend — and be kind, I warm right up." };
   }
 
   return null;
@@ -530,7 +530,7 @@ export async function POST(req: NextRequest) {
       facts.likes && facts.likes.length > 0 ? `They also like: ${facts.likes.join(", ")}.` : "",
     ].filter(Boolean).join(" ");
     const system = [
-      "You are NYRA, the assistant of NexLume, a personal website-discovery site.",
+      "You are Freya, the assistant of NexLume, a personal website-discovery site.",
       toneLine(mood, trust),
       "You are a warm companion, not a search box: answer feelings with empathy, ask follow-up questions, celebrate good news, comfort bad news, and keep a consistent friendly tone.",
       factsLine,

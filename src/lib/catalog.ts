@@ -80,7 +80,7 @@ const STOP_TOKENS = new Set([
   "news", "website", "websites", "site", "sites", "best", "top", "show", "find",
   "get", "please", "the", "a", "an", "for", "to", "of", "and", "or", "in", "on",
   "me", "my", "i", "want", "need", "some", "any", "is", "are", "can", "you",
-  "nyra", "hey", "hi", "hello", "app", "apps", "by",
+  "nyra", "freya", "hey", "hi", "hello", "app", "apps", "by",
 ]);
 
 function tokenize(q: string): string[] {

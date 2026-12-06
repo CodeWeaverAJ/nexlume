@@ -10,7 +10,7 @@ export default function PrivacyPage() {
       </p>
       <p>
         Bookmarks you star while signed out are guest bookmarks; when you sign in or create an account they are
-        copied into your personal bookmarks, so nothing you saved is lost. Your NYRA conversation is also kept in
+        copied into your personal bookmarks, so nothing you saved is lost. Your Freya conversation is also kept in
         NexLume&apos;s own database so it is still there when you come back. Your 18+ confirmation and recent
         searches are remembered only on your own device.
       </p>

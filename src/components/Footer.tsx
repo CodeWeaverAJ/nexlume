@@ -34,7 +34,7 @@ export function Footer() {
   }, [pathname]);
 
   // No footer on the Suggest, Auth or NYRA pages (canonical).
-  if (pathname === "/suggest" || pathname === "/profile" || pathname === "/nyra") return null;
+  if (pathname === "/suggest" || pathname === "/profile" || pathname === "/freya" || pathname === "/nyra") return null;
 
   const langEntry = LANGS.find((l) => l.code === lang) ?? LANGS[0];
   const year = new Date().getFullYear();
@@ -58,12 +58,12 @@ export function Footer() {
           <div className="nyra-orb shrink-0" style={{ width: 56, height: 56 }} aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <p className="text-lg font-extrabold text-[var(--text)] sm:text-xl">
-              Talk to NYRA <span className="ml-1 rounded-md bg-[var(--accent)] px-1.5 py-0.5 align-middle text-xs font-black text-white">24/7</span>
+              Talk to Freya <span className="ml-1 rounded-md bg-[var(--accent)] px-1.5 py-0.5 align-middle text-xs font-black text-white">24/7</span>
             </p>
             <p className="mt-1 text-sm text-[var(--muted)]">
-              Questions, or can&apos;t find a site? NYRA knows the whole catalog and can check the live web — ask her any time.
+              Questions, or can&apos;t find a site? Freya knows the whole catalog and can check the live web — ask her any time.
             </p>
-            <Link href="/nyra" className="btn-primary mt-3 inline-flex min-h-11 items-center px-4 text-sm">Chat</Link>
+            <Link href="/freya" className="btn-primary mt-3 inline-flex min-h-11 items-center px-4 text-sm">Chat</Link>
           </div>
         </div>
 
@@ -91,7 +91,7 @@ export function Footer() {
           </>))}
           {col("Platform", (<>
             {flink("/category/ai", "AI Tools")}
-            {flink("/nyra", "NYRA")}
+            {flink("/freya", "Freya")}
             {email ? (
               <button key="signout" type="button" onClick={() => { signOut(); setEmail(null); setDisplayName(null); }} className="block text-left hover:text-[var(--text)]">
                 Sign out ({email})
@@ -116,7 +116,7 @@ export function Footer() {
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-[var(--faint)]">Good to know</h3>
           <ul className="mt-2.5 space-y-1.5 text-sm text-[var(--muted)]">
             <li>{email ? `Bookmarks are saved to your account — ${email}.` : "Sign in and your bookmarks save to your email account; guest bookmarks carry over when you do."}</li>
-            <li>NYRA chats are saved in NexLume — here when you return.</li>
+            <li>Freya chats are saved in NexLume — here when you return.</li>
             <li>Adults Only (18+) is locked until you confirm your age.</li>
           </ul>
         </div>
@@ -134,7 +134,7 @@ export function Footer() {
         {/* Honest-about row */}
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <p className="min-w-0 flex-1 basis-64 text-sm text-[var(--muted)]">
-            NexLume is a personal project by AJ — a hand-picked directory of the web&apos;s most useful sites, with NYRA to help you find the right one fast. It links out to the real sites; it hosts nothing itself.
+            NexLume is a personal project by AJ — a hand-picked directory of the web&apos;s most useful sites, with Freya to help you find the right one fast. It links out to the real sites; it hosts nothing itself.
           </p>
           <span className="rounded-md bg-[#dc2626] px-1.5 py-0.5 text-xs font-black text-white">18+</span>
           <span className="text-sm font-bold text-[var(--muted)]">Adults Only — locked until you confirm you are 18 or older.</span>

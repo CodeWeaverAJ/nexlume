@@ -83,8 +83,8 @@ export function Header() {
             className="hidden shrink-0 rounded-full border border-[var(--border)] p-2 text-[var(--muted)] hover:text-[var(--text)] min-[400px]:block">
             {theme === "dark" ? <SunIcon size={16} /> : <MoonIcon size={16} />}
           </button>
-          <Link href="/nyra" className="hidden items-center gap-1.5 rounded-xl bg-[var(--lavender)] px-3 py-1.5 text-sm font-extrabold text-black md:inline-flex">
-            <NyraMark size={20} /> <span className="max-[420px]:hidden">NYRA</span>
+          <Link href="/freya" className="hidden items-center gap-1.5 rounded-xl bg-[var(--lavender)] px-3 py-1.5 text-sm font-extrabold text-black md:inline-flex">
+            <NyraMark size={20} /> <span className="max-[420px]:hidden">Freya</span>
           </Link>
           {signedIn ? (
             <Link href="/profile" aria-label={t("profile")} title={session?.email ?? ""}
@@ -121,7 +121,7 @@ export function Header() {
               {menuItem("/trending", t("trending"), <TrendIcon size={18} />)}
               {menuItem("/ludo", t("ludo"), <DiceIcon size={18} />)}
               {menuItem("/bookmarks", t("bookmarks"), <BookmarkIcon size={18} />)}
-              {menuItem("/nyra", t("chatWithNyra"), <NyraMark size={18} />)}
+              {menuItem("/freya", t("chatWithNyra"), <NyraMark size={18} />)}
               {menuItem("/suggest", t("suggestSite"), <BookIcon size={18} />)}
               {menuItem("/profile", signedIn ? t("profile") : t("signIn"), <UserIcon size={18} />)}
             </div>

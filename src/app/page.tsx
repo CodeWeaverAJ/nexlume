@@ -167,12 +167,12 @@ export default function Home() {
       </section>
 
       {/* Meet NYRA */}
-      <section aria-label="Meet NYRA" className="card flex flex-col items-center gap-5 border-[var(--lavender)]/40 p-6 text-center sm:flex-row sm:text-left">
+      <section aria-label="Meet Freya" className="card flex flex-col items-center gap-5 border-[var(--lavender)]/40 p-6 text-center sm:flex-row sm:text-left">
         <div className="nyra-orb" style={{ width: 84, height: 84 }} aria-hidden="true" />
         <div className="min-w-0 flex-1">
-          <h2 className="font-display text-2xl font-extrabold text-[var(--text)]">Meet <span className="text-[var(--lavender)]">NYRA</span></h2>
+          <h2 className="font-display text-2xl font-extrabold text-[var(--text)]">Meet <span className="text-[var(--lavender)]">Freya</span></h2>
           <p className="mt-1 max-w-lg text-[var(--muted)]">Your intelligent companion — she has her own page now.</p>
-          <Link href="/nyra" className="font-display mt-3 inline-flex min-h-12 items-center rounded-xl bg-[var(--lavender)] px-5 font-extrabold text-black">Talk to NYRA →</Link>
+          <Link href="/freya" className="font-display mt-3 inline-flex min-h-12 items-center rounded-xl bg-[var(--lavender)] px-5 font-extrabold text-black">Talk to Freya →</Link>
         </div>
       </section>
 
