@@ -1,4 +1,6 @@
 // Client-side local state. Everything here lives on this device only.
+import { recordVisit } from "./progress";
+
 export function lsGet<T>(key: string, fallback: T): T {
   try {
     const v = localStorage.getItem(key);
@@ -39,10 +41,13 @@ export function mergeGuestBookmarks(email: string) {
 }
 
 // --- Click counts (Trending is derived from these; no fake numbers) ---
+// Every Visit tap is also a discovery for streaks/XP/collections
+// (progress.ts is standalone — no import cycle back into this file).
 export function recordClick(slug: string) {
   const counts = lsGet<Record<string, number>>("nexlume:clicks", {});
   counts[slug] = (counts[slug] ?? 0) + 1;
   lsSet("nexlume:clicks", counts);
+  try { recordVisit(slug); } catch { /* progress must never break a visit */ }
 }
 export function getClicks(): Record<string, number> { return lsGet<Record<string, number>>("nexlume:clicks", {}); }
 

@@ -251,7 +251,10 @@ export function NyraChat({ compact = false, full = false, onClose }: { compact?:
         * is NOT a single tap: it opens the age-confirmation step (date
         * of birth + explicit 18+ confirmation). */}
       <div className={`border-b border-[var(--border)] px-4 ${full ? "py-2.5" : "py-3"}`}>
-        <div className="flex items-center gap-3">
+        {/* Mini window is only ~366px wide on phones: tighter gaps, a
+          * smaller truncated title, and an icon-only lock pill, so the
+          * title can never touch the Clear chat pill. */}
+        <div className={`flex items-center ${compact ? "gap-2" : "gap-3"}`}>
           {!compact ? (
             <BackButton iconOnly />
           ) : (
@@ -259,13 +262,13 @@ export function NyraChat({ compact = false, full = false, onClose }: { compact?:
           )}
           <div className="nyra-orb nyra-orb-sm" aria-hidden="true" />
           <div className="min-w-0 flex-1">
-            <p className="font-display text-xl font-black text-[var(--lavender)]">Freya</p>
+            <p className={`font-display truncate font-black text-[var(--lavender)] ${compact ? "text-lg" : "text-xl"}`}>Freya</p>
           </div>
           {messages.length > 0 && (
             <button
               type="button"
               onClick={() => { setMessages([]); setPlayingKey(null); }}
-              className="inline-flex shrink-0 items-center rounded-full border border-[var(--border)] px-2 py-1 text-[11px] font-semibold text-[var(--muted)] hover:text-[var(--text)]"
+              className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[var(--border)] px-2 py-1 text-[11px] font-semibold text-[var(--muted)] hover:text-[var(--text)]"
               title="Clear this chat"
             >
               Clear chat
@@ -274,10 +277,10 @@ export function NyraChat({ compact = false, full = false, onClose }: { compact?:
           <button
             type="button"
             onClick={() => { if (locked) { setShowUnlock(true); } else { setAdultUnlocked(false); setLocked(true); } }}
-            className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-1 text-[11px] font-semibold ${locked ? "border-red-500/50 text-red-400" : "border-[var(--accent)] text-[var(--accent)]"}`}
+            className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2 py-1 text-[11px] font-semibold ${locked ? "border-red-500/50 text-red-400" : "border-[var(--accent)] text-[var(--accent)]"}`}
             title={locked ? "Adults Only is locked for this visit" : "Adults Only unlocked for this visit — tap to lock again"}
           >
-            <LockIcon size={12} /> {locked ? "18+ locked" : "18+ unlocked"}
+            <LockIcon size={12} /> {compact ? null : locked ? "18+ locked" : "18+ unlocked"}
           </button>
           {compact && onClose && (
             <button type="button" onClick={onClose} aria-label="Close chat" className="shrink-0 rounded-full p-1 text-[var(--muted)] hover:text-[var(--text)]">
@@ -429,7 +432,25 @@ export function FloatingNyra() {
   const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [kb, setKb] = useState(0);
+  // Hide the launcher while scrolling down, show it on scroll up:
+  // a fixed button can never cover an interactive element (e.g. a
+  // bookmark star) while the page is at rest after scrolling down.
+  const [scrollHidden, setScrollHidden] = useState(false);
   const pathname = usePathname();
+  useEffect(() => {
+    let last = window.scrollY;
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const y = window.scrollY;
+        setScrollHidden(y > 140 && y > last + 4);
+        last = y;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); };
+  }, []);
   useEffect(() => {
     const onMenu = (e: Event) => setMenuOpen((e as CustomEvent<{ open: boolean }>).detail?.open ?? false);
     window.addEventListener("nexlume:menu", onMenu);
@@ -455,7 +476,7 @@ export function FloatingNyra() {
   return (
     <>
       <button type="button" onClick={() => setOpen((v) => !v)} aria-label={open ? "Close Freya chat" : "Chat with Freya"}
-        className="fixed right-4 z-50 flex h-[54px] w-[54px] items-center justify-center rounded-full bg-[var(--lavender)] text-black shadow-[0_12px_30px_-8px_rgb(192_132_252/0.8)] bottom-[calc(96px+env(safe-area-inset-bottom)+var(--kb,0px))] sm:right-6 lg:bottom-[calc(20px+var(--kb,0px))] lg:h-[60px] lg:w-[60px]"
+        className={`fixed right-4 z-50 flex h-[54px] w-[54px] items-center justify-center rounded-full bg-[var(--lavender)] text-black shadow-[0_12px_30px_-8px_rgb(192_132_252/0.8)] transition-all duration-200 bottom-[calc(96px+env(safe-area-inset-bottom)+var(--kb,0px))] sm:right-6 lg:bottom-[calc(20px+var(--kb,0px))] lg:h-[60px] lg:w-[60px] ${scrollHidden && !open ? "pointer-events-none translate-y-[130px] opacity-0" : ""}`}
         style={{ ["--kb" as string]: `${kb}px` }}>
         {open ? <span className="text-xl font-black">✕</span> : <ChatIcon size={28} />}
       </button>

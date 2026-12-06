@@ -158,7 +158,7 @@ export function HeroSearch() {
             aria-label={t("search")} className="w-full min-w-0 bg-transparent text-[var(--text)] outline-none min-h-[48px] sm:min-h-[56px]" />
           {q === "" && (
             <span key={ph} aria-hidden="true"
-              className="ph-cycle pointer-events-none absolute inset-y-0 left-0 flex items-center truncate text-[var(--muted)]">
+              className="ph-cycle pointer-events-none absolute inset-y-0 left-0 right-0 flex items-center truncate text-[var(--muted)]">
               {PLACEHOLDERS[ph]}
             </span>
           )}
@@ -181,7 +181,7 @@ export function HeroSearch() {
 
       {/* Focus dropdown: recents / popular categories / trending, or live matches. */}
       {showDropdown && (
-        <div className="absolute inset-x-0 top-full z-30 mt-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-left shadow-[0_1px_2px_rgb(4_2_12/0.5),0_10px_28px_-14px_rgb(4_2_12/0.75)]">
+        <div className="search-drop absolute inset-x-0 top-full z-30 mt-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-left shadow-[0_1px_2px_rgb(4_2_12/0.5),0_10px_28px_-14px_rgb(4_2_12/0.75)]">
           {q.trim().length >= 2 ? (
             <>
               {live && live.length > 0 && (

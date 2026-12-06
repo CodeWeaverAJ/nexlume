@@ -6,6 +6,9 @@ import { TrendingSection } from "../components/TrendingSection";
 import { DailyDiscovery } from "../components/DailyDiscovery";
 import { DiceRoller } from "../components/DiceRoller";
 import { SectionDice } from "../components/SectionDice";
+import { HeroShowcase } from "../components/HeroShowcase";
+import { ProgressStrip } from "../components/ProgressStrip";
+import { Reveal } from "../components/Reveal";
 import { T } from "../components/LangProvider";
 import { LockIcon, SparkleIcon, CompassIcon, DiceIcon, BookIcon, CodeIcon, NexMark, StarIcon, BotIcon, TrendIcon, ClockIcon, GridIcon, GradIcon, FilmIcon } from "../components/Icons";
 import { SectionIcon } from "../components/SectionIcon";
@@ -82,6 +85,7 @@ export default function Home() {
           </h1>
           <p className="max-w-xl text-[var(--muted)]"><T k="heroSubtitle" /></p>
           <HeroSearch />
+          <HeroShowcase />
         </div>
       </section>
 
@@ -93,11 +97,14 @@ export default function Home() {
         <DiceRoller />
       </section>
 
+      {/* Your progress: streak, XP + level, closest collection. */}
+      <ProgressStrip />
+
       {/* Daily Discovery */}
-      <DailyDiscovery />
+      <Reveal><DailyDiscovery /></Reveal>
 
       {/* Explore Categories */}
-      <section id="categories" aria-label="Categories">
+      <Reveal><section id="categories" aria-label="Categories">
         <div className="mb-1"><SectionHeading icon={<GridIcon size={22} />}><T k="categories" /></SectionHeading></div>
         <p className="mb-5 text-sm text-[var(--muted)]">Browse every section. Adults Only stays locked until you unlock it for this visit.</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -122,16 +129,16 @@ export default function Home() {
             <span className="mt-1 block text-xs text-[var(--muted)] line-clamp-2">Adult websites, hidden until you unlock them for this visit.</span>
           </Link>
         </div>
-      </section>
+      </section></Reveal>
 
       {/* Featured Websites */}
-      <section aria-label="Featured">
+      <Reveal><section aria-label="Featured">
         <div className="mb-5"><SectionHeading icon={<StarIcon size={22} />}><T k="featured" /></SectionHeading></div>
         <SiteGrid sites={featured.slice(0, 6)} tilt />
-      </section>
+      </section></Reveal>
 
       {/* Discover AI */}
-      <section aria-label="Discover AI">
+      <Reveal><section aria-label="Discover AI">
         <div className="mb-5 flex items-end justify-between gap-4">
           <div>
             <SectionHeading icon={<BotIcon size={22} />}><T k="discoverAi" /></SectionHeading>
@@ -140,10 +147,10 @@ export default function Home() {
           <Link href="/category/ai" className="btn-ghost shrink-0 px-3 py-1.5 text-sm">See all AI tools</Link>
         </div>
         <SiteGrid sites={ai} />
-      </section>
+      </section></Reveal>
 
       {/* Use cases */}
-      <section aria-label="Use cases">
+      <Reveal><section aria-label="Use cases">
         <div className="mb-1 flex flex-wrap items-end justify-between gap-3">
           <SectionHeading icon={<CompassIcon size={22} />}>Use cases</SectionHeading>
           <Link href="/use-cases" className="text-sm font-bold text-[var(--accent)] hover:underline">All guides →</Link>
@@ -161,23 +168,23 @@ export default function Home() {
             </Link>
           ))}
         </div>
-      </section>
+      </section></Reveal>
 
       {/* Meet NYRA */}
-      <section aria-label="Meet Freya" className="card flex flex-col items-center gap-5 border-[var(--lavender)]/40 p-6 text-center sm:flex-row sm:text-left">
+      <Reveal><section aria-label="Meet Freya" className="card flex flex-col items-center gap-5 border-[var(--lavender)]/40 p-6 text-center sm:flex-row sm:text-left">
         <div className="nyra-orb" style={{ width: 84, height: 84 }} aria-hidden="true" />
         <div className="min-w-0 flex-1">
           <h2 className="font-display text-2xl font-extrabold text-[var(--text)]">Meet <span className="text-[var(--lavender)]">Freya</span></h2>
           <p className="mt-1 max-w-lg text-[var(--muted)]">Your intelligent companion — she has her own page now.</p>
           <Link href="/freya" className="font-display mt-3 inline-flex min-h-12 items-center rounded-xl bg-[var(--lavender)] px-5 font-extrabold text-black">Talk to Freya →</Link>
         </div>
-      </section>
+      </section></Reveal>
 
       {/* Trending Now */}
-      <TrendingSection trending={trending} />
+      <Reveal><TrendingSection trending={trending} /></Reveal>
 
       {/* Recently Added — tighter spacing (mt-10) than the other sections. */}
-      <section aria-label="Recently added" className="-mt-2 lg:-mt-8">
+      <Reveal><section aria-label="Recently added" className="-mt-2 lg:-mt-8">
         <div className="mb-1 flex flex-wrap items-end justify-between gap-3">
           <SectionHeading icon={<ClockIcon size={22} />}><T k="recentlyAdded" /></SectionHeading>
           <SectionDice sites={recent} label="Roll in Recently added" />
@@ -186,7 +193,7 @@ export default function Home() {
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {recent.map((s) => <SiteCard key={s.slug} site={s} />)}
         </div>
-      </section>
+      </section></Reveal>
     </div>
   );
 }

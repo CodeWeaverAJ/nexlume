@@ -4,7 +4,8 @@ import Link from "next/link";
 import { BackButton } from "../../components/BackButton";
 import { SiteLogo } from "../../components/SiteLogo";
 import type { SiteLite } from "../../components/SiteCard";
-import { getLudo, saveLudo, isAdultUnlocked, getBookmarks, toggleBookmark, type LudoProgress } from "../../lib/store";
+import { getLudo, saveLudo, isAdultUnlocked, getBookmarks, toggleBookmark, recordClick, type LudoProgress } from "../../lib/store";
+import { awardLap, recordVisit } from "../../lib/progress";
 import { DiceFace, useDiceTumble } from "../../components/DiceFace";
 import {
   LockIcon, TrophyIcon, DiceIcon, CompassIcon, TagIcon, GiftIcon, FlagIcon,
@@ -132,6 +133,10 @@ export default function LudoPage() {
   }
 
   function recordDiscovery(site: SiteLite, badge?: string) {
+    // A landing IS a discovery: +10 XP first time, +5 XP once a day
+    // after that (progress only — it does not touch the click counts
+    // Trending is derived from).
+    try { recordVisit(site.slug); } catch { /* progress never breaks a discovery */ }
     setLapSites((prev) => (prev.some((s) => s.slug === site.slug) ? prev : [...prev, site]));
     setDiscoveredSites((prev) => (prev.some((s) => s.slug === site.slug) ? prev : [...prev, site]));
     setProgress((prev) => {
@@ -220,6 +225,8 @@ export default function LudoPage() {
               saveLudo(n);
               return n;
             });
+            // A finished lap is also +25 XP in the progress system.
+            try { awardLap(newLaps); } catch { /* progress never breaks a lap */ }
             setMessage(`Lap ${newLaps} complete — you went all the way round the board! Discovery badge earned.`);
             setPhase("idle");
             return;
@@ -500,7 +507,7 @@ export default function LudoPage() {
           </div>
           <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[var(--muted)]">{found.desc}</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <a href={found.home} target="_blank" rel="noreferrer" className="btn-primary min-h-12 rounded-xl px-5 py-3 font-display font-extrabold text-white">
+            <a href={found.home} target="_blank" rel="noreferrer" onClick={() => recordClick(found.slug)} className="btn-primary min-h-12 rounded-xl px-5 py-3 font-display font-extrabold text-white">
               Visit →
             </a>
             <button type="button" onClick={toggleFoundBookmark} className="min-h-12 rounded-xl border border-[var(--border)] px-5 py-3 font-bold">

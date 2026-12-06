@@ -5,7 +5,8 @@ import { useLang } from "./LangProvider";
 import { SiteLogo, clampWords } from "./SiteLogo";
 import { DiceIcon, StarIcon, StarFilled } from "./Icons";
 import { DiceFace, useDiceTumble } from "./DiceFace";
-import { isAdultUnlocked, getBookmarks, toggleBookmark } from "../lib/store";
+import { isAdultUnlocked, getBookmarks, toggleBookmark, recordClick } from "../lib/store";
+import { recordVisit } from "../lib/progress";
 
 type SectionMeta = { id: string; title: string; count: number };
 type SiteLite = { slug: string; name: string; home: string; desc: string; tags: string[]; free: boolean; badge: string; badgeText: string; init: string; sectionId: string };
@@ -73,6 +74,8 @@ export function DiceRoller({ initialSection, showLudoLink = true }: { initialSec
       if (winner) {
         prevSlug.current = winner.slug;
         setPick(winner);
+        // Landing on a site IS a discovery (+10 XP first time).
+        try { recordVisit(winner.slug); } catch { /* progress never breaks a roll */ }
         setSaved(getBookmarks().includes(winner.slug));
         setRollCount((c) => c + 1);
       }
@@ -83,7 +86,7 @@ export function DiceRoller({ initialSection, showLudoLink = true }: { initialSec
   // Deep link (?section=ai) rolls once after mount.
   useEffect(() => {
     if (!initialSection) return;
-    fetchRandom(initialSection).then((site) => { if (site) { prevSlug.current = site.slug; setPick(site); setSaved(getBookmarks().includes(site.slug)); } });
+    fetchRandom(initialSection).then((site) => { if (site) { prevSlug.current = site.slug; setPick(site); try { recordVisit(site.slug); } catch { /* progress never breaks a roll */ } setSaved(getBookmarks().includes(site.slug)); } });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -133,7 +136,7 @@ export function DiceRoller({ initialSection, showLudoLink = true }: { initialSec
             </button>
           </div>
           <div className="mt-4 flex gap-2">
-            <a href={pick.home} target="_blank" rel="noopener noreferrer" className="btn-primary flex-1 px-4 py-2.5 text-sm">Visit</a>
+            <a href={pick.home} target="_blank" rel="noopener noreferrer" onClick={() => recordClick(pick.slug)} className="btn-primary flex-1 px-4 py-2.5 text-sm">Visit</a>
             <button type="button" onClick={() => roll()} className="btn-ghost flex-1 px-4 py-2.5 text-sm">
               <DiceIcon size={16} /> Roll again
             </button>

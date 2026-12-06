@@ -7,6 +7,7 @@ import { mergeGuestBookmarks, getBookmarks } from "../../lib/store";
 import { useLang, LANGS } from "../../components/LangProvider";
 import { NexMark, BookmarkIcon, ChatIcon } from "../../components/Icons";
 import { BackButton } from "../../components/BackButton";
+import { ProgressPanel } from "../../components/ProgressPanel";
 
 /** Profile — a modern account page in the Midnight Aurora style.
  *  Signed out: email + password only (register adds "Your name"), NO
@@ -130,6 +131,8 @@ export default function ProfilePage() {
                   </button>
                 </div>
               </div>
+              {/* Streak, XP + level, collections — real counts from this device. */}
+              <ProgressPanel />
             </div>
           ) : (
             <>
@@ -197,6 +200,8 @@ export default function ProfilePage() {
           )}
         </div>
       </div>
+      {/* Progress lives on this device whether signed in or not. */}
+      <ProgressPanel />
     </div>
   );
 }
