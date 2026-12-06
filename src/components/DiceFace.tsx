@@ -23,10 +23,21 @@ export function DiceFace({ value, size = 56, rolling = false, idle = false, clas
   value: number; size?: number; rolling?: boolean; idle?: boolean; className?: string;
 }) {
   const pips = DICE_PIPS[value] ?? DICE_PIPS[1];
+  // Padding is set in PIXELS from the die's own size, never as a CSS
+  // percentage: percentage padding resolves against the CONTAINING BLOCK's
+  // width, not the die. The port's restore used `padding: 12%` in CSS, so
+  // in a full-width flex column the padding became 12% of ~576px = 69px
+  // on a 52px die — the used width clamped to the padding alone (138px),
+  // the content box collapsed to 0, and every pip measured 0x0: the die
+  // looked like a blank white square in every frame of the tumble, on
+  // /discover AND /ludo. (The artifact never hit this because its rolling
+  // die always sat inside an inline-flex shrink-to-fit wrapper.) Pixel
+  // padding reproduces the same 12% look at every size, in any parent.
+  const pad = Math.max(2, Math.round(size * 0.12));
   return (
     <div
       className={`dice-face ${rolling ? "dice-rolling" : ""} ${idle && !rolling ? "dice-idle" : ""} ${className}`}
-      style={{ width: size, height: size }}
+      style={{ width: size, height: size, padding: pad }}
       role="img"
       aria-label={`Dice showing ${value}`}
     >

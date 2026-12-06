@@ -107,8 +107,14 @@ a.card:hover, .card-hover:hover { transform: translateY(-3px); }
 /* Dice — canonical 2D DiceFace: flat white square, dark pips, face-cycling
  * tumble + rotate/scale wobble. There is deliberately NO 3D cube: the
  * original never had one. */
-.dice-face { background: #fff; border-radius: 22%; box-shadow: 0 10px 24px -8px rgb(0 0 0 / .7); display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 12%; }
-.dice-face .pip { width: 72%; height: 72%; margin: auto; border-radius: 9999px; background: #2a1548; }
+.dice-face { background: #fff; border-radius: 22%; box-shadow: 0 10px 24px -8px rgb(0 0 0 / .7); display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); }
+/* The artifact's cells are flex-centred and the pip is a BLOCK: the port's
+ * restore dropped both, so the pip stayed an inline <span> — width/height
+ * don't apply to inline elements, it collapsed to 0x0. Padding lives on
+ * the component as pixels (see DiceFace): a CSS percentage here resolves
+ * against the containing block, not the die, and blew the die up. */
+.dice-face > span { display: flex; align-items: center; justify-content: center; }
+.dice-face .pip { display: block; width: 72%; height: 72%; border-radius: 9999px; background: #2a1548; }
 .dice-rolling { animation: nlDice 0.36s ease-in-out infinite; }
 @keyframes nlDice { 0% { transform: rotate(0deg) scale(1); } 25% { transform: rotate(-13deg) scale(1.08); } 50% { transform: rotate(9deg) scale(1.04); } 75% { transform: rotate(-6deg) scale(1.06); } 100% { transform: rotate(0deg) scale(1); } }
 .dice-idle { animation: nlDiceIdle 2.2s ease-in-out infinite; }

@@ -398,6 +398,19 @@ function conversationReply(opts: {
     };
   }
 
+  // --- "Surprise me": roll a random site, like the dice. The "Surprise
+  //  me" suggestion chip promises this, and the capabilities reply says
+  //  it too — without an intent it fell through to the catalog search
+  //  and answered "I don't have a site for that one". ---
+  if (/surprise me|surprise|random (site|website|pick)|pick (something|one) for me|roll the dice/.test(lower)) {
+    const pool = visibleSites(opts.adultUnlocked);
+    const site = pool[Math.floor(Math.random() * pool.length)];
+    return {
+      reply: "Surprise! Here's one for you — want another roll?",
+      picks: site ? [site] : [],
+    };
+  }
+
   // --- Thanks / kind words ---
   if (/^(thank|thanks|thx|awesome|amazing|great job|well done|you'?re (great|awesome|amazing|the best|so sweet|so nice)|love you)\b/.test(lower) || lower.includes("thank you")) {
     return { reply: pick([

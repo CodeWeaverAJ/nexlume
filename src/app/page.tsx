@@ -70,8 +70,12 @@ export default function Home() {
   }));
   return (
     <div className="space-y-12 pt-8 lg:space-y-[72px] lg:pt-10">
-      {/* Hero — centred, no card: radial violet wash + beams behind. */}
-      <section className="relative overflow-hidden px-4 py-10 text-center">
+      {/* Hero — centred, no card: radial violet wash + beams behind.
+        *  Deliberately NO overflow-hidden here: it clipped the search
+        *  dropdown at the hero's bottom edge (only a header sliver
+        *  showed). The glow and beams clip themselves (absolute inset-0
+        *  with their own overflow hidden), so nothing else needs it. */}
+      <section className="relative px-4 py-10 text-center">
         <div className="hero-glow" aria-hidden="true" />
         <HeroBeams />
         <div className="relative flex flex-col items-center gap-5">

@@ -14,6 +14,8 @@ export type NyraMsg = { role: "user" | "nyra"; text: string; picks?: SiteLite[];
 
 const HISTORY_KEY = "nexlume:nyraHistory";
 const FACTS_KEY = "nexlume:nyraFacts";
+/** Suggestion chips on a fresh/empty chat (approved 6 Dec NYRA fix). */
+const SUGGESTIONS = ["Play a song", "I'm bored", "Latest news", "Surprise me"];
 export type NyraFacts = { name?: string; favourites?: Record<string, string>; likes?: string[] };
 
 /** Pull small facts out of what the user says ("my name is…", "my
@@ -253,6 +255,19 @@ export function NyraChat({ compact = false, onClose }: { compact?: boolean; onCl
               <div className="nyra-orb" style={{ width: 76, height: 76 }} aria-hidden="true" />
               <p className="font-display mt-5 text-2xl font-black text-[var(--text)]">Hi — ask me anything.</p>
               <p className="mt-1 max-w-sm text-[15px] text-[var(--muted)]">Your intelligent companion.</p>
+              {/* Suggestion chips — an APPROVED improvement from the 6 Dec
+                *  NYRA behaviour fix (e4af118), NOT an artifact regression:
+                *  the restore removed them to match the artifact, AJ's
+                *  tap-test flagged them missing. Fresh/empty chat only —
+                *  they disappear once the conversation starts. */}
+              <div className="mt-6 flex flex-wrap justify-center gap-2">
+                {SUGGESTIONS.map((s) => (
+                  <button key={s} type="button" onClick={() => send(s)} disabled={typing}
+                    className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--text)] disabled:opacity-40">
+                    {s}
+                  </button>
+                ))}
+              </div>
             </div>
           ) : (
             messages.map((m, i) => (
