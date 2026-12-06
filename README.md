@@ -36,7 +36,7 @@ Node 20.9+ required (Next.js 16.4.6, React 19, Tailwind CSS 4, App Router).
 
 - Request: `{ message, history[], adultUnlocked, mood, trust }`.
   Response: `{ reply, picks: Site[], media: {kind, title, url, embedUrl?, snippet?}[] }`.
-- LLM only when `FREEMODEL_API_KEY` is set (Vercel env var, added later by AJ;
+- LLM only when `FREEMODEL_API_KEY` is set (Cloudflare Workers env var / secret, added later by AJ;
   never hardcode a key): POST `https://freemodel.in/v1/chat/completions`,
   model `claude-haiku-5.5`, fallback `deepseek-v4.1-flash-1017` on 429/5xx.
   Both model ids were verified live on 2026-12-02.
@@ -55,7 +55,7 @@ adapter interface (`AuthStore`), so Supabase can plug in later.
 
 ## Future Supabase migration (NOT implemented — no project exists to test against)
 
-1. Create a free Supabase project, then set in Vercel env:
+1. Create a free Supabase project, then set in Cloudflare Workers env:
    `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 2. Tables (free tier is enough):
    - `profiles (id uuid pk, email text unique, display_name text, created_at timestamptz)`
@@ -84,7 +84,19 @@ adapter interface (`AuthStore`), so Supabase can plug in later.
 ## Notes
 
 - `~/workspace/ts-spaces/find-hub-live` (AJ's Muse copy) was not touched.
-- No money was spent, no GitHub repo created, nothing deployed — deploy is AJ's step.
+- No money was spent. GitHub: https://github.com/CodeWeaverAJ/nexlume.
+- Deploy target is Cloudflare Workers (NOT Vercel — Vercel bans adult content,
+  and NexLume has 29 adult sites). OpenNext adapter: `@opennextjs/cloudflare`
+  1.20.18 + Wrangler 4.166.0. `wrangler.jsonc` uses compatibility_date
+  2026-11-26 — the newest date the workerd binary bundled with Wrangler
+  4.166.0 supports locally (2026-12-06 is rejected by local preview).
+  Dashboard import (under adityajha076@gmail.com, never the chief account):
+  Workers → Create → connect GitHub CodeWeaverAJ/nexlume → build with
+  OpenNext → deploy. `npm run preview` serves the built Worker locally;
+  `npm run deploy` builds + deploys (needs a main-account login/token).
+  No R2 incremental-cache bucket is needed — the OpenNext build passes
+  without one. No live URL yet; dashboard deploy + real-browser check
+  are the next steps.
 - `npm install` here uses the ANIMYRA `package-lock.json` verbatim: the npm
   registry currently cannot resolve a transitive `@babel/code-frame@^7.29.17`
   range, so a fresh resolve fails; the pinned lockfile installs cleanly.

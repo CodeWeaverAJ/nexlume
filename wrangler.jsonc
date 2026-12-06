@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "nexlume",
+  "main": ".open-next/worker.js",
+  "upload_source_maps": true,
+  // Newest date supported by the workerd binary bundled with Wrangler 4.166.0
+  // (2026-12-06 is rejected locally: "newest date supported is 2026-11-26").
+  "compatibility_date": "2026-11-26",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  }
+}
