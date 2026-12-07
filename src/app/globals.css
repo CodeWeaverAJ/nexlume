@@ -331,6 +331,16 @@ main { transition: padding-bottom .2s ease; }
   box-shadow: 0 18px 40px -18px rgb(4 2 12 / .8), inset 0 1px 0 rgb(255 255 255 / .07);
 }
 
+/* Lightning CSS strips the unprefixed backdrop-filter when the
+ * -webkit- twin sits in the same rule, leaving only -webkit- in the
+ * built CSS. Re-assert the standard property under @supports so the
+ * shipped stylesheet always carries it (old Safari still gets the
+ * -webkit- one from the rules above). */
+@supports (backdrop-filter: blur(1px)) {
+  .bubble-nyra { backdrop-filter: blur(14px) saturate(1.35); }
+  .glass { backdrop-filter: blur(16px) saturate(1.4); }
+}
+
 /* 5. Animated gradient border: a slowly rotating conic-gradient
  *  ring. @property registers --angle so it can animate; where
  *  @property is unsupported the angle stays 0deg and the border is
