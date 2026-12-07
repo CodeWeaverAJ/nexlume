@@ -60,13 +60,16 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-body),
 ::selection { background: #8b5cf6; color: #fff; }
 /* Depth + feedback: every interactive element gets a visible focus ring,
    and links/buttons ease between states instead of snapping.
-   NOTE: this must stay a :where() rule (zero specificity, as in the
-   original) — a plain :focus-visible rule beats Tailwind's outline-none
-   on the NYRA composer textarea and draws the thick offset cyan
-   rectangle AJ reported on his phone. With :where(), outline-none wins
-   on the textarea and the composer shows only its slim lavender
-   focus-within border. */
+   NOTE: the :where() wrapper alone does NOT fix this — unlayered CSS
+   beats Tailwind's layered utilities in the cascade no matter the
+   specificity, so the plain rule below still drew the thick offset cyan
+   rectangle around the search input (and the Freya composer) on AJ's
+   phone. Inputs/textareas/selects therefore get their own explicit
+   outline:none here: their components provide their own slim lavender
+   focus-within border + halo instead. Links and buttons keep the cyan
+   :where() ring so keyboard focus stays visible there. */
 :where(a, button, input, select, [tabindex]):focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+input:focus-visible, textarea:focus-visible, select:focus-visible { outline: none; }
 
 /* Phone keyboard open (visualViewport shrank >120px — see FloatingNyra):
    hide the fixed chrome that would otherwise float over the keyboard —
@@ -75,7 +78,6 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-body),
    visible area above the keys, like a native chat app. */
 .kb-open .mobile-nav, .kb-open .back-to-top { display: none !important; }
 .kb-open main { padding-bottom: 0 !important; }
-.kb-open .nyra-disclaimer { display: none !important; }
 button:active, a:active { transform: scale(0.98); }
 /* Taps feel instant: no double-tap zoom delay, no grey tap flash. */
 button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
@@ -179,6 +181,25 @@ a.card:hover, .card-hover:hover { transform: translateY(-3px); }
 .reveal.visible { opacity: 1; transform: none; }
 /* XP / collection bars fill smoothly instead of jumping. */
 .xp-bar { transition: width .6s ease; }
+/* "+10 XP" gain floater: rises a touch and fades, 1.6s, once. Calm by
+ * design — no bounce, no confetti. Under prefers-reduced-motion the
+ * global rule below flattens the animation to ~instant, so the
+ * numbers simply update plainly. */
+.xp-float { animation: xpFloat 1.6s ease forwards; }
+@keyframes xpFloat {
+  0% { opacity: 0; transform: translate(-50%, 8px) scale(.96); }
+  15% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -14px) scale(1); }
+}
+/* Streak flame lights up when a new streak day is earned: one gentle
+ * scale + glow pulse, 1.2s. */
+.flame-pulse { animation: flamePulse 1.2s ease; }
+@keyframes flamePulse {
+  0% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(251, 146, 60, 0)); }
+  35% { transform: scale(1.35); filter: drop-shadow(0 0 10px rgba(251, 146, 60, .8)); }
+  100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(251, 146, 60, 0)); }
+}
 /* Hero slideshow: slow calm crossfade only. */
 .hero-slide { transition: opacity .7s ease; }
 /* Search dropdown fades in instead of popping. */

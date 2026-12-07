@@ -148,9 +148,13 @@ export function HeroSearch() {
   const showDropdown = focused && !results;
   return (
     <div className="relative w-full max-w-[750px]" ref={boxRef}>
-      {/* Search card: rounded-2xl, surface bg, violet glow ring on focus. */}
+      {/* Search card: rounded-2xl, surface bg. Focus is the same slim
+        *  lavender border + soft halo as the Freya composer — never the
+        *  thick offset cyan rectangle the old global :focus-visible
+        *  rule drew around the input (and the cycling placeholder
+        *  overlay) on AJ's phone. */}
       <form onSubmit={(e) => { e.preventDefault(); go(q); }}
-        className="flex items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 shadow-[0_1px_2px_rgb(4_2_12/0.5),0_10px_28px_-14px_rgb(4_2_12/0.75)] focus-within:border-[var(--accent)] focus-within:shadow-[0_0_0_3px_rgb(139_92_246/0.16)]">
+        className="flex items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 shadow-[0_1px_2px_rgb(4_2_12/0.5),0_10px_28px_-14px_rgb(4_2_12/0.75)] focus-within:border-[var(--lavender)]/70 focus-within:shadow-[0_0_0_3px_rgb(192_132_252/0.15)]">
         <SearchIcon size={19} className="shrink-0 text-[var(--muted)]" />
         <div className="relative min-w-0 flex-1">
           <input value={q} onChange={(e) => { setQ(e.target.value); if (results) setResults(null); }} placeholder=""

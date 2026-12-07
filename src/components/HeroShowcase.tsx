@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { dailySite, featuredSites, trendingSites, todayISO, sectionById } from "../lib/catalog";
 import { recordClick, isAdultUnlocked } from "../lib/store";
@@ -27,6 +27,16 @@ export function HeroShowcase() {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(false);
+  // Swipe: a horizontal flick changes slides (touch only — the dots
+  // and the auto-advance are the other two ways).
+  const touchX = useRef<number | null>(null);
+
+  /** Tapping anywhere on a slide opens that site (same as Visit) —
+   *  the card used to open only via its Visit button. */
+  function openSlide(s: { site: (typeof items)[number]["site"] }) {
+    recordClick(s.site.slug);
+    window.open(s.site.home, "_blank", "noopener,noreferrer");
+  }
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -51,15 +61,29 @@ export function HeroShowcase() {
       className="relative mx-auto mt-6 w-full max-w-xl text-left"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      onTouchStart={() => setPaused(true)}
-      onTouchEnd={() => setTimeout(() => setPaused(false), 4000)}
+      onTouchStart={(e) => { touchX.current = e.touches[0]?.clientX ?? null; setPaused(true); }}
+      onTouchEnd={(e) => {
+        const start = touchX.current;
+        touchX.current = null;
+        if (start !== null) {
+          const dx = (e.changedTouches[0]?.clientX ?? start) - start;
+          if (dx < -40) setIndex((i) => (i + 1) % items.length);
+          else if (dx > 40) setIndex((i) => (i - 1 + items.length) % items.length);
+        }
+        setTimeout(() => setPaused(false), 4000);
+      }}
     >
       <div className="relative h-[132px] sm:h-[124px]" aria-live="off">
         {items.map((s, i) => (
           <div
             key={s.site.slug + s.label}
             aria-hidden={i !== index}
-            className={`hero-slide absolute inset-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)]/80 p-4 ${i === index ? "opacity-100" : "pointer-events-none opacity-0"}`}
+            role="button"
+            tabIndex={i === index ? 0 : -1}
+            aria-label={`Open ${s.site.name}`}
+            onClick={() => { if (i === index) openSlide(s); }}
+            onKeyDown={(e) => { if (i === index && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openSlide(s); } }}
+            className={`hero-slide absolute inset-0 cursor-pointer rounded-2xl border border-[var(--border)] bg-[var(--surface)]/80 p-4 ${i === index ? "opacity-100" : "pointer-events-none opacity-0"}`}
           >
             <div className="flex items-start gap-3">
               <SiteLogo name={s.site.name} home={s.site.home} size="lg" />
@@ -89,8 +113,11 @@ export function HeroShowcase() {
           ))}
         </div>
         <div className="flex gap-2">
-          <Link href={`/website/${current.site.slug}`} className="btn-ghost px-3 py-1.5 text-xs">Details</Link>
-          <a href={current.site.home} target="_blank" rel="noopener noreferrer" onClick={() => recordClick(current.site.slug)}
+          {/* These sit outside the slide (dots row), but stopPropagation
+            * keeps them independent anyway — the slide's own tap opens
+            * the site, Details goes to the details page, Visit opens it. */}
+          <Link href={`/website/${current.site.slug}`} onClick={(e) => e.stopPropagation()} className="btn-ghost px-3 py-1.5 text-xs">Details</Link>
+          <a href={current.site.home} target="_blank" rel="noopener noreferrer" onClick={(e) => { e.stopPropagation(); recordClick(current.site.slug); }}
             className="btn-primary px-3 py-1.5 text-xs">Visit →</a>
         </div>
       </div>

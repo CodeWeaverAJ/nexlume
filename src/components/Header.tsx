@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLang, LANGS } from "./LangProvider";
 import { currentSession, currentDisplayName, signOut } from "../lib/auth";
-import { CompassIcon, GridIcon, SparkleIcon, TrendIcon, BookmarkIcon, UserIcon, SunIcon, MoonIcon, HomeIcon, DiceIcon, MenuIcon, XIcon, ChevronRightIcon, BookIcon, NexMark, ChatIcon } from "./Icons";
+import { CompassIcon, GridIcon, SparkleIcon, TrendIcon, BookmarkIcon, UserIcon, SunIcon, MoonIcon, HomeIcon, DiceIcon, MenuIcon, XIcon, ChevronRightIcon, BookIcon, NexMark, ChatIcon, GlobeIcon } from "./Icons";
 import { SectionIcon } from "./SectionIcon";
 
 type SectionMeta = { id: string; title: string; count: number };
@@ -50,6 +50,11 @@ export function Header() {
       {sub && <span className="shrink-0 text-xs text-[var(--muted)]">{sub}</span>}
     </Link>
   );
+  // No site header at all on the Freya chat page: like ChatGPT/Claude
+  // it gets only its own slim chat header (back + orb + "Freya") — the
+  // full header was a whole extra section eating space. Every other
+  // page keeps the header.
+  if (pathname === "/freya" || pathname === "/nyra") return null;
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--nav)] backdrop-blur">
       <div className="mx-auto flex h-[60px] min-w-0 max-w-[1200px] items-center gap-1.5 px-3 sm:gap-2 sm:px-4 lg:h-[72px]">
@@ -75,7 +80,10 @@ export function Header() {
           {link("/ludo", t("ludo"), <DiceIcon size={16} />)}
           {link("/bookmarks", t("bookmarks"), <BookmarkIcon size={16} />)}
         </nav>
-        <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
+        {/* Right-side controls are desktop-only: on phones the bar is
+          * just hamburger + logo — language, theme and sign-in live in
+          * the hamburger menu instead (they crowded the bar badly). */}
+        <div className="ml-auto hidden min-w-0 items-center gap-1.5 sm:gap-2 md:flex">
           <select aria-label={t("language")} value={lang} onChange={(e) => setLangCode(e.target.value as never)}
             className="w-[5.5rem] shrink-0 truncate rounded-full border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-sm text-[var(--text)] sm:w-auto">
             {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
@@ -125,6 +133,21 @@ export function Header() {
               {menuItem("/freya", t("chatWithNyra"), <ChatIcon size={18} />)}
               {menuItem("/suggest", t("suggestSite"), <BookIcon size={18} />)}
               {menuItem("/profile", signedIn ? t("profile") : t("signIn"), <UserIcon size={18} />)}
+              {/* Settings that used to crowd the header bar — theme and
+                * language now live here in the menu. Neither navigates,
+                * so the menu stays open after using them. */}
+              <button type="button" onClick={toggleTheme} className="flex items-center gap-3 rounded-xl px-3 py-3 text-left text-[var(--text)] hover:bg-[var(--surface2)]">
+                <span className="text-[var(--accent)]">{theme === "dark" ? <SunIcon size={18} /> : <MoonIcon size={18} />}</span>
+                <span className="min-w-0 flex-1 font-semibold">{theme === "dark" ? t("lightMode") : t("darkMode")}</span>
+              </button>
+              <div className="flex items-center gap-3 rounded-xl px-3 py-3 text-[var(--text)]">
+                <span className="text-[var(--accent)]"><GlobeIcon size={18} /></span>
+                <span className="min-w-0 flex-1 font-semibold">{t("language")}</span>
+                <select aria-label={t("language")} value={lang} onChange={(e) => setLangCode(e.target.value as never)}
+                  className="shrink-0 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-sm text-[var(--text)]">
+                  {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
+                </select>
+              </div>
             </div>
           ) : (
             <div className="flex flex-col gap-0.5">

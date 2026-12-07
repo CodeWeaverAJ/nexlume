@@ -13,6 +13,11 @@ export type ProgressEventDetail = {
   isNew: boolean;
   levelUp?: { level: number; name: string };
   completed?: { id: string; title: string }[];
+  /** True when this visit is the first activity of a new streak day
+   *  (streak started or continued) — the UI lights the flame for it. */
+  streakDay?: boolean;
+  /** Current streak after this visit. */
+  streak?: number;
 };
 
 export type Progress = {
@@ -185,6 +190,7 @@ export function recordVisit(slug: string): ProgressEventDetail {
   // today repeats it, any longer gap restarts it at 1. A missed day
   // resets it — stated plainly in the UI.
   const last = p.days[p.days.length - 1];
+  const isNewDay = last !== today;
   if (!last) p.streak = 1;
   else if (last === today) { /* streak unchanged */ }
   else if (dayDiff(last, today) === 1) p.streak += 1;
@@ -207,7 +213,7 @@ export function recordVisit(slug: string): ProgressEventDetail {
   const completed = checkCelebrations(p, beforeDone);
   if (afterLevel > p.seenLevel) p.seenLevel = afterLevel;
   save(p);
-  const detail: ProgressEventDetail = { gained, isNew, completed };
+  const detail: ProgressEventDetail = { gained, isNew, completed, streakDay: isNewDay, streak: p.streak };
   if (afterLevel > beforeLevel) detail.levelUp = { level: afterLevel, name: levelFor(p.xp).name };
   emit(detail);
   return detail;

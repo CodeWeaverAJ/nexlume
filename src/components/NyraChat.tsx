@@ -129,6 +129,44 @@ function VideoCard({ item, playing, onPlay }: { item: MediaItem; playing: boolea
   );
 }
 
+/** Shared visual-viewport tracking (artifact behaviour, Brave-proof).
+ *  `interactive-widget=resizes-content` (layout viewport) makes the
+ *  LAYOUT viewport shrink with the keyboard, so innerHeight and the
+ *  visual viewport shrink together and `innerHeight - vv.height` stays
+ *  ~0 even with the keyboard open. The keyboard is therefore detected
+ *  against the tallest viewport seen (the keyboard-closed height),
+ *  not the current innerHeight — the same comparison still works in
+ *  browsers that overlay the keyboard instead (innerHeight stays
+ *  full there, vv.height shrinks). `kb` is the overlay lift: the
+ *  keyboard height when it overlays, 0 when the layout resized. */
+function useKeyboard() {
+  const [state, setState] = useState({ vvHeight: null as number | null, keyboardOpen: false, kb: 0 });
+  const fullRef = useRef(0);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const update = () => {
+      const vh = Math.round(vv.height);
+      const ih = Math.round(window.innerHeight);
+      // Only grow the "full" height while the keyboard is closed
+      // (viewports equal) — otherwise the shrunk height would become
+      // the new full and the keyboard would never be detected.
+      if (ih - vh <= 120) fullRef.current = Math.max(fullRef.current, ih, vh);
+      setState({ vvHeight: vh, keyboardOpen: fullRef.current - vh > 120, kb: Math.max(0, ih - vh) });
+    };
+    update();
+    vv.addEventListener("resize", update);
+    vv.addEventListener("scroll", update);
+    window.addEventListener("resize", update);
+    return () => {
+      vv.removeEventListener("resize", update);
+      vv.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+  return state;
+}
+
 export function NyraChat({ compact = false, full = false, onClose }: { compact?: boolean; full?: boolean; onClose?: () => void }) {
   const { t } = useLang();
   // Canonical empty state: no seeded greeting message — when there are no
@@ -152,24 +190,14 @@ export function NyraChat({ compact = false, full = false, onClose }: { compact?:
   useEffect(() => { lsSet(HISTORY_KEY, messages.slice(-40)); }, [messages]);
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [messages, typing]);
 
-  // ── Phone keyboard tracking (artifact App.tsx) ──
-  // When the on-screen keyboard opens, the LAYOUT viewport (and so
-  // 100dvh) does not shrink — only the VISUAL viewport does. While the
-  // keyboard is open the chat is sized to the visible area instead
-  // (vvHeight − 84: 60px site header + 24px page padding), so the
-  // newest messages and the composer sit just above the keys instead
-  // of hiding behind them — the exact bug in AJ's phone screenshots.
-  const [vvHeight, setVvHeight] = useState<number | null>(null);
-  useEffect(() => {
-    const vv = window.visualViewport;
-    if (!vv) return;
-    const update = () => setVvHeight(Math.round(vv.height));
-    update();
-    vv.addEventListener("resize", update);
-    vv.addEventListener("scroll", update);
-    return () => { vv.removeEventListener("resize", update); vv.removeEventListener("scroll", update); };
-  }, []);
-  const keyboardOpen = vvHeight !== null && window.innerHeight - vvHeight > 120;
+  // ── Phone keyboard tracking (artifact App.tsx, via useKeyboard) ──
+  // While the keyboard is open the chat is sized to the visible area,
+  // so the newest messages and the composer sit just above the keys
+  // instead of hiding behind them — the exact bug in AJ's phone
+  // screenshots. With resizes-content the layout viewport already
+  // shrinks, so 100dvh tracks the keys on its own; the vvHeight style
+  // below is the fallback for browsers that overlay the keyboard.
+  const { vvHeight, keyboardOpen } = useKeyboard();
   // Re-pin to the newest message as the keyboard settles, so the latest
   // reply is never left hidden behind it (artifact NyraChatBox).
   useEffect(() => {
@@ -227,20 +255,20 @@ export function NyraChat({ compact = false, full = false, onClose }: { compact?:
     setTimeout(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 120);
   }
 
-  // Root height — full-screen chat (ChatGPT-style): the page is the
-  // chat. The only chrome above it is the 60px site header (72px
-  // desktop), so the chat is exactly 100dvh minus that — no card, no
-  // page padding, no bottom tab bar, no page scroll, header never
-  // scrolls away. While the keyboard is open the height is the visible
-  // area instead (vvHeight − 60: the header only), so the composer
-  // sits just above the keys and the message column shrinks to fit.
-  // The compact mini-chat window is 80dvh (was 70dvh — it felt
-  // cramped). The old card height is kept only as a fallback.
-  const fullHeight = "h-[calc(100dvh-60px-env(safe-area-inset-bottom))] lg:h-[calc(100dvh-72px)]";
+  // Root height — full-screen chat (ChatGPT-style): the page IS the
+  // chat. There is no site header on /freya any more (Header returns
+  // null there), so the chat is exactly 100dvh — no card, no page
+  // padding, no bottom tab bar, no page scroll. While the keyboard is
+  // open the height is the visible area instead (vvHeight, nothing
+  // above the chat to subtract), so the composer sits flush just
+  // above the keys with no dead gap underneath and the message column
+  // shrinks to fit. The compact mini-chat window is 80dvh. The old
+  // card height is kept only as a fallback.
+  const fullHeight = "h-[100dvh]";
   return (
     <div
       className={`flex flex-col ${compact ? "h-[80dvh]" : full ? fullHeight : "h-[calc(100dvh-180px-env(safe-area-inset-bottom))] min-h-[420px] lg:h-[calc(100dvh-128px)]"}`}
-      style={!compact && keyboardOpen && vvHeight !== null ? { height: Math.max(240, vvHeight - (full ? 60 : 84)), minHeight: 0 } : undefined}
+      style={!compact && keyboardOpen && vvHeight !== null ? { height: Math.max(240, vvHeight - (full ? 0 : 84)), minHeight: 0 } : undefined}
     >
       {/* Chat header: back button (full page — goes back in history)
         * or chat glyph (mini window), 40px orb, just "Freya" in
@@ -399,16 +427,8 @@ export function NyraChat({ compact = false, full = false, onClose }: { compact?:
             ↑
           </button>
         </form>
-        {/* Disclaimer, ChatGPT-style, right under the composer inside
-          the card — it used to sit below the card in the page flow,
-          cluttering the space between the input and the bottom nav when
-          the keyboard opened. Hidden while typing (also via .kb-open). */}
-        {!compact && !keyboardOpen && (
-          <p className="nyra-disclaimer mx-auto mt-2.5 w-full max-w-3xl px-2 text-center text-xs leading-relaxed text-[var(--muted)]">
-            Freya only recommends real sites from the NexLume catalog and never invents links.
-            Her tone shifts with how you talk to her — be kind and she warms up.
-          </p>
-        )}
+        {/* No disclaimer under the composer any more — AJ asked for it
+          gone: it took space under the input and added nothing. */}
       </div>
     </div>
   );
@@ -423,20 +443,30 @@ export function NyraChat({ compact = false, full = false, onClose }: { compact?:
  *  The window sits above it: bottom calc(164px + safe-area),
  *  w min(94vw, 420px), max-h 85dvh — bigger than the old 370px / 70vh
  *  card, which felt cramped — rounded-2xl, lavender/60 border.
- *  Keyboard fix: when the on-screen keyboard opens, the visual viewport
- *  shrinks — the launcher and window are lifted by that gap, otherwise
- *  the composer and the newest reply hide behind the keyboard (the exact
- *  bug in AJ's phone screenshot, where the orb overlapped a Visit button
- *  and the "Tell me what can you do" reply was never visible). */
+ *  Keyboard fix: when the on-screen keyboard opens, the mini window is
+ *  lifted by that gap (--kb), otherwise the composer and the newest
+ *  reply hide behind the keyboard (the exact bug in AJ's phone
+ *  screenshot, where the orb overlapped a Visit button and the reply
+ *  was never visible). The launcher itself HIDES while the keyboard
+ *  is open (unless the window is open): lifted by --kb it used to
+ *  land mid-screen, right on top of the hero headline, while typing
+ *  in the search box. */
 export function FloatingNyra() {
   const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [kb, setKb] = useState(0);
   // Hide the launcher while scrolling down, show it on scroll up:
   // a fixed button can never cover an interactive element (e.g. a
   // bookmark star) while the page is at rest after scrolling down.
   const [scrollHidden, setScrollHidden] = useState(false);
   const pathname = usePathname();
+  // Keyboard tracking (shared hook): `kb` lifts the launcher/window
+  // by the keyboard height when it overlays; `keyboardOpen` hides the
+  // fixed chrome via the kb-open class. The launcher itself is HIDDEN
+  // while the keyboard is open (unless the mini window is open, when
+  // it is the ✕ that closes it) — lifted by --kb it used to land
+  // mid-screen, right on top of the hero headline, while typing in
+  // the search box.
+  const { kb, keyboardOpen } = useKeyboard();
   useEffect(() => {
     let last = window.scrollY;
     let raf = 0;
@@ -457,26 +487,17 @@ export function FloatingNyra() {
     return () => window.removeEventListener("nexlume:menu", onMenu);
   }, []);
   useEffect(() => {
-    const vv = window.visualViewport;
-    if (!vv) return;
-    const onResize = () => {
-      const kb = Math.max(0, window.innerHeight - vv.height);
-      setKb(kb);
-      // Phone keyboard open (threshold 120px, as in the original):
-      // hide the fixed chrome — bottom tab bar, back-to-top — via the
-      // kb-open class, otherwise it floats over the keyboard and hides
-      // the newest messages. The launcher itself is lifted by --kb.
-      document.documentElement.classList.toggle("kb-open", kb > 120);
-    };
-    onResize();
-    vv.addEventListener("resize", onResize);
-    return () => { vv.removeEventListener("resize", onResize); document.documentElement.classList.remove("kb-open"); };
-  }, []);
+    // Phone keyboard open: hide the fixed chrome — bottom tab bar,
+    // back-to-top — via the kb-open class, otherwise it floats over
+    // the keyboard and hides the newest messages.
+    document.documentElement.classList.toggle("kb-open", keyboardOpen);
+    return () => { document.documentElement.classList.remove("kb-open"); };
+  }, [keyboardOpen]);
   if (pathname === "/freya" || pathname === "/nyra" || menuOpen) return null;
   return (
     <>
       <button type="button" onClick={() => setOpen((v) => !v)} aria-label={open ? "Close Freya chat" : "Chat with Freya"}
-        className={`fixed right-4 z-50 flex h-[54px] w-[54px] items-center justify-center rounded-full bg-[var(--lavender)] text-black shadow-[0_12px_30px_-8px_rgb(192_132_252/0.8)] transition-all duration-200 bottom-[calc(96px+env(safe-area-inset-bottom)+var(--kb,0px))] sm:right-6 lg:bottom-[calc(20px+var(--kb,0px))] lg:h-[60px] lg:w-[60px] ${scrollHidden && !open ? "pointer-events-none translate-y-[130px] opacity-0" : ""}`}
+        className={`fixed right-4 z-50 flex h-[54px] w-[54px] items-center justify-center rounded-full bg-[var(--lavender)] text-black shadow-[0_12px_30px_-8px_rgb(192_132_252/0.8)] transition-all duration-200 bottom-[calc(96px+env(safe-area-inset-bottom)+var(--kb,0px))] sm:right-6 lg:bottom-[calc(20px+var(--kb,0px))] lg:h-[60px] lg:w-[60px] ${((scrollHidden || keyboardOpen) && !open) ? "pointer-events-none translate-y-[130px] opacity-0" : ""}`}
         style={{ ["--kb" as string]: `${kb}px` }}>
         {open ? <span className="text-xl font-black">✕</span> : <ChatIcon size={28} />}
       </button>

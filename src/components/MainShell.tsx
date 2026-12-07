@@ -4,10 +4,11 @@ import type { ReactNode } from "react";
 import { ProgressToast } from "./ProgressToast";
 
 /** Main shell: the Freya chat page is full-screen like ChatGPT — no side
- *  padding, no bottom clearance (the bottom tab bar is hidden there, so
- *  the chat fills the whole page under the site header). Every other page
- *  keeps the standard padded shell with 180px of bottom clearance on
- *  phones so the floating Freya button never covers content. */
+ *  padding, no bottom clearance (the bottom tab bar is hidden there and
+ *  there is no site header, so the chat fills the whole page). Every
+ *  other page keeps the standard padded shell with 180px of bottom
+ *  clearance on phones so the floating Freya button never covers
+ *  content. */
 export function MainShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const isChat = pathname === "/freya" || pathname === "/nyra";

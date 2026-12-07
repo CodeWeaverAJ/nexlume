@@ -32,6 +32,16 @@ export const viewport: Viewport = {
     { media: "(prefers-color-scheme: light)", color: "#f6f4fc" },
     { media: "(prefers-color-scheme: dark)", color: "#090714" },
   ],
+  /* resizes-content: when the on-screen keyboard opens, the LAYOUT
+   * viewport shrinks to the visible area instead of the keyboard
+   * overlaying it — so 100dvh always equals the area above the keys
+   * and the Freya composer sits flush above them with no dead gap
+   * underneath (AJ's phone screenshot showed a big empty gap because
+   * the old overlays-content behaviour left the chat sized from a
+   * stale visualViewport measurement in Brave). Browsers that don't
+   * support this fall back to overlays-content, where the JS
+   * visualViewport tracking in NyraChat sizes the chat instead. */
+  interactiveWidget: "resizes-content",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

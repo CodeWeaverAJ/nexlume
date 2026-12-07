@@ -85,16 +85,20 @@ export function DailyDiscovery() {
                 refCb={(el) => { panelRefs.current[i] = el; }} />
             ))}
           </div>
-          {/* Sticky visual card: compact bar on phones, vertical card on desktop. */}
+          {/* Sticky visual card: compact bar on phones, vertical card on desktop.
+            * Tapping anywhere on it opens the site (same as Visit). */}
           <div className="sticky top-[68px] z-10 lg:top-24 lg:self-start">
-            <div key={days[active].date} className="daily-settle card flex items-center gap-3 p-4 lg:flex-col lg:items-center lg:p-6 lg:text-center">
+            <div key={days[active].date} role="button" tabIndex={0} aria-label={`Open ${days[active].site.name}`}
+              onClick={() => { recordClick(days[active].site.slug); window.open(days[active].site.home, "_blank", "noopener,noreferrer"); }}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); recordClick(days[active].site.slug); window.open(days[active].site.home, "_blank", "noopener,noreferrer"); } }}
+              className="daily-settle card flex cursor-pointer items-center gap-3 p-4 lg:flex-col lg:items-center lg:p-6 lg:text-center">
               <SiteLogo name={days[active].site.name} home={days[active].site.home} size="xl" />
               <div className="min-w-0 flex-1 lg:flex-none">
                 <p className="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">{days[active].label} · {fmtDay(days[active].date)}</p>
                 <p className="font-display truncate text-lg font-extrabold text-[var(--text)] lg:text-2xl lg:whitespace-normal">{days[active].site.name}</p>
                 <p className="hidden text-sm text-[var(--muted)] lg:block">day {days[active].dayNumber} of {days[active].poolSize}</p>
               </div>
-              <a href={days[active].site.home} target="_blank" rel="noopener noreferrer" onClick={() => recordClick(days[active].site.slug)}
+              <a href={days[active].site.home} target="_blank" rel="noopener noreferrer" onClick={(e) => { e.stopPropagation(); recordClick(days[active].site.slug); }}
                 className="btn-primary hidden shrink-0 px-4 py-2 text-sm lg:inline-flex">Visit →</a>
             </div>
           </div>
@@ -106,15 +110,21 @@ export function DailyDiscovery() {
 
 function DayPanel({ day, index, active, refCb }: { day: DayPick; index: number; active: boolean; refCb: (el: HTMLElement | null) => void }) {
   const [saved, setSaved] = useState(() => typeof window === "undefined" ? false : getBookmarks().includes(day.site.slug));
+  // Tapping anywhere on the panel opens the site (same as Visit) —
+  // the panel used to open only via its Visit button. Star, Details
+  // and Bookmark stop the tap so they keep their own jobs.
+  const open = () => { recordClick(day.site.slug); window.open(day.site.home, "_blank", "noopener,noreferrer"); };
   return (
-    <article ref={refCb} data-idx={index}
-      className={`rounded-2xl border bg-[var(--surface)] p-5 lg:min-h-[36vh] ${active ? "border-[var(--accent)]" : "border-[var(--border)] opacity-50 scale-[0.995]"}`}>
+    <article ref={refCb} data-idx={index} role="button" tabIndex={0} aria-label={`Open ${day.site.name}`}
+      onClick={open}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } }}
+      className={`cursor-pointer rounded-2xl border bg-[var(--surface)] p-5 lg:min-h-[36vh] ${active ? "border-[var(--accent)]" : "border-[var(--border)] opacity-50 scale-[0.995]"}`}>
       <div className="flex items-start justify-between gap-3">
         <span className={`rounded-full px-3 py-1 text-xs font-bold ${day.label === "Today" ? "bg-[var(--accent)] text-white" : "bg-[var(--surface2)] text-[var(--muted)]"}`}>
           {day.label}
         </span>
         <button type="button" aria-label={saved ? `Remove ${day.site.name} from bookmarks` : `Bookmark ${day.site.name}`}
-          onClick={() => setSaved(toggleBookmark(day.site.slug).includes(day.site.slug))}
+          onClick={(e) => { e.stopPropagation(); setSaved(toggleBookmark(day.site.slug).includes(day.site.slug)); }}
           className="text-[var(--accent)] hover:text-[var(--accent-hover)]">
           {saved ? <StarFilled size={22} /> : <StarIcon size={22} />}
         </button>
@@ -133,10 +143,10 @@ function DayPanel({ day, index, active, refCb }: { day: DayPick; index: number; 
           exists for this site, falling back to the catalog description. */}
       <p className="mt-2 text-[var(--muted)]">{day.site.dailyWhy ?? day.site.desc}</p>
       <div className="mt-4 flex flex-wrap gap-2">
-        <a href={day.site.home} target="_blank" rel="noopener noreferrer" onClick={() => recordClick(day.site.slug)}
+        <a href={day.site.home} target="_blank" rel="noopener noreferrer" onClick={(e) => { e.stopPropagation(); recordClick(day.site.slug); }}
           className="btn-primary min-h-12 whitespace-nowrap px-6">Visit {day.site.name} →</a>
-        <Link href={`/website/${day.site.slug}`} className="btn-ghost min-h-12 px-4">Details</Link>
-        <button type="button" onClick={() => setSaved(toggleBookmark(day.site.slug).includes(day.site.slug))}
+        <Link href={`/website/${day.site.slug}`} onClick={(e) => e.stopPropagation()} className="btn-ghost min-h-12 px-4">Details</Link>
+        <button type="button" onClick={(e) => { e.stopPropagation(); setSaved(toggleBookmark(day.site.slug).includes(day.site.slug)); }}
           className="btn-ghost min-h-12 px-4">{saved ? "Bookmarked" : "Bookmark"}</button>
       </div>
     </article>

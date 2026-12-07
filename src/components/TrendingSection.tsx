@@ -14,7 +14,7 @@ function TrendCardStar({ slug, name }: { slug: string; name: string }) {
   const [saved, setSaved] = useState(() => typeof window === "undefined" ? false : getBookmarks().includes(slug));
   return (
     <button type="button" aria-label={saved ? `Remove ${name} from bookmarks` : `Bookmark ${name}`} aria-pressed={saved}
-      onClick={() => setSaved(toggleBookmark(slug).includes(slug))}
+      onClick={(e) => { e.stopPropagation(); setSaved(toggleBookmark(slug).includes(slug)); }}
       className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--accent)] hover:bg-[var(--surface2)]">
       {saved ? <StarFilled size={18} /> : <StarIcon size={18} />}
     </button>
@@ -61,9 +61,20 @@ export function TrendingSection({ trending }: { trending: TrendingEntry[] }) {
     });
   }
 
+  /** Tapping anywhere on a card opens that site's trending page (same
+   *  as "Open trending") — the card used to open only via its button.
+   *  The star, Details and Open buttons stop the tap so they keep
+   *  their own jobs. */
+  function openCard(entry: TrendingEntry) {
+    recordClick(entry.site.slug);
+    window.open(entry.site.fresh || entry.site.home, "_blank", "noopener,noreferrer");
+  }
   const card = (entry: TrendingEntry, hidden: boolean) => (
     <article key={entry.site.slug + (hidden ? "-dup" : "")} aria-hidden={hidden || undefined}
-      className="w-[290px] flex-none rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:w-[320px]">
+      role="button" tabIndex={hidden ? -1 : 0} aria-label={`Open ${entry.label}`}
+      onClick={() => openCard(entry)}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCard(entry); } }}
+      className="w-[290px] flex-none cursor-pointer rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:w-[320px]">
       <div className="flex items-start gap-3">
         <SiteLogo name={entry.site.name} home={entry.site.home} />
         <div className="min-w-0 flex-1">
@@ -73,9 +84,9 @@ export function TrendingSection({ trending }: { trending: TrendingEntry[] }) {
       </div>
       <p className="mt-2 line-clamp-2 text-sm text-[var(--muted)]">{clampWords(entry.site.desc, 110)}</p>
       <div className="mt-3 flex items-center gap-2">
-        <a href={entry.site.fresh || entry.site.home} target="_blank" rel="noopener noreferrer" onClick={() => recordClick(entry.site.slug)}
+        <a href={entry.site.fresh || entry.site.home} target="_blank" rel="noopener noreferrer" onClick={(e) => { e.stopPropagation(); recordClick(entry.site.slug); }}
           className="btn-primary px-3 py-1.5 text-sm">Open trending →</a>
-        <Link href={`/website/${entry.site.slug}`} className="btn-ghost px-3 py-1.5 text-sm">Details</Link>
+        <Link href={`/website/${entry.site.slug}`} onClick={(e) => e.stopPropagation()} className="btn-ghost px-3 py-1.5 text-sm">Details</Link>
         <TrendCardStar slug={entry.site.slug} name={entry.site.name} />
       </div>
     </article>
@@ -97,16 +108,19 @@ export function TrendingSection({ trending }: { trending: TrendingEntry[] }) {
       </div>
 
       {pick && !rolling && (
-        <div className="dice-reveal mt-3 flex items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+        <div role="button" tabIndex={0} aria-label={`Open ${pick.label}`}
+          onClick={() => openCard(pick)}
+          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCard(pick); } }}
+          className="dice-reveal mt-3 flex cursor-pointer items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
           <SiteLogo name={pick.site.name} home={pick.site.home} />
           <span className="min-w-0 flex-1">
-            <Link href={`/website/${pick.site.slug}`} className="block truncate font-bold text-[var(--text)] hover:text-[var(--accent)]">{pick.label}</Link>
+            <Link href={`/website/${pick.site.slug}`} onClick={(e) => e.stopPropagation()} className="block truncate font-bold text-[var(--text)] hover:text-[var(--accent)]">{pick.label}</Link>
             <span className="block truncate text-xs text-[var(--muted)]">{pick.site.name} · {pick.sectionTitle}</span>
           </span>
-          <a href={pick.site.fresh || pick.site.home} target="_blank" rel="noopener noreferrer" className="btn-primary shrink-0 px-3 py-1.5 text-sm">Visit</a>
-          <button type="button" onClick={roll} className="btn-ghost shrink-0 px-3 py-1.5 text-sm">Roll again</button>
+          <a href={pick.site.fresh || pick.site.home} target="_blank" rel="noopener noreferrer" onClick={(e) => { e.stopPropagation(); recordClick(pick.site.slug); }} className="btn-primary shrink-0 px-3 py-1.5 text-sm">Visit</a>
+          <button type="button" onClick={(e) => { e.stopPropagation(); roll(); }} className="btn-ghost shrink-0 px-3 py-1.5 text-sm">Roll again</button>
           <button type="button" aria-label={saved ? `Remove ${pick.site.name} from bookmarks` : `Bookmark ${pick.site.name}`}
-            onClick={() => setSaved(toggleBookmark(pick.site.slug).includes(pick.site.slug))}
+            onClick={(e) => { e.stopPropagation(); setSaved(toggleBookmark(pick.site.slug).includes(pick.site.slug)); }}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--accent)] hover:bg-[var(--surface2)]">
             {saved ? <StarFilled size={18} /> : <StarIcon size={18} />}
           </button>

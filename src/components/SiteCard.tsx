@@ -34,11 +34,19 @@ export function SiteCard({ site, tilt = false }: { site: SiteLite; tilt?: boolea
   }
 
   const hasNew = site.fresh && site.fresh !== site.home;
+  // Tapping anywhere on the card opens the site (same as Visit) — the
+  // card used to open only via its Visit button. The name still goes
+  // to the Details page, and the star / Visit / Details / New buttons
+  // stop the tap so they keep their own jobs.
+  const open = () => { recordClick(site.slug); window.open(site.home, "_blank", "noopener,noreferrer"); };
   return (
     <article ref={cardRef} onMouseMove={onMove} onMouseLeave={() => setTiltStyle({})}
-      className="card card-hover group flex flex-col gap-2 p-4" style={tiltStyle}>
+      role="button" tabIndex={0} aria-label={`Open ${site.name}`}
+      onClick={open}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } }}
+      className="card card-hover group flex cursor-pointer flex-col gap-2 p-4" style={tiltStyle}>
       <div className="flex items-start justify-between gap-2">
-        <Link href={`/website/${site.slug}`} className="flex min-w-0 items-center gap-3">
+        <Link href={`/website/${site.slug}`} onClick={(e) => e.stopPropagation()} className="flex min-w-0 items-center gap-3">
           <SiteLogo name={site.name} home={site.home} />
           <span className="min-w-0">
             <span className="font-display block truncate text-lg font-extrabold leading-tight text-[var(--text)] group-hover:text-[var(--accent)]">{site.name}</span>
@@ -49,7 +57,7 @@ export function SiteCard({ site, tilt = false }: { site: SiteLite; tilt?: boolea
           type="button"
           aria-label={saved ? `Remove ${site.name} from bookmarks` : `Bookmark ${site.name}`}
           aria-pressed={saved}
-          onClick={() => setSaved(toggleBookmark(site.slug).includes(site.slug))}
+          onClick={(e) => { e.stopPropagation(); setSaved(toggleBookmark(site.slug).includes(site.slug)); }}
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[var(--accent)] hover:bg-[var(--surface2)]"
         >
           {saved ? <StarFilled size={18} /> : <StarIcon size={18} />}
@@ -74,13 +82,13 @@ export function SiteCard({ site, tilt = false }: { site: SiteLite; tilt?: boolea
         </div>
       )}
       <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
-        <a href={site.home} target="_blank" rel="noopener noreferrer" onClick={() => recordClick(site.slug)}
+        <a href={site.home} target="_blank" rel="noopener noreferrer" onClick={(e) => { e.stopPropagation(); recordClick(site.slug); }}
           className="btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-sm">
           {t("visit")} →
         </a>
-        <Link href={`/website/${site.slug}`} className="btn-ghost px-3 py-1.5 text-sm">Details</Link>
+        <Link href={`/website/${site.slug}`} onClick={(e) => e.stopPropagation()} className="btn-ghost px-3 py-1.5 text-sm">Details</Link>
         {hasNew && (
-          <a href={site.fresh} target="_blank" rel="noopener noreferrer" onClick={() => recordClick(site.slug)}
+          <a href={site.fresh} target="_blank" rel="noopener noreferrer" onClick={(e) => { e.stopPropagation(); recordClick(site.slug); }}
             className="btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-sm">
             <span className="h-2 w-2 rounded-full bg-[var(--cyan)]" aria-hidden="true" /> New
           </a>

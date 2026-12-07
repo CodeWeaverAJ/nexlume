@@ -1,24 +1,37 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { getSnapshot, type ProgressSnapshot } from "../lib/progress";
+import { getSnapshot, type ProgressEventDetail, type ProgressSnapshot } from "../lib/progress";
 import { FlameIcon } from "./Icons";
 
 /** Compact streak + XP strip for the homepage: flame and streak days,
  *  level with an animated XP bar, sites discovered, and the closest
  *  incomplete collection. Listens for progress events so it updates
- *  the moment a visit is recorded, on this tab or another. */
+ *  the moment a visit is recorded, on this tab or another. The flame
+ *  visibly lights/pulses when a new streak day is earned — the strip
+ *  used to update its numbers silently. */
 export function ProgressStrip() {
   const [snap, setSnap] = useState<ProgressSnapshot | null>(null);
+  const [flamePulse, setFlamePulse] = useState(false);
 
   useEffect(() => {
-    const refresh = () => setSnap(getSnapshot());
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const refresh = (e?: Event) => {
+      setSnap(getSnapshot());
+      const d = (e as CustomEvent<ProgressEventDetail> | undefined)?.detail;
+      if (d?.streakDay) {
+        setFlamePulse(true);
+        clearTimeout(timer);
+        timer = setTimeout(() => setFlamePulse(false), 1200);
+      }
+    };
     refresh();
     window.addEventListener("nexlume:progress", refresh);
     window.addEventListener("storage", refresh);
     return () => {
       window.removeEventListener("nexlume:progress", refresh);
       window.removeEventListener("storage", refresh);
+      clearTimeout(timer);
     };
   }, []);
 
@@ -29,7 +42,7 @@ export function ProgressStrip() {
     <section aria-label="Your progress" className="card p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
         <span className="flex items-center gap-2">
-          <span className="text-[#fb923c]" aria-hidden="true"><FlameIcon size={22} /></span>
+          <span className={`inline-flex text-[#fb923c] ${flamePulse ? "flame-pulse" : ""}`} aria-hidden="true"><FlameIcon size={22} /></span>
           <span className="leading-tight">
             <span className="font-display block text-lg font-extrabold text-[var(--text)]">
               {snap.streak > 0 ? `${snap.streak}-day streak` : "Start your streak"}
