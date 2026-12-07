@@ -37,7 +37,9 @@ export type NyraFacts = { name?: string; favourites?: Record<string, string>; li
 function extractFacts(text: string, into: NyraFacts): boolean {
   let changed = false;
   const name = text.match(/\b(?:my name is|call me|i am|i'm)\s+([A-Za-z][A-Za-z'-]{1,20})\b/i);
-  if (name && !/^(sad|happy|bored|tired|fine|ok|okay|here|just|so|very|really|not|good|great|bad)$/i.test(name[1])) {
+  // "I am sorry" is an apology, never a name — "sorry" must never be
+  // stored as the user's name (it used to reply "Nice to meet you, Sorry!").
+  if (name && !/^(sad|happy|bored|tired|fine|ok|okay|here|just|so|very|really|not|good|great|bad|sorry)$/i.test(name[1])) {
     into.name = name[1].replace(/^[a-z]/, (c) => c.toUpperCase());
     changed = true;
   }
@@ -308,6 +310,8 @@ export function NyraChat() {
     const mood = adjustMood(msg);
     // Remember anything the user just told her about themselves.
     const facts = lsGet<NyraFacts>(FACTS_KEY, {});
+    // A name of "Sorry" stored by the old bug is not a name — drop it.
+    if (facts.name && /^sorry$/i.test(facts.name)) { delete facts.name; lsSet(FACTS_KEY, facts); }
     if (extractFacts(msg, facts)) lsSet(FACTS_KEY, facts);
     const history = [...messages, { role: "user" as const, text: msg }];
     setMessages(history);

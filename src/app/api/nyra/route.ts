@@ -317,7 +317,7 @@ async function callFreeModel(key: string, system: string, messages: { role: stri
 export type MoodBand = "guarded" | "wary" | "neutral" | "warm";
 
 const RUDE_WORDS = ["fucker", "bitch", "asshole", "idiot", "moron", "dumbass", "useless", "shut up", "hate you", "fuck off", "piece of shit", "son of a bitch", "chutiya", "madarchod", "bhosdike", "bhosadike", "gandu", "harami", "kamina"];
-const RUDE_PHRASES = [/you are (so )?(stupid|dumb|useless|an idiot|a bitch|pathetic|worthless)/, /so (stupid|dumb|useless|pathetic)/];
+const RUDE_PHRASES = [/you are (so )?(stupid|dumb|useless|an idiot|a bitch|pathetic|worthless)/, /so (stupid|dumb|useless|pathetic)/, /you'?re? (the )?worst/, /you are (the )?worst/, /worst (ai|assistant|bot|chatbot)/];
 
 /** True when the message is abusive. Bare "fuck you" counts only in
  *  <=5 words and only when it asks for nothing ("i want to fuck you"
@@ -463,7 +463,9 @@ export type NyraFacts = { name?: string; favourites?: Record<string, string>; li
 function extractFactsFromText(text: string, into: NyraFacts): boolean {
   let changed = false;
   const name = text.match(/\b(?:my name is|call me|i am|i'm)\s+([A-Za-z][A-Za-z'-]{1,20})\b/i);
-  if (name && !/^(sad|happy|bored|tired|fine|ok|okay|here|just|so|very|really|not|good|great|bad)$/i.test(name[1])) {
+  // "I am sorry" is an apology, never a name — "sorry" must never be
+  // stored as the user's name (it used to reply "Nice to meet you, Sorry!").
+  if (name && !/^(sad|happy|bored|tired|fine|ok|okay|here|just|so|very|really|not|good|great|bad|sorry)$/i.test(name[1])) {
     into.name = name[1].replace(/^[a-z]/, (c) => c.toUpperCase());
     changed = true;
   }
@@ -483,7 +485,11 @@ function extractFactsFromText(text: string, into: NyraFacts): boolean {
 
 function factsFromHistory(history: { role: string; text: string }[], sent: NyraFacts): NyraFacts {
   const merged: NyraFacts = { ...(sent ?? {}), favourites: { ...(sent?.favourites ?? {}) }, likes: [...(sent?.likes ?? [])] };
+  // A name of "Sorry" stored by the old bug is not a name — drop it so
+  // an apology made before this fix can never haunt later chats.
+  if (merged.name && /^sorry$/i.test(merged.name)) delete merged.name;
   for (const h of history) if (h.role === "user") extractFactsFromText(h.text, merged);
+  if (merged.name && /^sorry$/i.test(merged.name)) delete merged.name;
   return merged;
 }
 
@@ -534,6 +540,17 @@ function conversationReply(opts: {
   const name = facts.name ? `, ${facts.name}` : "";
   const has = (...words: string[]) => words.some((w) => lower.includes(w));
 
+  // --- Apology: BEFORE the memory/name check, so "I am sorry" is never
+  //  read as a name ("Nice to meet you, Sorry!"). After rudeness she
+  //  stays guarded/dry; she never gets instantly sweet from one sorry.
+  const isApology = /\b(sorry|my bad|forgive me|apolog(i|y|ise|ize))\b/.test(lower)
+    && !/sorry to hear/.test(lower);
+  if (isApology) {
+    if (cold) return { reply: "Apology noted. That is a start. Tell me what you actually want." };
+    if (band === "wary") return { reply: "Apology noted — thank you. What do you need?" };
+    return { reply: "No worries at all — apology accepted. What can I do for you?" };
+  }
+
   // --- Memory: "what's my name?" / "what's my favourite X?" ---
   if (/what'?s my name|who am i|do you know my name|remember my name/.test(lower)) {
     if (facts.name) return { reply: `Of course — you're ${facts.name}. I'd never forget you.` };
@@ -549,7 +566,7 @@ function conversationReply(opts: {
   // --- Memory: user just told her something — acknowledge it warmly ---
   const before: NyraFacts = { favourites: {}, likes: [] };
   const told = extractFactsFromText(message, before);
-  if (told && before.name && !/^(sad|happy|bored|tired|fine|ok|okay)$/i.test(before.name)) {
+  if (told && before.name && !/^(sad|happy|bored|tired|fine|ok|okay|sorry)$/i.test(before.name)) {
     return { reply: warm
       ? `Nice to meet you properly, ${before.name}! I'll remember that — you're officially my favourite person to talk to.`
       : `Nice to meet you, ${before.name}! I'll remember that.` };
