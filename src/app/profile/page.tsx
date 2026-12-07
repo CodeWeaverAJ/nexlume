@@ -21,7 +21,12 @@ export default function ProfilePage() {
   const router = useRouter();
   const { lang } = useLang();
   const langLabel = (LANGS.find((l) => l.code === lang) ?? LANGS[0]).label;
-  const [session, setSession] = useState<Session | null>(() => (typeof window === "undefined" ? null : currentSession()));
+  // Starts signed-out — the same as the server renders — and the saved
+  // session loads in an effect after mount. Reading it during the first
+  // render made the two disagree for every signed-in visitor (sign-in
+  // form vs account view), which React logs as a hydration error.
+  const [session, setSession] = useState<Session | null>(null);
+  useEffect(() => { setSession(currentSession()); }, []);
   const [displayName, setDisplayName] = useState<string | null>(null);
   const [bookmarkCount, setBookmarkCount] = useState(0);
   const [mode, setMode] = useState<"login" | "register">("login");
@@ -77,7 +82,7 @@ export default function ProfilePage() {
             <span className="font-display text-xl font-black tracking-[0.05em] text-[var(--text)]">NEXLUME</span>
           </p>
           <p className="mt-2 text-sm text-[var(--muted)]">
-            {session ? "Your account" : mode === "login" ? "Welcome back" : "Create your account"}
+            {session ? "Your account" : mode === "login" ? "Keep your bookmarks with you" : "Create your account"}
           </p>
         </div>
 

@@ -1,5 +1,5 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { isAdultUnlocked, setAdultUnlocked } from "../lib/store";
 import { LockIcon, XIcon } from "./Icons";
 
@@ -91,9 +91,15 @@ export function AdultLockPanel({ onUnlocked }: { onUnlocked?: () => void }) {
   );
 }
 
-/** Wrapper: shows children only when the visit is unlocked, else the lock panel. */
+/** Wrapper: shows children only when the visit is unlocked, else the lock panel.
+ *  Starts in the "checking" state — the same as the server renders — and
+ *  reads the visit's unlock in an effect after mount. Reading it during
+ *  the first render made the server ("Checking lock…") and the client
+ *  (lock panel) disagree, which React logs as hydration error #418 on
+ *  every visit to this page. */
 export function AdultGate({ children }: { children: ReactNode }) {
-  const [unlocked, setUnlocked] = useState<boolean | null>(() => (typeof window === "undefined" ? null : isAdultUnlocked()));
+  const [unlocked, setUnlocked] = useState<boolean | null>(null);
+  useEffect(() => { setUnlocked(isAdultUnlocked()); }, []);
   if (unlocked === null) return <div className="card mx-auto max-w-lg p-8 text-center text-sm text-[var(--muted)]">Checking lock…</div>;
   if (!unlocked) return <AdultLockPanel onUnlocked={() => setUnlocked(true)} />;
   return <>{children}</>;

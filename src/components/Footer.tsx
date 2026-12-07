@@ -61,7 +61,7 @@ export function Footer() {
               Talk to Freya <span className="ml-1 rounded-md bg-[var(--accent)] px-1.5 py-0.5 align-middle text-xs font-black text-white">24/7</span>
             </p>
             <p className="mt-1 text-sm text-[var(--muted)]">
-              Questions, or can&apos;t find a site? Freya knows the whole catalog and can check the live web — ask her any time.
+              Questions, or can&apos;t find a site? Freya knows the whole catalog — ask her any time.
             </p>
             <Link href="/freya" className="btn-primary mt-3 inline-flex min-h-11 items-center px-4 text-sm">Chat</Link>
           </div>

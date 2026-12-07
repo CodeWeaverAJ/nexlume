@@ -84,7 +84,12 @@ export default function LudoPage() {
   const [freeOnly, setFreeOnly] = useState(false);
   const [sections, setSections] = useState<SectionMeta[]>([]);
   const [showUnlock, setShowUnlock] = useState(false);
-  const [adultUnlocked, setAdultUnlocked] = useState(() => (typeof window === "undefined" ? false : isAdultUnlocked()));
+  // Starts locked — the same as the server renders — and the visit's
+  // adult-unlock loads after mount. Reading it during the first render
+  // disagreed for every unlocked visitor (adult squares revealed vs
+  // hidden), which React logs as a hydration error.
+  const [adultUnlocked, setAdultUnlocked] = useState(false);
+  useEffect(() => { setAdultUnlocked(isAdultUnlocked()); }, []);
   // Sites discovered during the current lap, for the lap badge card.
   const [lapSites, setLapSites] = useState<SiteLite[]>([]);
   const [lapBadge, setLapBadge] = useState<{ lap: number; sites: SiteLite[] } | null>(null);

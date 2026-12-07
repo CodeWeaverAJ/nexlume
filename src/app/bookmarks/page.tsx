@@ -16,8 +16,14 @@ export default function BookmarksPage() {
   const [total, setTotal] = useState(0);
   const [email, setEmail] = useState<string | null>(null);
   const [displayName, setDisplayName] = useState<string | null>(null);
-  const [unlocked, setUnlocked] = useState(() => (typeof window === "undefined" ? false : isAdultUnlocked()));
+  const [unlocked, setUnlocked] = useState(false);
   const [showUnlock, setShowUnlock] = useState(false);
+
+  // The visit's adult-unlock loads after mount: the server renders
+  // locked, so reading it during the first render disagreed for every
+  // unlocked visitor (hidden-adult count, lock panel), which React logs
+  // as a hydration error. The fetch below re-runs when it flips.
+  useEffect(() => { setUnlocked(isAdultUnlocked()); }, []);
 
   useEffect(() => {
     const slugs = getBookmarks();

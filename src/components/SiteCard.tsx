@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useLang } from "./LangProvider";
 import { getBookmarks, toggleBookmark, recordClick } from "../lib/store";
@@ -20,8 +20,13 @@ export type SiteLite = {
  *  toward the cursor) via the `tilt` prop. */
 export function SiteCard({ site, tilt = false }: { site: SiteLite; tilt?: boolean }) {
   const { t } = useLang();
-  // Lazy init (client-only read): server renders unsaved, client corrects on first render.
-  const [saved, setSaved] = useState(() => typeof window === "undefined" ? false : getBookmarks().includes(site.slug));
+  // Starts unsaved — the same as the server renders — and the saved
+  // state loads after mount. Reading the bookmarks during the first
+  // render made the server (outline star) and the client (filled star)
+  // disagree for every returning visitor with this site saved, which
+  // React logs as a hydration error.
+  const [saved, setSaved] = useState(false);
+  useEffect(() => { setSaved(getBookmarks().includes(site.slug)); }, [site.slug]);
   const cardRef = useRef<HTMLElement>(null);
   const [tiltStyle, setTiltStyle] = useState<React.CSSProperties>({});
 

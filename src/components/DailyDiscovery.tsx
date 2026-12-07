@@ -112,7 +112,10 @@ export function DailyDiscovery() {
 }
 
 function DayPanel({ day, index, active, refCb }: { day: DayPick; index: number; active: boolean; refCb: (el: HTMLElement | null) => void }) {
-  const [saved, setSaved] = useState(() => typeof window === "undefined" ? false : getBookmarks().includes(day.site.slug));
+  // Starts unsaved — the same as the server renders — and the saved
+  // state loads after mount (same hydration rule as SiteCard's star).
+  const [saved, setSaved] = useState(false);
+  useEffect(() => { setSaved(getBookmarks().includes(day.site.slug)); }, [day.site.slug]);
   // Tapping anywhere on the panel opens the site (same as Visit) —
   // via a real stretched overlay anchor (see SiteCard). Star, Details
   // and Bookmark sit above the overlay so they keep their own jobs.

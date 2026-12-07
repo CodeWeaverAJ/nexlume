@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLang, LANGS } from "./LangProvider";
-import { currentSession, currentDisplayName, signOut } from "../lib/auth";
+import { currentSession, currentDisplayName, signOut, type Session } from "../lib/auth";
 import { CompassIcon, GridIcon, SparkleIcon, TrendIcon, BookmarkIcon, UserIcon, SunIcon, MoonIcon, HomeIcon, DiceIcon, MenuIcon, XIcon, ChevronRightIcon, BookIcon, NexMark, ChatIcon, GlobeIcon } from "./Icons";
 import { SectionIcon } from "./SectionIcon";
 
@@ -16,11 +16,15 @@ export function Header() {
   const [menuLevel, setMenuLevel] = useState<"root" | "categories">("root");
   const [langOpen, setLangOpen] = useState(false);
   const [sections, setSections] = useState<SectionMeta[]>([]);
-  const [, force] = useState(0);
-  // Read at render: Header re-renders on every navigation (usePathname), so
-  // the signed-in ring refreshes right after login/logout without an effect.
-  const session = typeof window !== "undefined" ? currentSession() : null;
+  // Signed-in state lives in state, not in a render-time read: the
+  // server renders signed-out, so reading the session during the first
+  // render made the two disagree ("Sign in" vs the avatar ring), which
+  // React logs as a hydration error for every signed-in visitor, on
+  // every page. It refreshes on navigation — the same moment the old
+  // render-time read refreshed — and on sign-out in the menu.
+  const [session, setSession] = useState<Session | null>(null);
   const signedIn = Boolean(session);
+  useEffect(() => { setSession(currentSession()); }, [pathname]);
 
   // Close the menu on every navigation.
   useEffect(() => { setMenuOpen(false); setMenuLevel("root"); setLangOpen(false); }, [pathname]);
@@ -146,7 +150,7 @@ export function Header() {
                 {signedIn && (
                   <div className="mb-1 flex items-center justify-between gap-3 rounded-xl bg-[var(--surface)] px-3 py-2.5">
                     <span className="min-w-0 truncate text-sm text-[var(--muted)]">Signed in as <b className="text-[var(--text)]">{session?.email}</b></span>
-                    <button type="button" onClick={() => { signOut(); setMenuOpen(false); force((x) => x + 1); }} className="shrink-0 text-sm font-semibold text-[var(--accent)]">Sign out</button>
+                    <button type="button" onClick={() => { signOut(); setSession(null); setMenuOpen(false); }} className="shrink-0 text-sm font-semibold text-[var(--accent)]">Sign out</button>
                   </div>
                 )}
                 <p className="px-3 pb-1 pt-1 text-[11px] font-extrabold uppercase tracking-wider text-[var(--faint)]">Navigate</p>
@@ -209,7 +213,11 @@ export function MobileNav() {
   // the tabs just eat space there (they are also hidden while the
   // keyboard is open, via .kb-open). Every other page keeps them.
   if (pathname === "/freya" || pathname === "/nyra") return null;
-  const signedIn = typeof window !== "undefined" && Boolean(currentSession());
+  // Same hydration rule as the header above: the server renders the
+  // signed-out fifth tab ("Sign in"), so the signed-in label must load
+  // after mount, not during the first render.
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => { setSignedIn(Boolean(currentSession())); }, [pathname]);
   // Canonical fifth tab: the display name when signed in, else "Sign in".
   const [displayName, setDisplayName] = useState<string | null>(null);
   useEffect(() => { if (signedIn) currentDisplayName().then(setDisplayName); }, [signedIn, pathname]);

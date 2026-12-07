@@ -7,8 +7,20 @@ type LangCtx = { lang: LangCode; t: (k: DictKey) => string; setLangCode: (c: Lan
 const Ctx = createContext<LangCtx>({ lang: "en", t: (k) => getDict("en")[k], setLangCode: () => {}, theme: "dark", toggleTheme: () => {} });
 
 export function LangProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<LangCode>(() => (typeof window === "undefined" ? "en" : (getLang() as LangCode) || "en"));
-  const [theme, setThemeState] = useState<"dark" | "light">(() => (typeof window === "undefined" ? "dark" : getTheme()));
+  // Always start English/dark — the same as the server renders. The saved
+  // language/theme load in an effect after mount: reading them during the
+  // first render made the server and the client disagree, which React
+  // logs as hydration error #418 on every reload for a non-English or
+  // light-theme user. First paint matches the server; the stored values
+  // apply one beat later — exactly what today's hydration recovery
+  // already did, just without the console error.
+  const [lang, setLangState] = useState<LangCode>("en");
+  const [theme, setThemeState] = useState<"dark" | "light">("dark");
+  useEffect(() => {
+    setLangState((getLang() as LangCode) || "en");
+    setThemeState(getTheme());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = (RTL_LANGS as string[]).includes(lang) ? "rtl" : "ltr";

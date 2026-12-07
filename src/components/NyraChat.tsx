@@ -183,13 +183,19 @@ export function NyraChat() {
   const { t } = useLang();
   // Canonical empty state: no seeded greeting message — when there are no
   // messages the chat shows the Claude-style greeting + starter cards.
-  const [messages, setMessages] = useState<NyraMsg[]>(() => {
-    if (typeof window === "undefined") return [];
-    return lsGet<NyraMsg[]>(HISTORY_KEY, []);
-  });
+  // Starts empty — the same as the server renders — and the saved chat,
+  // remembered name and adult-lock state load in an effect after mount.
+  // Reading them during the first render made the server (empty chat,
+  // "18+ locked") and the client (restored history, "18+ unlocked")
+  // disagree, which React logs as hydration error #418 for every
+  // returning visitor. `hydrated` guards the persist effect so the
+  // first mount never overwrites the saved history with the empty
+  // initial state.
+  const [messages, setMessages] = useState<NyraMsg[]>([]);
+  const [hydrated, setHydrated] = useState(false);
   // The name Freya already knows (remembered on this device) — the
   // greeting uses it, Claude-style ("How can I help you today, AJ?").
-  const [factName] = useState(() => (typeof window === "undefined" ? undefined : lsGet<NyraFacts>(FACTS_KEY, {}).name));
+  const [factName, setFactName] = useState<string | undefined>(undefined);
   // Placeholder clears while focused: the caret sat on top of the
   // placeholder's first letter ("M" of "Message Freya…") and read as a
   // rendering glitch. The hint is only needed before typing anyway.
@@ -209,7 +215,7 @@ export function NyraChat() {
   const streamTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const streamActive = useRef(false);
   useEffect(() => () => { if (streamTimer.current) clearInterval(streamTimer.current); if (streamTimeout.current) clearTimeout(streamTimeout.current); }, []);
-  const [locked, setLocked] = useState(() => (typeof window === "undefined" ? true : !isAdultUnlocked()));
+  const [locked, setLocked] = useState(true);
   const [showUnlock, setShowUnlock] = useState(false);
   // The one video currently playing, as "messageIndex:itemIndex" — starting
   // a card unmounts any other card's iframe, so two videos can never play
@@ -218,14 +224,29 @@ export function NyraChat() {
   const [playingKey, setPlayingKey] = useState<string | null>(null);
 
   const endRef = useRef<HTMLDivElement>(null);
-  useEffect(() => { lsSet(HISTORY_KEY, messages.slice(-40)); }, [messages]);
+  // First scroll is instant, later ones smooth (see the scroll effect).
+  const firstScroll = useRef(true);
+  // Load the saved chat state after mount (see the note on `messages`).
+  useEffect(() => {
+    setMessages(lsGet<NyraMsg[]>(HISTORY_KEY, []));
+    setFactName(lsGet<NyraFacts>(FACTS_KEY, {}).name);
+    setLocked(!isAdultUnlocked());
+    setHydrated(true);
+    // The restored chat must land instantly, not smooth-scroll in:
+    // the scroll effect below runs once on the empty mount and would
+    // otherwise spend the one instant scroll before the history lands.
+    firstScroll.current = true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => { if (hydrated) lsSet(HISTORY_KEY, messages.slice(-40)); }, [messages, hydrated]);
   // First scroll is instant, later ones smooth: the restored chat used
   // to animate in on load, so a screenshot (or the user) caught the
   // first card half cut off mid-animation with its thumbnail missing.
   // While a reply is streaming the scroll is instant too — a smooth
   // scroll per revealed word would queue up and lag behind the text.
-  const firstScroll = useRef(true);
+  // Nothing to pin while the chat is still empty (before hydration).
   useEffect(() => {
+    if (messages.length === 0 && !typing) return;
     const behavior = firstScroll.current || phase === "streaming" ? "auto" : "smooth";
     firstScroll.current = false;
     endRef.current?.scrollIntoView({ behavior, block: "end" });
