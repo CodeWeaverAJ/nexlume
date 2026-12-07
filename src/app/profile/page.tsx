@@ -118,7 +118,7 @@ export default function ProfilePage() {
                   <p className="mt-0.5 text-xs font-semibold text-[var(--muted)]">Language</p>
                 </div>
               </div>
-              <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">
+              <p className="mt-3 pr-16 text-sm leading-relaxed text-[var(--muted)]">
                 Your bookmarks save to this account. Sign in with the same email anywhere and they&apos;re there.
               </p>
 
@@ -194,10 +194,14 @@ export default function ProfilePage() {
                   <>Already have an account? <button type="button" onClick={() => setMode("login")} className="font-semibold text-[var(--accent)] hover:underline">Sign in</button></>
                 )}
               </p>
-              <p className="mt-4 text-xs leading-relaxed text-[var(--muted)]">
+              {/* Fine print runs full-width: at first view on a phone
+                * these lines land in the band where the floating Freya
+                * button rests (bottom-right, 46px + right-4), so they
+                * carry right clearance and no word can hide under it. */}
+              <p className="mt-4 pr-16 text-xs leading-relaxed text-[var(--muted)]">
                 Google sign-in isn&apos;t available yet — any email works for an account here, Gmail included.
               </p>
-              <p className="mt-2 text-xs leading-relaxed text-[var(--muted)]">
+              <p className="mt-2 pr-16 text-xs leading-relaxed text-[var(--muted)]">
                 No account needed to browse — signing in only saves your bookmarks. Your password is never
                 stored in plain text, and accounts currently live on this device.
               </p>

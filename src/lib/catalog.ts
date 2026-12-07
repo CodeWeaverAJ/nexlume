@@ -353,7 +353,7 @@ export const USE_CASES: UseCase[] = [
       { name: "Project Gutenberg", why: "70,000+ classic books free — set texts included." },
       { name: "Open Library", why: "Borrow millions of books free, textbooks included." },
       { name: "Duolingo", why: "Five minutes a day builds a real language habit." },
-      { name: "Anna's Archive", why: "Textbooks and papers that are hard to find elsewhere — an unofficial source, so treat downloads with care." },
+      { name: "Standard Ebooks", why: "Beautifully formatted free classics — proper ebooks for set texts and reading lists." },
     ],
   },
   {
@@ -409,7 +409,7 @@ export const USE_CASES: UseCase[] = [
       { name: "MANGA Plus", why: "Official chapters of the biggest series, free the same day as Japan." },
       { name: "WEBTOON", why: "Phone-first Korean manhwa with new episodes every day." },
       { name: "Asura Scans", why: "Fast fan translations of Korean action and murim manhwa." },
-      { name: "Nyaa", why: "The torrent index for anime episodes and season batches — unofficial, and the community's standard source." },
+      { name: "AnimeTosho", why: "The torrent index for anime episodes and season batches — unofficial, and the community's standard source." },
     ],
   },
 ];

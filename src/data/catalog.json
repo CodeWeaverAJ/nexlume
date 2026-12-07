@@ -302,6 +302,41 @@
           "badgeText": "Your docs, explained",
           "init": "NB",
           "sectionId": "ai"
+        },
+        {
+          "slug": "ideogram",
+          "name": "Ideogram",
+          "home": "https://ideogram.ai/",
+          "fresh": "https://ideogram.ai/",
+          "search": "https://ideogram.ai/",
+          "desc": "AI image generation with the best text-in-image — logos, posters and art from a sentence, free tier included.",
+          "tags": [
+            "AI images",
+            "Text",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "Text in images",
+          "init": "IG",
+          "sectionId": "ai"
+        },
+        {
+          "slug": "pika",
+          "name": "Pika",
+          "home": "https://pika.art/",
+          "fresh": "https://pika.art/",
+          "search": "https://pika.art/",
+          "desc": "Text-to-video and image-to-video clips with a playful, fast editor — free credits to try it.",
+          "tags": [
+            "AI video",
+            "Text to video"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "AI video",
+          "init": "PK",
+          "sectionId": "ai"
         }
       ]
     },
@@ -466,6 +501,24 @@
           "badgeText": "India + cricket",
           "init": "JH",
           "sectionId": "movies"
+        },
+        {
+          "slug": "mx-player",
+          "name": "MX Player",
+          "home": "https://www.mxplayer.in/",
+          "fresh": "https://www.mxplayer.in/",
+          "search": "https://www.mxplayer.in/",
+          "desc": "Free Indian streaming — movies, web series and live TV, no subscription, supported by ads.",
+          "tags": [
+            "Free",
+            "India",
+            "Streaming"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "Free streaming",
+          "init": "MX",
+          "sectionId": "movies"
         }
       ]
     },
@@ -594,6 +647,23 @@
           "badge": "",
           "badgeText": "Indian music",
           "init": "GA",
+          "sectionId": "music"
+        },
+        {
+          "slug": "apple-music",
+          "name": "Apple Music",
+          "home": "https://music.apple.com/",
+          "fresh": "https://music.apple.com/",
+          "search": "https://music.apple.com/",
+          "desc": "Apple's music streaming — songs, albums and radio, with a free trial and lossless audio.",
+          "tags": [
+            "Songs",
+            "Streaming"
+          ],
+          "free": false,
+          "badge": "",
+          "badgeText": "",
+          "init": "AM",
           "sectionId": "music"
         }
       ]
@@ -765,6 +835,24 @@
           "badge": "",
           "badgeText": "Giant archive",
           "init": "IA",
+          "sectionId": "books"
+        },
+        {
+          "slug": "standard-ebooks",
+          "name": "Standard Ebooks",
+          "home": "https://standardebooks.org/",
+          "fresh": "https://standardebooks.org/",
+          "search": "https://standardebooks.org/",
+          "desc": "Beautifully formatted free ebooks of the classics — proper typesetting, no ads, no account.",
+          "tags": [
+            "Classics",
+            "Free",
+            "Download"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "Free classics",
+          "init": "SE",
           "sectionId": "books"
         }
       ]
@@ -1050,6 +1138,24 @@
           "badgeText": "Fast updates",
           "init": "MF",
           "sectionId": "manga"
+        },
+        {
+          "slug": "mangakakalot",
+          "name": "MangaKakalot",
+          "home": "https://www.mangakakalot.gg/",
+          "fresh": "https://www.mangakakalot.gg/",
+          "search": "https://www.google.com/search?q=site%3Amangakakalot.gg+{q}",
+          "desc": "Huge free manga library with very fast chapter updates — read in English, no account needed. Unofficial scans.",
+          "tags": [
+            "Manga",
+            "English",
+            "Unofficial"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "Fast updates",
+          "init": "MK",
+          "sectionId": "manga"
         }
       ]
     },
@@ -1129,6 +1235,24 @@
           "badgeText": "Manhwa scans",
           "init": "AS",
           "sectionId": "manhwa"
+        },
+        {
+          "slug": "tappytoon",
+          "name": "Tappytoon",
+          "home": "https://www.tappytoon.com/",
+          "fresh": "https://www.tappytoon.com/en/comics/discover",
+          "search": "https://www.google.com/search?q=site%3Atappytoon.com+{q}",
+          "desc": "Official English manhwa and web novels — popular Korean series with free episodes every day.",
+          "tags": [
+            "Manhwa",
+            "Official",
+            "English"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "Official manhwa",
+          "init": "TT",
+          "sectionId": "manhwa"
         }
       ]
     },
@@ -1170,6 +1294,24 @@
           "badge": "",
           "badgeText": "Official Chinese",
           "init": "BM",
+          "sectionId": "manhua"
+        },
+        {
+          "slug": "manhuaplus",
+          "name": "ManhuaPlus",
+          "home": "https://manhuaplus.com/",
+          "fresh": "https://manhuaplus.com/",
+          "search": "https://www.google.com/search?q=site%3Amanhuaplus.com+{q}",
+          "desc": "Read Chinese manhua free in English — action, fantasy and cultivation series with fast updates. Unofficial scans.",
+          "tags": [
+            "Manhua",
+            "Chinese",
+            "Unofficial"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "Manhua",
+          "init": "MP",
           "sectionId": "manhua"
         }
       ]
@@ -1282,6 +1424,24 @@
           "badge": "",
           "badgeText": "Browser games",
           "init": "CZ",
+          "sectionId": "games"
+        },
+        {
+          "slug": "miniclip",
+          "name": "Miniclip",
+          "home": "https://www.miniclip.com/",
+          "fresh": "https://www.miniclip.com/",
+          "search": "https://www.miniclip.com/",
+          "desc": "Free browser games — 8 Ball Pool and hundreds of quick games, no install needed.",
+          "tags": [
+            "Browser",
+            "Free",
+            "No install"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "Browser games",
+          "init": "MC",
           "sectionId": "games"
         }
       ]
@@ -1412,6 +1572,24 @@
           "badgeText": "Safe APKs",
           "init": "AK",
           "sectionId": "software"
+        },
+        {
+          "slug": "ninite",
+          "name": "Ninite",
+          "home": "https://ninite.com/",
+          "fresh": "https://ninite.com/",
+          "search": "https://ninite.com/",
+          "desc": "Install and update popular Windows apps in one click — no toolbars, no bundled junk, free.",
+          "tags": [
+            "Windows",
+            "Installers",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "One-click installs",
+          "init": "NN",
+          "sectionId": "software"
         }
       ]
     },
@@ -1521,6 +1699,40 @@
           "badge": "",
           "badgeText": "India headlines",
           "init": "TI",
+          "sectionId": "news"
+        },
+        {
+          "slug": "the-hindu",
+          "name": "The Hindu",
+          "home": "https://www.thehindu.com/",
+          "fresh": "https://www.thehindu.com/",
+          "search": "https://www.thehindu.com/",
+          "desc": "India's paper of record — national news, editorials and explainers, free articles every month.",
+          "tags": [
+            "India",
+            "Headlines"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "TH",
+          "sectionId": "news"
+        },
+        {
+          "slug": "hindustan-times",
+          "name": "Hindustan Times",
+          "home": "https://www.hindustantimes.com/",
+          "fresh": "https://www.hindustantimes.com/",
+          "search": "https://www.hindustantimes.com/",
+          "desc": "Indian and world news with live updates — politics, cricket, cities and business.",
+          "tags": [
+            "India",
+            "Live"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "HT",
           "sectionId": "news"
         }
       ]
@@ -1632,6 +1844,42 @@
           "badge": "",
           "badgeText": "University courses",
           "init": "EX",
+          "sectionId": "learn"
+        },
+        {
+          "slug": "mit-ocw",
+          "name": "MIT OpenCourseWare",
+          "home": "https://ocw.mit.edu/",
+          "fresh": "https://ocw.mit.edu/",
+          "search": "https://ocw.mit.edu/",
+          "desc": "MIT's full courses free — lecture videos, notes and assignments from real MIT classes.",
+          "tags": [
+            "Courses",
+            "University",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "MIT courses",
+          "init": "MO",
+          "sectionId": "learn"
+        },
+        {
+          "slug": "codecademy",
+          "name": "Codecademy",
+          "home": "https://www.codecademy.com/",
+          "fresh": "https://www.codecademy.com/",
+          "search": "https://www.codecademy.com/",
+          "desc": "Learn to code by doing — interactive Python, JavaScript and web courses with a free tier.",
+          "tags": [
+            "Coding",
+            "Courses",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "Learn to code",
+          "init": "CC",
           "sectionId": "learn"
         }
       ]
@@ -1822,6 +2070,24 @@
           "badgeText": "Sport news",
           "init": "BS",
           "sectionId": "sports"
+        },
+        {
+          "slug": "flashscore",
+          "name": "Flashscore",
+          "home": "https://www.flashscore.com/",
+          "fresh": "https://www.flashscore.com/",
+          "search": "https://www.flashscore.com/",
+          "desc": "Live scores for football, cricket and 30+ sports — fast updates, tables and fixtures.",
+          "tags": [
+            "Live scores",
+            "Football",
+            "Cricket"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "Live scores",
+          "init": "FS",
+          "sectionId": "sports"
         }
       ]
     },
@@ -1884,6 +2150,42 @@
           "badgeText": "Recipes",
           "init": "AR",
           "sectionId": "food"
+        },
+        {
+          "slug": "tasty",
+          "name": "Tasty",
+          "home": "https://tasty.co/",
+          "fresh": "https://tasty.co/",
+          "search": "https://tasty.co/",
+          "desc": "Quick video recipes — 30-minute meals, snacks and desserts, all free to follow.",
+          "tags": [
+            "Recipes",
+            "Videos",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "Video recipes",
+          "init": "TA",
+          "sectionId": "food"
+        },
+        {
+          "slug": "bbc-good-food",
+          "name": "BBC Good Food",
+          "home": "https://www.bbcgoodfood.com/",
+          "fresh": "https://www.bbcgoodfood.com/",
+          "search": "https://www.bbcgoodfood.com/",
+          "desc": "Tested recipes from the BBC — family meals, baking and healthy eating, free.",
+          "tags": [
+            "Recipes",
+            "Cooking",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "Tested recipes",
+          "init": "BG",
+          "sectionId": "food"
         }
       ]
     },
@@ -1945,6 +2247,24 @@
           "badge": "",
           "badgeText": "Hotels",
           "init": "BK",
+          "sectionId": "travel"
+        },
+        {
+          "slug": "kayak",
+          "name": "Kayak",
+          "home": "https://www.kayak.co.in/",
+          "fresh": "https://www.kayak.co.in/",
+          "search": "https://www.kayak.co.in/",
+          "desc": "Compare flights, hotels and car hire across hundreds of sites — find the cheapest dates.",
+          "tags": [
+            "Flights",
+            "Hotels",
+            "Compare"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "Compare fares",
+          "init": "KY",
           "sectionId": "travel"
         }
       ]
@@ -2123,6 +2443,24 @@
           "badgeText": "Ideas & images",
           "init": "PN",
           "sectionId": "images"
+        },
+        {
+          "slug": "wallhaven",
+          "name": "Wallhaven",
+          "home": "https://wallhaven.cc/",
+          "fresh": "https://wallhaven.cc/latest",
+          "search": "https://wallhaven.cc/search?q={q}",
+          "desc": "High-quality wallpapers — desktop and phone backgrounds, searchable and free.",
+          "tags": [
+            "Wallpapers",
+            "Photos",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "Wallpapers",
+          "init": "WH",
+          "sectionId": "images"
         }
       ]
     },
@@ -2151,63 +2489,6 @@
           "sectionId": "downloads"
         },
         {
-          "slug": "fitgirl-repacks",
-          "name": "FitGirl Repacks",
-          "home": "https://fitgirl-repacks.site/",
-          "fresh": "https://fitgirl-repacks.site/",
-          "search": "https://www.google.com/search?q=site%3Afitgirl-repacks.site+{q}",
-          "desc": "Famous compressed PC game repacks — much smaller downloads than the originals. Only fitgirl-repacks.site is real; every look-alike domain is a malware trap.",
-          "tags": [
-            "Games",
-            "PC",
-            "Repacks",
-            "Unofficial"
-          ],
-          "free": true,
-          "badge": "",
-          "badgeText": "PC games, small size",
-          "init": "FG",
-          "sectionId": "downloads"
-        },
-        {
-          "slug": "anna-s-archive",
-          "name": "Anna's Archive",
-          "home": "https://annas-archive.org/",
-          "fresh": "https://annas-archive.org/",
-          "search": "https://www.google.com/search?q=site%3Aannas-archive.org+{q}",
-          "desc": "A search engine over the big shadow libraries — millions of books, textbooks and papers free to download. Unofficial and blocked in some countries.",
-          "tags": [
-            "Books",
-            "Textbooks",
-            "Papers",
-            "Unofficial"
-          ],
-          "free": true,
-          "badge": "",
-          "badgeText": "Every book",
-          "init": "AA",
-          "sectionId": "downloads"
-        },
-        {
-          "slug": "nyaa",
-          "name": "Nyaa",
-          "home": "https://nyaa.si/",
-          "fresh": "https://nyaa.si/",
-          "search": "https://www.google.com/search?q=site%3Anyaa.si+{q}",
-          "desc": "The main torrent index for anime — subbed and dubbed episodes, season batches, manga and Japanese music, with no ads on the site itself.",
-          "tags": [
-            "Anime",
-            "Torrents",
-            "Subbed",
-            "Unofficial"
-          ],
-          "free": true,
-          "badge": "",
-          "badgeText": "Anime torrents",
-          "init": "NY",
-          "sectionId": "downloads"
-        },
-        {
           "slug": "yts",
           "name": "YTS",
           "home": "https://yts.bz/",
@@ -2224,6 +2505,61 @@
           "badge": "",
           "badgeText": "Movie torrents",
           "init": "YT",
+          "sectionId": "downloads"
+        },
+        {
+          "slug": "animetosho",
+          "name": "AnimeTosho",
+          "home": "https://animetosho.org/",
+          "fresh": "https://animetosho.org/",
+          "search": "https://www.google.com/search?q=site%3Aanimetosho.org+{q}",
+          "desc": "Anime torrent index — episodes, batches and manga, with direct download links. Unofficial.",
+          "tags": [
+            "Anime",
+            "Torrents",
+            "Unofficial"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "Anime torrents",
+          "init": "AT",
+          "sectionId": "downloads"
+        },
+        {
+          "slug": "limetorrents",
+          "name": "LimeTorrents",
+          "home": "https://www.limetorrents.fun/",
+          "fresh": "https://www.limetorrents.fun/",
+          "search": "https://www.google.com/search?q=site%3Alimetorrents.fun+{q}",
+          "desc": "General torrent index — movies, games, music, TV and anime, mostly verified torrents. Unofficial.",
+          "tags": [
+            "Torrents",
+            "Movies",
+            "Games",
+            "Unofficial"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "Torrents",
+          "init": "LT",
+          "sectionId": "downloads"
+        },
+        {
+          "slug": "eztv",
+          "name": "EZTV",
+          "home": "https://eztvx.to/",
+          "fresh": "https://eztvx.to/",
+          "search": "https://www.google.com/search?q=site%3Aeztvx.to+{q}",
+          "desc": "TV-show torrents — new episodes the day they air, with magnet links. Unofficial.",
+          "tags": [
+            "Torrents",
+            "TV",
+            "Unofficial"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "TV torrents",
+          "init": "EZ",
           "sectionId": "downloads"
         }
       ]
@@ -2853,5 +3189,5 @@
       }
     ]
   },
-  "totalSites": 147
+  "totalSites": 166
 }
