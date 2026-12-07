@@ -1,6 +1,6 @@
 "use client";
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useRef } from "react";
+import { useRouter, usePathname } from "next/navigation";
 
 type VTDocument = Document & { startViewTransition?: (cb: () => void | Promise<void>) => void };
 
@@ -16,9 +16,34 @@ type VTDocument = Document & { startViewTransition?: (cb: () => void | Promise<v
  *  prefers-reduced-motion → plain navigation. Back/forward are
  *  never intercepted (popstate), so they navigate normally. The
  *  18+ gate is modal/state-based, not link navigation, so it is
- *  unaffected. router.push keeps its default scroll-to-top. */
+ *  unaffected.
+ *  Scroll: a push navigation inside startViewTransition does NOT
+ *  scroll to the top — the new page keeps the old page's scrollY,
+ *  so from a scrolled-down homepage every tab (Bookmarks, Adult,
+ *  Profile…) landed mid-page, right below the footer Freya card.
+ *  The pathname effect below fixes that: every push navigation
+ *  lands at the very top. Back/forward are exempt (popstate flag)
+ *  so the browser/Next scroll restoration still works there, and
+ *  hash links are exempt so the browser can find the anchor. */
 export function ViewTransitionNav() {
   const router = useRouter();
+  const pathname = usePathname();
+  const isPopRef = useRef(false);
+  const firstRunRef = useRef(true);
+  useEffect(() => {
+    const onPop = () => { isPopRef.current = true; };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  useEffect(() => {
+    if (firstRunRef.current) { firstRunRef.current = false; return; }
+    if (isPopRef.current) { isPopRef.current = false; return; }
+    if (window.location.hash) return;
+    // "instant", not the default: html has scroll-behavior: smooth, so a
+    // plain scrollTo(0, 0) animates down over ~1s and a check (or a fast
+    // thumb) still sees the page mid-scroll after landing.
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname]);
   useEffect(() => {
     const doc = document as VTDocument;
     if (!doc.startViewTransition) return;

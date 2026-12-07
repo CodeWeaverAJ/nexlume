@@ -75,9 +75,9 @@ export function Header() {
         >
           {menuOpen ? <XIcon size={18} /> : <MenuIcon size={18} />}
         </button>
-        <Link href="/" className="flex min-w-0 shrink-0 items-center gap-1.5">
-          <NexMark size={24} />
-          <span className="font-display truncate text-[13px] font-black uppercase tracking-[0.05em] text-[var(--text)] sm:text-lg">Nexlume</span>
+        <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2">
+          <NexMark size={30} />
+          <span className="font-display truncate text-[15px] font-black uppercase tracking-[0.05em] text-[var(--text)] sm:text-xl">Nexlume</span>
         </Link>
         <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
           {link("/discover", t("discover"), <CompassIcon size={16} />)}

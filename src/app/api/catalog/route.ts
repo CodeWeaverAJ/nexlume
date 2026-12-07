@@ -16,8 +16,10 @@ export async function GET(req: NextRequest) {
 
   const sectionsMeta = publicSections(adultUnlocked).map((s) => ({ id: s.id, title: s.title, count: s.sites.length }));
   // Coding is a curated collection, not a catalog section — expose it like one
-  // so dice, search filters and menus can use it.
-  sectionsMeta.push({ id: "coding", title: "Coding", count: codingSites.length });
+  // so dice, search filters and menus can use it. It sits right after AI
+  // Tools: learning first is the display order (SECTION_ORDER in lib/catalog).
+  const aiIdx = sectionsMeta.findIndex((s) => s.id === "ai");
+  sectionsMeta.splice(aiIdx >= 0 ? aiIdx + 1 : 0, 0, { id: "coding", title: "Coding", count: codingSites.length });
   // The adult section meta (title only, no site names) so the UI can show a locked card.
   if (!adultUnlocked) sectionsMeta.push({ id: "adult", title: "Adults Only", count: 29 });
 

@@ -16,9 +16,25 @@ export const adultHosts: string[] = adultSites.map((s) => {
   try { return new URL(s.home).hostname.replace(/^www\./, ""); } catch { return ""; }
 }).filter(Boolean);
 
+/** Display order of the sections: learning / reading / student-helping
+ *  first (AI, Learn, Novels, Books, Manga/Manhwa/Manhua), then the everyday
+ *  sections, Adults Only LAST. Presentation order only — catalog.json keeps
+ *  the artifact's own order and no site changes section. "Coding" is a
+ *  curated collection, not a catalog section: it is placed right after AI
+ *  Tools where the order is consumed (homepage, /categories, /api/catalog).
+ *  Anything not listed here sorts after the listed ones, before Adult. */
+export const SECTION_ORDER = [
+  "ai", "learn", "novels", "books", "manga", "manhwa", "manhua",
+  "movies", "music", "anime", "games", "software", "news",
+  "shopping", "sports", "food", "travel", "jobs", "images", "downloads",
+  "adult",
+];
+const orderIndex = new Map(SECTION_ORDER.map((id, i) => [id, i]));
+
 /** Public sections (adult excluded unless unlocked). */
 export function publicSections(adultUnlocked: boolean): Section[] {
-  return adultUnlocked ? sections : sections.filter((s) => s.id !== ADULT_SECTION_ID);
+  const list = adultUnlocked ? sections : sections.filter((s) => s.id !== ADULT_SECTION_ID);
+  return [...list].sort((a, b) => (orderIndex.get(a.id) ?? 90) - (orderIndex.get(b.id) ?? 90));
 }
 
 export function visibleSites(adultUnlocked: boolean): Site[] {

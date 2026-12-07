@@ -99,7 +99,8 @@ export function ProgressPanel() {
           ))}
         </div>
         <p className="mt-3 text-xs leading-relaxed text-[var(--muted)]">
-          Everything here is counted from your own visits on this device. <Link href="/" className="font-semibold text-[var(--accent)] hover:underline">Back to discovering →</Link>
+          Everything here is counted from your own visits on this device.{" "}
+          <Link href="/" className="inline-block whitespace-nowrap font-semibold text-[var(--accent)] hover:underline">Back to discovering →</Link>
         </p>
       </div>
     </div>

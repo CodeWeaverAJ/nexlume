@@ -91,7 +91,10 @@ export default function Home() {
         <div className="mb-1"><SectionHeading icon={<GridIcon size={22} />}><T k="categories" /></SectionHeading></div>
         <p className="mb-5 text-sm text-[var(--muted)]">Browse every section. Adults Only stays locked until you unlock it for this visit.</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {sections.map((s) => (
+          {/* Learning first: AI Tools, then the Coding collection, then the
+            * rest in SECTION_ORDER — Adults Only stays last (hardcoded
+            * below). sections[0] is AI Tools after the sort. */}
+          {sections.slice(0, 1).map((s) => (
             <Link key={s.id} href={`/category/${s.id}`} className="card card-hover group p-4">
             <span className="mb-2 inline-flex text-[var(--accent)]"><SectionIcon id={s.id} size={20} /></span>
               <span className="block font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">{s.title}</span>
@@ -105,6 +108,14 @@ export default function Home() {
             <span className="mt-0.5 block text-xs text-[var(--muted)]">{`${codingSites.length} sites`}</span>
             <span className="mt-1 block text-xs text-[var(--muted)] line-clamp-2">A curated collection for developers — chat and code assistants, learning platforms, and dev tools.</span>
           </Link>
+          {sections.slice(1).map((s) => (
+            <Link key={s.id} href={`/category/${s.id}`} className="card card-hover group p-4">
+            <span className="mb-2 inline-flex text-[var(--accent)]"><SectionIcon id={s.id} size={20} /></span>
+              <span className="block font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">{s.title}</span>
+              <span className="mt-0.5 block text-xs text-[var(--muted)]">{`${s.sites.length} sites`}</span>
+              <span className="mt-1 block text-xs text-[var(--muted)] line-clamp-2">{s.blurb}</span>
+            </Link>
+          ))}
           <Link href="/category/adult" className="card card-hover group p-4">
             <span className="mb-2 inline-flex text-red-400"><LockIcon size={20} /></span>
             <span className="block font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">Adults Only</span>
