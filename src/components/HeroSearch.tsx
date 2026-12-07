@@ -21,7 +21,7 @@ const TRENDING_CHIPS = [
  * this overlay floats over the empty box, cycling until typing makes
  * it vanish. Curly quotes and trailing … exactly as in the original. */
 const PLACEHOLDERS = [
-  "Search anything across NexLume…",
+  "Search anything…",
   "Try “free horror manga”…",
   "Try “AI that makes videos”…",
   "Try “live cricket scores”…",
@@ -154,12 +154,12 @@ export function HeroSearch() {
         *  rule drew around the input (and the cycling placeholder
         *  overlay) on AJ's phone. */}
       <form onSubmit={(e) => { e.preventDefault(); go(q); }}
-        className="flex items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 shadow-[0_1px_2px_rgb(4_2_12/0.5),0_10px_28px_-14px_rgb(4_2_12/0.75)] focus-within:border-[var(--lavender)]/70 focus-within:shadow-[0_0_0_3px_rgb(192_132_252/0.15)]">
+        className="flex items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-[0_1px_2px_rgb(4_2_12/0.5),0_10px_28px_-14px_rgb(4_2_12/0.75)] focus-within:border-[var(--lavender)]/70 focus-within:shadow-[0_0_0_3px_rgb(192_132_252/0.15)] sm:p-2.5">
         <SearchIcon size={19} className="shrink-0 text-[var(--muted)]" />
         <div className="relative min-w-0 flex-1">
           <input value={q} onChange={(e) => { setQ(e.target.value); if (results) setResults(null); }} placeholder=""
             onFocus={() => setFocused(true)}
-            aria-label={t("search")} className="w-full min-w-0 bg-transparent text-[var(--text)] outline-none min-h-[48px] sm:min-h-[56px]" />
+            aria-label={t("search")} className="w-full min-w-0 bg-transparent text-[var(--text)] outline-none min-h-[44px] sm:min-h-[48px]" />
           {q === "" && (
             <span key={ph} aria-hidden="true"
               className="ph-cycle pointer-events-none absolute inset-y-0 left-0 right-0 flex items-center truncate text-[var(--muted)]">
@@ -172,7 +172,7 @@ export function HeroSearch() {
           <option value="all">All categories</option>
           {sections.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
         </select>
-        <button type="submit" className="btn-primary shrink-0 px-4 py-2.5 text-sm sm:px-5">{t("search")}</button>
+        <button type="submit" className="btn-primary shrink-0 px-3 py-2 text-sm sm:px-5 sm:py-2.5">{t("search")}</button>
       </form>
       {burst && (
         <div className="pointer-events-none absolute inset-0 overflow-visible" aria-hidden="true">
@@ -263,10 +263,15 @@ export function HeroSearch() {
         </div>
       )}
 
-      {/* Canonical popular row. */}
-      <p className="mt-3 text-center text-sm text-[var(--muted)]">
-        Popular: AI · Gaming · Design · Coding
-        <span className="whitespace-nowrap">&nbsp;&nbsp;|&nbsp;&nbsp;<Link href="/freya" className="font-semibold text-[var(--lavender)] hover:underline">Meet Freya →</Link></span>
+      {/* Canonical popular row — every term is its own no-wrap unit,
+        * so the line can only break BETWEEN items, never mid-item
+        * ("Coding" used to strand alone on line two). */}
+      <p className="mt-3 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-center text-sm text-[var(--muted)]">
+        <span>Popular:</span>
+        {["AI", "Gaming", "Design", "Coding"].map((w, i) => (
+          <span key={w} className="whitespace-nowrap">{w}{i < 3 ? " ·" : ""}</span>
+        ))}
+        <span className="whitespace-nowrap">| <Link href="/freya" className="font-semibold text-[var(--lavender)] hover:underline">Meet Freya →</Link></span>
       </p>
 
       {/* Inline search results panel. */}

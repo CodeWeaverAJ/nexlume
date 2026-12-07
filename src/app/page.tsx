@@ -10,7 +10,7 @@ import { HeroShowcase } from "../components/HeroShowcase";
 import { ProgressStrip } from "../components/ProgressStrip";
 import { Reveal } from "../components/Reveal";
 import { T } from "../components/LangProvider";
-import { LockIcon, SparkleIcon, CompassIcon, DiceIcon, BookIcon, CodeIcon, NexMark, StarIcon, BotIcon, TrendIcon, ClockIcon, GridIcon, GradIcon, FilmIcon } from "../components/Icons";
+import { LockIcon, SparkleIcon, CompassIcon, DiceIcon, BookIcon, CodeIcon, StarIcon, BotIcon, TrendIcon, ClockIcon, GridIcon, GradIcon, FilmIcon } from "../components/Icons";
 import { SectionIcon } from "../components/SectionIcon";
 
 const USE_CASE_ICONS: Record<string, React.ReactNode> = {
@@ -79,8 +79,13 @@ export default function Home() {
         <div className="hero-glow" aria-hidden="true" />
         <HeroBeams />
         <div className="relative flex flex-col items-center gap-5">
-          <NexMark size={54} />
-          <h1 className="font-display brand-gradient max-w-3xl text-[38px] font-black leading-tight tracking-tight sm:text-5xl lg:text-[56px]">
+          {/* No big NexMark here any more: the header already has the
+            * same mark centimetres above, and the duplicate pushed
+            * everything down for nothing. The headline carries the
+            * hero. word-spacing keeps the words visibly apart — the
+            * Archivo Black + tracking-tight combo had "Explore" and
+            * "Beyond" nearly touching, reading as one word. */}
+          <h1 className="font-display brand-gradient max-w-3xl text-[38px] font-black leading-tight tracking-tight [word-spacing:0.18em] sm:text-5xl lg:text-[56px]">
             <T k="heroTitle" />
           </h1>
           <p className="max-w-xl text-[var(--muted)]"><T k="heroSubtitle" /></p>

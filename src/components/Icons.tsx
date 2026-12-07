@@ -51,6 +51,7 @@ export const MoonIcon = ({ size = 18, className }: P) => base(size, className, <
 export const ExternalIcon = ({ size = 16, className }: P) => base(size, className, <><path d="M14 4h6v6" /><path d="M20 4L10 14" /><path d="M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6" /></>);
 export const XIcon = ({ size = 18, className }: P) => base(size, className, <><line x1="5" y1="5" x2="19" y2="19" /><line x1="19" y1="5" x2="5" y2="19" /></>);
 export const SendIcon = ({ size = 18, className }: P) => base(size, className, <><path d="M22 2L11 13" /><path d="M22 2l-7 20-4-9-9-4z" /></>);
+export const ArrowUpIcon = ({ size = 18, className }: P) => base(size, className, <><line x1="12" y1="19" x2="12" y2="5" /><polyline points="5 12 12 5 19 12" /></>);
 export const PlayIcon = ({ size = 18, className }: P) => base(size, className, <polygon points="6 3 20 12 6 21" />, true);
 export const BookIcon = ({ size = 18, className }: P) => base(size, className, <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z" /><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" /></>);
 export const FilmIcon = ({ size = 18, className }: P) => base(size, className, <><rect x="2" y="4" width="20" height="16" rx="2" /><line x1="7" y1="4" x2="7" y2="20" /><line x1="17" y1="4" x2="17" y2="20" /><line x1="2" y1="9" x2="7" y2="9" /><line x1="2" y1="15" x2="7" y2="15" /><line x1="17" y1="9" x2="22" y2="9" /><line x1="17" y1="15" x2="22" y2="15" /></>);

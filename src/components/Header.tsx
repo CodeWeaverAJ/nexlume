@@ -44,7 +44,7 @@ export function Header() {
     </Link>
   );
   const menuItem = (href: string, label: string, icon: ReactNode, sub?: string) => (
-    <Link key={href} href={href} className="flex items-center gap-3 rounded-xl px-3 py-3 text-[var(--text)] hover:bg-[var(--surface2)]">
+    <Link key={href} href={href} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[var(--text)] hover:bg-[var(--surface2)]">
       <span className="text-[var(--accent)]">{icon}</span>
       <span className="min-w-0 flex-1 font-semibold">{label}</span>
       {sub && <span className="shrink-0 text-xs text-[var(--muted)]">{sub}</span>}
@@ -57,20 +57,22 @@ export function Header() {
   if (pathname === "/freya" || pathname === "/nyra") return null;
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--nav)] backdrop-blur">
-      <div className="mx-auto flex h-[60px] min-w-0 max-w-[1200px] items-center gap-1.5 px-3 sm:gap-2 sm:px-4 lg:h-[72px]">
-        {/* Hamburger — mobile only. */}
+      <div className="mx-auto flex h-[60px] min-w-0 max-w-[1200px] items-center gap-1 px-3 sm:gap-2 sm:px-4 lg:h-[72px]">
+        {/* Hamburger — mobile only, a small plain control, not a big
+          * bordered circle: the old 40px ring was bigger than the logo
+          * and read as a floating button. */}
         <button
           type="button"
           onClick={() => { setMenuOpen((v) => !v); setMenuLevel("root"); }}
           aria-label={menuOpen ? "Close menu" : "Menu"}
           aria-expanded={menuOpen}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border)] text-[var(--muted)] hover:text-[var(--text)] md:hidden"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--muted)] hover:bg-[var(--surface2)] hover:text-[var(--text)] md:hidden"
         >
           {menuOpen ? <XIcon size={18} /> : <MenuIcon size={18} />}
         </button>
-        <Link href="/" className="mr-1 flex min-w-0 shrink-0 items-center gap-2">
-          <NexMark size={28} />
-          <span className="font-display truncate text-base font-black uppercase tracking-[0.05em] text-[var(--text)] sm:text-lg">Nexlume</span>
+        <Link href="/" className="mr-1 flex min-w-0 items-center gap-2">
+          <NexMark size={26} />
+          <span className="font-display truncate text-sm font-black uppercase tracking-[0.05em] text-[var(--text)] sm:text-lg">Nexlume</span>
         </Link>
         <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
           {link("/discover", t("discover"), <CompassIcon size={16} />)}
@@ -80,75 +82,91 @@ export function Header() {
           {link("/ludo", t("ludo"), <DiceIcon size={16} />)}
           {link("/bookmarks", t("bookmarks"), <BookmarkIcon size={16} />)}
         </nav>
-        {/* Right-side controls are desktop-only: on phones the bar is
-          * just hamburger + logo — language, theme and sign-in live in
-          * the hamburger menu instead (they crowded the bar badly). */}
-        <div className="ml-auto hidden min-w-0 items-center gap-1.5 sm:gap-2 md:flex">
+        {/* Right-side controls live in the bar on every size again —
+          * the 7da89ad move into the hamburger was only ever meant
+          * for the Freya page, and the homepage bar looked unfinished
+          * with the right half empty. Compact on phones (icon-only
+          * Freya under 420px, short language select) so it fits 390px. */}
+        <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-1.5">
           <select aria-label={t("language")} value={lang} onChange={(e) => setLangCode(e.target.value as never)}
-            className="w-[5.5rem] shrink-0 truncate rounded-full border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-sm text-[var(--text)] sm:w-auto">
+            className="w-[3.5rem] min-w-0 shrink-0 truncate rounded-full border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-xs text-[var(--text)] sm:w-auto sm:text-sm">
             {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
           </select>
           <button type="button" onClick={toggleTheme} aria-label={theme === "dark" ? t("lightMode") : t("darkMode")}
-            className="hidden shrink-0 rounded-full border border-[var(--border)] p-2 text-[var(--muted)] hover:text-[var(--text)] min-[400px]:block">
-            {theme === "dark" ? <SunIcon size={16} /> : <MoonIcon size={16} />}
+            className="shrink-0 rounded-full border border-[var(--border)] p-1.5 text-[var(--muted)] hover:text-[var(--text)]">
+            {theme === "dark" ? <SunIcon size={15} /> : <MoonIcon size={15} />}
           </button>
-          <Link href="/freya" className="hidden items-center gap-1.5 rounded-xl bg-[var(--lavender)] px-3 py-1.5 text-sm font-extrabold text-black md:inline-flex">
-            <ChatIcon size={20} /> <span className="max-[420px]:hidden">Freya</span>
+          <Link href="/freya" className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--lavender)] px-2 py-1.5 text-xs font-extrabold text-black md:px-3 md:text-sm">
+            <ChatIcon size={18} /> <span className="max-[420px]:hidden">Freya</span>
           </Link>
           {signedIn ? (
             <Link href="/profile" aria-label={t("profile")} title={session?.email ?? ""}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] font-black text-white">
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-sm font-black text-white">
               {(session?.email ?? "A").charAt(0).toUpperCase()}
             </Link>
           ) : (
-            <Link href="/profile" className="font-display shrink-0 rounded-xl border border-[var(--accent)] px-3 py-1.5 text-sm font-extrabold text-[var(--text)] hover:bg-[var(--accent-soft)]">
+            <Link href="/profile" className="font-display shrink-0 rounded-xl border border-[var(--accent)] px-2.5 py-1.5 text-xs font-extrabold text-[var(--text)] hover:bg-[var(--accent-soft)] sm:px-3 sm:text-sm">
               {t("signIn")}
             </Link>
           )}
         </div>
       </div>
 
-      {/* Mobile menu — drill-down panel. */}
+      {/* Mobile menu — drill-down panel, grouped into Navigate /
+        * Settings with a footer, and full viewport height so it reads
+        * as a designed sheet instead of a short list ending in bare
+        * black. Theme + language stay in the menu too (they are
+        * settings as well as bar controls now) — neither navigates,
+        * so the menu stays open after using them. */}
       {menuOpen && (
-        <div className="max-h-[calc(100dvh-60px)] overflow-y-auto border-t border-[var(--border)] bg-[var(--bg)] px-3 py-3 md:hidden">
+        <div className="flex max-h-[calc(100dvh-60px)] min-h-[calc(100dvh-60px)] flex-col overflow-y-auto border-t border-[var(--border)] bg-[var(--bg)] px-3 pb-[calc(52px+env(safe-area-inset-bottom)+16px)] pt-3 md:hidden">
           {menuLevel === "root" ? (
-            <div className="flex flex-col gap-0.5">
-              {signedIn && (
-                <div className="mb-1 flex items-center justify-between gap-3 rounded-xl bg-[var(--surface)] px-3 py-2.5">
-                  <span className="min-w-0 truncate text-sm text-[var(--muted)]">Signed in as <b className="text-[var(--text)]">{session?.email}</b></span>
-                  <button type="button" onClick={() => { signOut(); setMenuOpen(false); force((x) => x + 1); }} className="shrink-0 text-sm font-semibold text-[var(--accent)]">Sign out</button>
+            <>
+              <div className="flex flex-col gap-0.5">
+                {signedIn && (
+                  <div className="mb-1 flex items-center justify-between gap-3 rounded-xl bg-[var(--surface)] px-3 py-2.5">
+                    <span className="min-w-0 truncate text-sm text-[var(--muted)]">Signed in as <b className="text-[var(--text)]">{session?.email}</b></span>
+                    <button type="button" onClick={() => { signOut(); setMenuOpen(false); force((x) => x + 1); }} className="shrink-0 text-sm font-semibold text-[var(--accent)]">Sign out</button>
+                  </div>
+                )}
+                <p className="px-3 pb-1 pt-1 text-[11px] font-extrabold uppercase tracking-wider text-[var(--faint)]">Navigate</p>
+                {menuItem("/", t("home"), <HomeIcon size={18} />)}
+                {menuItem("/discover", t("discover"), <CompassIcon size={18} />)}
+                <button type="button" onClick={() => setMenuLevel("categories")} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[var(--text)] hover:bg-[var(--surface2)]">
+                  <span className="text-[var(--accent)]"><GridIcon size={18} /></span>
+                  <span className="min-w-0 flex-1 font-semibold">{t("categories")}</span>
+                  <ChevronRightIcon size={16} className="text-[var(--muted)]" />
+                </button>
+                {menuItem("/category/ai", t("aiTools"), <SparkleIcon size={18} />)}
+                {menuItem("/trending", t("trending"), <TrendIcon size={18} />)}
+                {menuItem("/ludo", t("ludo"), <DiceIcon size={18} />)}
+                {menuItem("/bookmarks", t("bookmarks"), <BookmarkIcon size={18} />)}
+                {menuItem("/freya", t("chatWithNyra"), <ChatIcon size={18} />)}
+                {menuItem("/suggest", t("suggestSite"), <BookIcon size={18} />)}
+                {menuItem("/profile", signedIn ? t("profile") : t("signIn"), <UserIcon size={18} />)}
+                <p className="px-3 pb-1 pt-3 text-[11px] font-extrabold uppercase tracking-wider text-[var(--faint)]">Settings</p>
+                <button type="button" onClick={toggleTheme} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[var(--text)] hover:bg-[var(--surface2)]">
+                  <span className="text-[var(--accent)]">{theme === "dark" ? <SunIcon size={18} /> : <MoonIcon size={18} />}</span>
+                  <span className="min-w-0 flex-1 font-semibold">{theme === "dark" ? t("lightMode") : t("darkMode")}</span>
+                </button>
+                <div className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[var(--text)]">
+                  <span className="text-[var(--accent)]"><GlobeIcon size={18} /></span>
+                  <span className="min-w-0 flex-1 font-semibold">{t("language")}</span>
+                  <select aria-label={t("language")} value={lang} onChange={(e) => setLangCode(e.target.value as never)}
+                    className="shrink-0 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-sm text-[var(--text)]">
+                    {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
+                  </select>
                 </div>
-              )}
-              {menuItem("/", t("home"), <HomeIcon size={18} />)}
-              {menuItem("/discover", t("discover"), <CompassIcon size={18} />)}
-              <button type="button" onClick={() => setMenuLevel("categories")} className="flex items-center gap-3 rounded-xl px-3 py-3 text-left text-[var(--text)] hover:bg-[var(--surface2)]">
-                <span className="text-[var(--accent)]"><GridIcon size={18} /></span>
-                <span className="min-w-0 flex-1 font-semibold">{t("categories")}</span>
-                <ChevronRightIcon size={16} className="text-[var(--muted)]" />
-              </button>
-              {menuItem("/category/ai", t("aiTools"), <SparkleIcon size={18} />)}
-              {menuItem("/trending", t("trending"), <TrendIcon size={18} />)}
-              {menuItem("/ludo", t("ludo"), <DiceIcon size={18} />)}
-              {menuItem("/bookmarks", t("bookmarks"), <BookmarkIcon size={18} />)}
-              {menuItem("/freya", t("chatWithNyra"), <ChatIcon size={18} />)}
-              {menuItem("/suggest", t("suggestSite"), <BookIcon size={18} />)}
-              {menuItem("/profile", signedIn ? t("profile") : t("signIn"), <UserIcon size={18} />)}
-              {/* Settings that used to crowd the header bar — theme and
-                * language now live here in the menu. Neither navigates,
-                * so the menu stays open after using them. */}
-              <button type="button" onClick={toggleTheme} className="flex items-center gap-3 rounded-xl px-3 py-3 text-left text-[var(--text)] hover:bg-[var(--surface2)]">
-                <span className="text-[var(--accent)]">{theme === "dark" ? <SunIcon size={18} /> : <MoonIcon size={18} />}</span>
-                <span className="min-w-0 flex-1 font-semibold">{theme === "dark" ? t("lightMode") : t("darkMode")}</span>
-              </button>
-              <div className="flex items-center gap-3 rounded-xl px-3 py-3 text-[var(--text)]">
-                <span className="text-[var(--accent)]"><GlobeIcon size={18} /></span>
-                <span className="min-w-0 flex-1 font-semibold">{t("language")}</span>
-                <select aria-label={t("language")} value={lang} onChange={(e) => setLangCode(e.target.value as never)}
-                  className="shrink-0 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-sm text-[var(--text)]">
-                  {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
-                </select>
               </div>
-            </div>
+              <div className="mt-auto border-t border-[var(--border)] px-3 pb-1 pt-4">
+                <div className="flex items-center gap-4 text-sm font-semibold text-[var(--muted)]">
+                  <Link href="/about" className="hover:text-[var(--text)]">About</Link>
+                  <Link href="/privacy" className="hover:text-[var(--text)]">Privacy</Link>
+                  <Link href="/terms" className="hover:text-[var(--text)]">Terms</Link>
+                </div>
+                <p className="mt-2 text-xs text-[var(--faint)]">Made by AJ · NexLume</p>
+              </div>
+            </>
           ) : (
             <div className="flex flex-col gap-0.5">
               <button type="button" onClick={() => setMenuLevel("root")} className="mb-1 flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--surface2)]">

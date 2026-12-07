@@ -66,58 +66,68 @@ export function HeroShowcase() {
         setTimeout(() => setPaused(false), 4000);
       }}
     >
-      <div className="relative h-[132px] sm:h-[124px]" aria-live="off">
-        {items.map((s, i) => (
-          // The slide IS a real anchor: the user's actual tap hits a
-          // genuine <a target="_blank">, so the site always opens in a
-          // new tab in every browser — no script-initiated navigation
-          // (window.open / synthetic anchor click) that a mobile
-          // browser can downgrade to the current tab.
-          <a
-            key={s.site.slug + s.label}
-            href={s.site.home}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-hidden={i !== index}
-            tabIndex={i === index ? 0 : -1}
-            aria-label={`Open ${s.site.name}`}
-            onClick={() => { if (i === index) recordClick(s.site.slug); }}
-            className={`hero-slide absolute inset-0 block cursor-pointer rounded-2xl border border-[var(--border)] bg-[var(--surface)]/80 p-4 ${i === index ? "opacity-100" : "pointer-events-none opacity-0"}`}
-          >
-            <div className="flex items-start gap-3">
-              <SiteLogo name={s.site.name} home={s.site.home} size="lg" />
-              <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--accent)]">{s.label} · {sectionTitle}</p>
-                <p className="font-display mt-0.5 truncate text-lg font-extrabold leading-tight text-[var(--text)]">{s.site.name}</p>
-                <p className="mt-0.5 line-clamp-2 text-sm leading-snug text-[var(--muted)]">{s.site.desc}</p>
-              </div>
-            </div>
-          </a>
-        ))}
-      </div>
-      {/* Dots + actions all on the left: the floating Freya button
-        * lives bottom-right, so nothing interactive sits under it. */}
-      <div className="mt-3 flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-1.5" role="tablist" aria-label="Highlights">
+      {/* The CARD owns the chrome (border, background, padding); the
+        * slides crossfade inside it and the dots + actions sit in the
+        * card's own footer row — the old layout had the buttons and
+        * dots floating below the card, detached from it, which read
+        * as if they had fallen out. The slide area is a fixed height
+        * sized to exactly label + name + two desc lines, so there is
+        * no empty bottom half and the page never jumps. */}
+      <div className="card relative overflow-hidden p-4">
+        <div className="relative h-[104px] sm:h-[100px]" aria-live="off">
           {items.map((s, i) => (
-            <button
-              key={s.label}
-              type="button"
-              role="tab"
-              aria-selected={i === index}
-              aria-label={`Show ${s.label}: ${s.site.name}`}
-              onClick={() => setIndex(i)}
-              className={`h-1.5 rounded-full transition-all duration-200 ${i === index ? "w-6 bg-[var(--accent)]" : "w-1.5 bg-[var(--border)] hover:bg-[var(--muted)]"}`}
-            />
+            // The slide IS a real anchor: the user's actual tap hits a
+            // genuine <a target="_blank">, so the site always opens in a
+            // new tab in every browser — no script-initiated navigation
+            // (window.open / synthetic anchor click) that a mobile
+            // browser can downgrade to the current tab.
+            <a
+              key={s.site.slug + s.label}
+              href={s.site.home}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-hidden={i !== index}
+              tabIndex={i === index ? 0 : -1}
+              aria-label={`Open ${s.site.name}`}
+              onClick={() => { if (i === index) recordClick(s.site.slug); }}
+              className={`hero-slide absolute inset-0 block cursor-pointer ${i === index ? "opacity-100" : "pointer-events-none opacity-0"}`}
+            >
+              <div className="flex items-start gap-3">
+                <SiteLogo name={s.site.name} home={s.site.home} size="lg" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--accent)]">{s.label} · {sectionTitle}</p>
+                  <p className="font-display mt-0.5 truncate text-lg font-extrabold leading-tight text-[var(--text)]">{s.site.name}</p>
+                  <p className="mt-0.5 line-clamp-2 text-sm leading-snug text-[var(--muted)]">{s.site.desc}</p>
+                </div>
+              </div>
+            </a>
           ))}
         </div>
-        <div className="flex gap-2">
-          {/* These sit outside the slide (dots row), but stopPropagation
-            * keeps them independent anyway — the slide's own tap opens
-            * the site, Details goes to the details page, Visit opens it. */}
-          <Link href={`/website/${current.site.slug}`} onClick={(e) => e.stopPropagation()} className="btn-ghost px-3 py-1.5 text-xs">Details</Link>
-          <a href={current.site.home} target="_blank" rel="noopener noreferrer" onClick={(e) => { e.stopPropagation(); recordClick(current.site.slug); }}
-            className="btn-primary px-3 py-1.5 text-xs">Visit →</a>
+        {/* Dots + actions are the card's footer, on the left: the
+          * floating Freya button lives bottom-right, so nothing
+          * interactive sits under it. */}
+        <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-[var(--border)] pt-3">
+          <div className="flex items-center gap-1.5" role="tablist" aria-label="Highlights">
+            {items.map((s, i) => (
+              <button
+                key={s.label}
+                type="button"
+                role="tab"
+                aria-selected={i === index}
+                aria-label={`Show ${s.label}: ${s.site.name}`}
+                onClick={() => setIndex(i)}
+                className={`h-1.5 rounded-full transition-all duration-200 ${i === index ? "w-6 bg-[var(--accent)]" : "w-1.5 bg-[var(--border)] hover:bg-[var(--muted)]"}`}
+              />
+            ))}
+          </div>
+          <div className="flex gap-2">
+            {/* These sit in the card footer, but stopPropagation keeps
+              * them independent anyway — the slide's own tap opens the
+              * site, Details goes to the details page, Visit opens it. */}
+            <Link href={`/website/${current.site.slug}`} onClick={(e) => e.stopPropagation()} className="btn-ghost px-3 py-1.5 text-xs">Details</Link>
+            <a href={current.site.home} target="_blank" rel="noopener noreferrer" onClick={(e) => { e.stopPropagation(); recordClick(current.site.slug); }}
+              className="btn-primary px-3 py-1.5 text-xs">Visit →</a>
+          </div>
         </div>
       </div>
     </div>
