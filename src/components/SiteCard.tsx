@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useLang } from "./LangProvider";
-import { getBookmarks, toggleBookmark, recordClick } from "../lib/store";
+import { getBookmarks, toggleBookmark, recordClick, openSite } from "../lib/store";
 import { StarIcon, StarFilled, ExternalIcon } from "./Icons";
 import { SiteLogo, clampWords } from "./SiteLogo";
 
@@ -38,7 +38,7 @@ export function SiteCard({ site, tilt = false }: { site: SiteLite; tilt?: boolea
   // card used to open only via its Visit button. The name still goes
   // to the Details page, and the star / Visit / Details / New buttons
   // stop the tap so they keep their own jobs.
-  const open = () => { recordClick(site.slug); window.open(site.home, "_blank", "noopener,noreferrer"); };
+  const open = () => { recordClick(site.slug); openSite(site.home); };
   return (
     <article ref={cardRef} onMouseMove={onMove} onMouseLeave={() => setTiltStyle({})}
       role="button" tabIndex={0} aria-label={`Open ${site.name}`}

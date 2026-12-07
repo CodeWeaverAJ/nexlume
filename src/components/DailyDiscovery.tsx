@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CompassIcon, StarIcon, StarFilled } from "./Icons";
 import { SiteLogo } from "./SiteLogo";
-import { getBookmarks, isAdultUnlocked, toggleBookmark, recordClick } from "../lib/store";
+import { getBookmarks, isAdultUnlocked, toggleBookmark, recordClick, openSite } from "../lib/store";
 import type { SiteLite } from "./SiteCard";
 
 type DayPick = { site: SiteLite; sectionTitle: string; dayNumber: number; poolSize: number; date: string; label: "Yesterday" | "Today" | "Tomorrow" };
@@ -89,8 +89,8 @@ export function DailyDiscovery() {
             * Tapping anywhere on it opens the site (same as Visit). */}
           <div className="sticky top-[68px] z-10 lg:top-24 lg:self-start">
             <div key={days[active].date} role="button" tabIndex={0} aria-label={`Open ${days[active].site.name}`}
-              onClick={() => { recordClick(days[active].site.slug); window.open(days[active].site.home, "_blank", "noopener,noreferrer"); }}
-              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); recordClick(days[active].site.slug); window.open(days[active].site.home, "_blank", "noopener,noreferrer"); } }}
+              onClick={() => { recordClick(days[active].site.slug); openSite(days[active].site.home); }}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); recordClick(days[active].site.slug); openSite(days[active].site.home); } }}
               className="daily-settle card flex cursor-pointer items-center gap-3 p-4 lg:flex-col lg:items-center lg:p-6 lg:text-center">
               <SiteLogo name={days[active].site.name} home={days[active].site.home} size="xl" />
               <div className="min-w-0 flex-1 lg:flex-none">
@@ -113,7 +113,7 @@ function DayPanel({ day, index, active, refCb }: { day: DayPick; index: number; 
   // Tapping anywhere on the panel opens the site (same as Visit) —
   // the panel used to open only via its Visit button. Star, Details
   // and Bookmark stop the tap so they keep their own jobs.
-  const open = () => { recordClick(day.site.slug); window.open(day.site.home, "_blank", "noopener,noreferrer"); };
+  const open = () => { recordClick(day.site.slug); openSite(day.site.home); };
   return (
     <article ref={refCb} data-idx={index} role="button" tabIndex={0} aria-label={`Open ${day.site.name}`}
       onClick={open}

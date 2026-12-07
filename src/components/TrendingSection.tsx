@@ -5,7 +5,7 @@ import { useLang } from "./LangProvider";
 import { SiteLogo, clampWords } from "./SiteLogo";
 import { DiceFace, useDiceTumble } from "./DiceFace";
 import { DiceIcon, StarIcon, StarFilled, TrendIcon } from "./Icons";
-import { getBookmarks, toggleBookmark, recordClick } from "../lib/store";
+import { getBookmarks, toggleBookmark, recordClick, openSite } from "../lib/store";
 import type { SiteLite } from "./SiteCard";
 
 export type TrendingEntry = { site: SiteLite; label: string; note: string; sectionTitle: string };
@@ -67,7 +67,7 @@ export function TrendingSection({ trending }: { trending: TrendingEntry[] }) {
    *  their own jobs. */
   function openCard(entry: TrendingEntry) {
     recordClick(entry.site.slug);
-    window.open(entry.site.fresh || entry.site.home, "_blank", "noopener,noreferrer");
+    openSite(entry.site.fresh || entry.site.home);
   }
   const card = (entry: TrendingEntry, hidden: boolean) => (
     <article key={entry.site.slug + (hidden ? "-dup" : "")} aria-hidden={hidden || undefined}

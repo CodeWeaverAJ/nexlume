@@ -182,9 +182,14 @@ a.card:hover, .card-hover:hover { transform: translateY(-3px); }
 /* XP / collection bars fill smoothly instead of jumping. */
 .xp-bar { transition: width .6s ease; }
 /* "+10 XP" gain floater: rises a touch and fades, 1.6s, once. Calm by
- * design — no bounce, no confetti. Under prefers-reduced-motion the
- * global rule below flattens the animation to ~instant, so the
- * numbers simply update plainly. */
+ * design — no bounce, no confetti. Its centring comes from the
+ * -translate-x-1/2 class on the element, NOT from the keyframes
+ * (they only add the rise), so it stays centred even if the
+ * animation never runs. Under prefers-reduced-motion the exemption
+ * in the media query below shows it statically for its 1.6s
+ * lifetime instead of letting the global flatten land it on the
+ * 100% keyframe (opacity 0) — that flattening is why it never
+ * showed at all on reduced-motion devices. */
 .xp-float { animation: xpFloat 1.6s ease forwards; }
 @keyframes xpFloat {
   0% { opacity: 0; transform: translate(-50%, 8px) scale(.96); }
@@ -221,4 +226,9 @@ a.card:hover, .card-hover:hover { transform: translateY(-3px); }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   .nyra-orb, .hero-glow, .dice-idle, .dice-rolling, .marquee-track { animation: none !important; }
   .reveal { opacity: 1 !important; transform: none !important; }
+  /* The XP floater must stay VISIBLE under reduced motion: flattening
+   * its 1.6s rise/fade to 0.01ms lands it on the 100% keyframe
+   * (opacity 0), so it never showed. Static for its 1.6s lifetime,
+   * then the timer removes it — the numbers simply update plainly. */
+  .xp-float { animation: none !important; opacity: 1 !important; transform: translateX(-50%) !important; }
 }

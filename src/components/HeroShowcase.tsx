@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { dailySite, featuredSites, trendingSites, todayISO, sectionById } from "../lib/catalog";
-import { recordClick, isAdultUnlocked } from "../lib/store";
+import { recordClick, isAdultUnlocked, openSite } from "../lib/store";
 import { SiteLogo } from "./SiteLogo";
 
 /** Hero slideshow: one highlight at a time — today's Daily pick, a
@@ -35,7 +35,7 @@ export function HeroShowcase() {
    *  the card used to open only via its Visit button. */
   function openSlide(s: { site: (typeof items)[number]["site"] }) {
     recordClick(s.site.slug);
-    window.open(s.site.home, "_blank", "noopener,noreferrer");
+    openSite(s.site.home);
   }
 
   useEffect(() => {
