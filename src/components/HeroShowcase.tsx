@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { dailySite, featuredSites, trendingSites, todayISO, sectionById } from "../lib/catalog";
-import { recordClick, isAdultUnlocked, openSite } from "../lib/store";
+import { recordClick } from "../lib/store";
 import { SiteLogo } from "./SiteLogo";
 
 /** Hero slideshow: one highlight at a time — today's Daily pick, a
@@ -30,13 +30,6 @@ export function HeroShowcase() {
   // Swipe: a horizontal flick changes slides (touch only — the dots
   // and the auto-advance are the other two ways).
   const touchX = useRef<number | null>(null);
-
-  /** Tapping anywhere on a slide opens that site (same as Visit) —
-   *  the card used to open only via its Visit button. */
-  function openSlide(s: { site: (typeof items)[number]["site"] }) {
-    recordClick(s.site.slug);
-    openSite(s.site.home);
-  }
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -75,15 +68,21 @@ export function HeroShowcase() {
     >
       <div className="relative h-[132px] sm:h-[124px]" aria-live="off">
         {items.map((s, i) => (
-          <div
+          // The slide IS a real anchor: the user's actual tap hits a
+          // genuine <a target="_blank">, so the site always opens in a
+          // new tab in every browser — no script-initiated navigation
+          // (window.open / synthetic anchor click) that a mobile
+          // browser can downgrade to the current tab.
+          <a
             key={s.site.slug + s.label}
+            href={s.site.home}
+            target="_blank"
+            rel="noopener noreferrer"
             aria-hidden={i !== index}
-            role="button"
             tabIndex={i === index ? 0 : -1}
             aria-label={`Open ${s.site.name}`}
-            onClick={() => { if (i === index) openSlide(s); }}
-            onKeyDown={(e) => { if (i === index && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openSlide(s); } }}
-            className={`hero-slide absolute inset-0 cursor-pointer rounded-2xl border border-[var(--border)] bg-[var(--surface)]/80 p-4 ${i === index ? "opacity-100" : "pointer-events-none opacity-0"}`}
+            onClick={() => { if (i === index) recordClick(s.site.slug); }}
+            className={`hero-slide absolute inset-0 block cursor-pointer rounded-2xl border border-[var(--border)] bg-[var(--surface)]/80 p-4 ${i === index ? "opacity-100" : "pointer-events-none opacity-0"}`}
           >
             <div className="flex items-start gap-3">
               <SiteLogo name={s.site.name} home={s.site.home} size="lg" />
@@ -93,7 +92,7 @@ export function HeroShowcase() {
                 <p className="mt-0.5 line-clamp-2 text-sm leading-snug text-[var(--muted)]">{s.site.desc}</p>
               </div>
             </div>
-          </div>
+          </a>
         ))}
       </div>
       {/* Dots + actions all on the left: the floating Freya button

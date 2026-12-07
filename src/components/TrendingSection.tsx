@@ -5,7 +5,7 @@ import { useLang } from "./LangProvider";
 import { SiteLogo, clampWords } from "./SiteLogo";
 import { DiceFace, useDiceTumble } from "./DiceFace";
 import { DiceIcon, StarIcon, StarFilled, TrendIcon } from "./Icons";
-import { getBookmarks, toggleBookmark, recordClick, openSite } from "../lib/store";
+import { getBookmarks, toggleBookmark, recordClick } from "../lib/store";
 import type { SiteLite } from "./SiteCard";
 
 export type TrendingEntry = { site: SiteLite; label: string; note: string; sectionTitle: string };
@@ -29,6 +29,28 @@ export function TrendingSection({ trending }: { trending: TrendingEntry[] }) {
   const { t } = useLang();
   const trackRef = useRef<HTMLDivElement>(null);
   const [paused, setPaused] = useState(false);
+  // Touch pause: a tap must land on a link that is NOT moving. The
+  // marquee slides continuously, and Chrome drops a link navigation
+  // when the link moves under the finger between touchstart and
+  // touchend (click fires, no new tab — proven 7 Dec 2026: trending
+  // taps failed with the marquee running, worked with it stopped).
+  // The CSS :hover/:active pause applies too late, so touchstart
+  // freezes the track SYNCHRONOUSLY via the ref (style write takes
+  // effect before the next frame, well before touchend); touchend
+  // resumes after a beat so the tap never restarts the scroll under
+  // the finger. The IntersectionObserver pause is separate and
+  // untouched.
+  const [touchPaused, setTouchPaused] = useState(false);
+  const pauseTrack = () => {
+    trackRef.current?.style.setProperty("animation-play-state", "paused");
+    setTouchPaused(true);
+  };
+  const resumeTrack = () => {
+    window.setTimeout(() => {
+      trackRef.current?.style.setProperty("animation-play-state", "");
+      setTouchPaused(false);
+    }, 1200);
+  };
   const [rolling, setRolling] = useState(false);
   const [pick, setPick] = useState<TrendingEntry | null>(null);
   const [saved, setSaved] = useState(false);
@@ -62,19 +84,18 @@ export function TrendingSection({ trending }: { trending: TrendingEntry[] }) {
   }
 
   /** Tapping anywhere on a card opens that site's trending page (same
-   *  as "Open trending") — the card used to open only via its button.
-   *  The star, Details and Open buttons stop the tap so they keep
+   *  as "Open trending"). The tap hits a REAL stretched overlay anchor
+   *  (see SiteCard) — no script-initiated navigation a mobile browser
+   *  can downgrade to the current tab. The star, Details and Open
+   *  buttons sit above the overlay (relative z-10) so they keep
    *  their own jobs. */
-  function openCard(entry: TrendingEntry) {
-    recordClick(entry.site.slug);
-    openSite(entry.site.fresh || entry.site.home);
-  }
   const card = (entry: TrendingEntry, hidden: boolean) => (
     <article key={entry.site.slug + (hidden ? "-dup" : "")} aria-hidden={hidden || undefined}
-      role="button" tabIndex={hidden ? -1 : 0} aria-label={`Open ${entry.label}`}
-      onClick={() => openCard(entry)}
-      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCard(entry); } }}
-      className="w-[290px] flex-none cursor-pointer rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:w-[320px]">
+      aria-label={`Open ${entry.label}`}
+      className="relative w-[290px] flex-none cursor-pointer rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:w-[320px]">
+      <a href={entry.site.fresh || entry.site.home} target="_blank" rel="noopener noreferrer" aria-label={`Open ${entry.label}`}
+        onClick={() => recordClick(entry.site.slug)}
+        className="absolute inset-0 z-0" />
       <div className="flex items-start gap-3">
         <SiteLogo name={entry.site.name} home={entry.site.home} />
         <div className="min-w-0 flex-1">
@@ -83,7 +104,7 @@ export function TrendingSection({ trending }: { trending: TrendingEntry[] }) {
         </div>
       </div>
       <p className="mt-2 line-clamp-2 text-sm text-[var(--muted)]">{clampWords(entry.site.desc, 110)}</p>
-      <div className="mt-3 flex items-center gap-2">
+      <div className="relative z-10 mt-3 flex items-center gap-2">
         <a href={entry.site.fresh || entry.site.home} target="_blank" rel="noopener noreferrer" onClick={(e) => { e.stopPropagation(); recordClick(entry.site.slug); }}
           className="btn-primary px-3 py-1.5 text-sm">Open trending →</a>
         <Link href={`/website/${entry.site.slug}`} onClick={(e) => e.stopPropagation()} className="btn-ghost px-3 py-1.5 text-sm">Details</Link>
@@ -108,27 +129,29 @@ export function TrendingSection({ trending }: { trending: TrendingEntry[] }) {
       </div>
 
       {pick && !rolling && (
-        <div role="button" tabIndex={0} aria-label={`Open ${pick.label}`}
-          onClick={() => openCard(pick)}
-          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCard(pick); } }}
-          className="dice-reveal mt-3 flex cursor-pointer items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+        <div aria-label={`Open ${pick.label}`}
+          className="dice-reveal relative mt-3 flex cursor-pointer items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+          <a href={pick.site.fresh || pick.site.home} target="_blank" rel="noopener noreferrer" aria-label={`Open ${pick.label}`}
+            onClick={() => recordClick(pick.site.slug)}
+            className="absolute inset-0 z-0" />
           <SiteLogo name={pick.site.name} home={pick.site.home} />
-          <span className="min-w-0 flex-1">
+          <span className="relative z-10 min-w-0 flex-1">
             <Link href={`/website/${pick.site.slug}`} onClick={(e) => e.stopPropagation()} className="block truncate font-bold text-[var(--text)] hover:text-[var(--accent)]">{pick.label}</Link>
             <span className="block truncate text-xs text-[var(--muted)]">{pick.site.name} · {pick.sectionTitle}</span>
           </span>
-          <a href={pick.site.fresh || pick.site.home} target="_blank" rel="noopener noreferrer" onClick={(e) => { e.stopPropagation(); recordClick(pick.site.slug); }} className="btn-primary shrink-0 px-3 py-1.5 text-sm">Visit</a>
-          <button type="button" onClick={(e) => { e.stopPropagation(); roll(); }} className="btn-ghost shrink-0 px-3 py-1.5 text-sm">Roll again</button>
+          <a href={pick.site.fresh || pick.site.home} target="_blank" rel="noopener noreferrer" onClick={(e) => { e.stopPropagation(); recordClick(pick.site.slug); }} className="btn-primary relative z-10 shrink-0 px-3 py-1.5 text-sm">Visit</a>
+          <button type="button" onClick={(e) => { e.stopPropagation(); roll(); }} className="btn-ghost relative z-10 shrink-0 px-3 py-1.5 text-sm">Roll again</button>
           <button type="button" aria-label={saved ? `Remove ${pick.site.name} from bookmarks` : `Bookmark ${pick.site.name}`}
             onClick={(e) => { e.stopPropagation(); setSaved(toggleBookmark(pick.site.slug).includes(pick.site.slug)); }}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--accent)] hover:bg-[var(--surface2)]">
+            className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--accent)] hover:bg-[var(--surface2)]">
             {saved ? <StarFilled size={18} /> : <StarIcon size={18} />}
           </button>
         </div>
       )}
 
-      <div ref={trackRef} className={`marquee mt-4 ${paused ? "anim-paused" : ""}`}>
-        <div className="marquee-track flex w-max gap-4 pr-4">
+      <div className={`marquee mt-4 ${paused || touchPaused ? "anim-paused" : ""}`}
+        onTouchStart={pauseTrack} onTouchEnd={resumeTrack} onTouchCancel={resumeTrack}>
+        <div ref={trackRef} className="marquee-track flex w-max gap-4 pr-4">
           {trending.map((e) => card(e, false))}
           {trending.map((e) => card(e, true))}
         </div>

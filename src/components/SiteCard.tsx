@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useLang } from "./LangProvider";
-import { getBookmarks, toggleBookmark, recordClick, openSite } from "../lib/store";
+import { getBookmarks, toggleBookmark, recordClick } from "../lib/store";
 import { StarIcon, StarFilled, ExternalIcon } from "./Icons";
 import { SiteLogo, clampWords } from "./SiteLogo";
 
@@ -34,18 +34,22 @@ export function SiteCard({ site, tilt = false }: { site: SiteLite; tilt?: boolea
   }
 
   const hasNew = site.fresh && site.fresh !== site.home;
-  // Tapping anywhere on the card opens the site (same as Visit) — the
-  // card used to open only via its Visit button. The name still goes
-  // to the Details page, and the star / Visit / Details / New buttons
-  // stop the tap so they keep their own jobs.
-  const open = () => { recordClick(site.slug); openSite(site.home); };
+  // Tapping anywhere on the card opens the site (same as Visit).
+  // The tap hits a REAL anchor: a stretched overlay link covering
+  // the card, with the name/star/Visit/Details/New controls raised
+  // above it (relative z-10) so they keep their own jobs. A real
+  // <a target="_blank"> is the one mechanism every browser honours
+  // for a new tab — no script-initiated navigation that a mobile
+  // browser can downgrade to the current tab. (Nested anchors are
+  // invalid HTML, so the card itself can't BE the anchor.)
   return (
     <article ref={cardRef} onMouseMove={onMove} onMouseLeave={() => setTiltStyle({})}
-      role="button" tabIndex={0} aria-label={`Open ${site.name}`}
-      onClick={open}
-      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } }}
-      className="card card-hover group flex cursor-pointer flex-col gap-2 p-4" style={tiltStyle}>
-      <div className="flex items-start justify-between gap-2">
+      aria-label={`Open ${site.name}`}
+      className="card card-hover group relative flex cursor-pointer flex-col gap-2 p-4" style={tiltStyle}>
+      <a href={site.home} target="_blank" rel="noopener noreferrer" aria-label={`Open ${site.name}`}
+        onClick={() => recordClick(site.slug)}
+        className="absolute inset-0 z-0" />
+      <div className="relative z-10 flex items-start justify-between gap-2">
         <Link href={`/website/${site.slug}`} onClick={(e) => e.stopPropagation()} className="flex min-w-0 items-center gap-3">
           <SiteLogo name={site.name} home={site.home} />
           <span className="min-w-0">
@@ -81,7 +85,7 @@ export function SiteCard({ site, tilt = false }: { site: SiteLite; tilt?: boolea
           ))}
         </div>
       )}
-      <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
+      <div className="relative z-10 mt-auto flex flex-wrap items-center gap-2 pt-1">
         <a href={site.home} target="_blank" rel="noopener noreferrer" onClick={(e) => { e.stopPropagation(); recordClick(site.slug); }}
           className="btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-sm">
           {t("visit")} →

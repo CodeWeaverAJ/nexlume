@@ -21,9 +21,44 @@ export function ProgressToast() {
   const [note, setNote] = useState<string | null>(null);
   const [gain, setGain] = useState<{ gained: number; streakDay: boolean; streak: number; key: number } | null>(null);
 
+  // Timers count VISIBLE time only. A Visit tap opens a new tab, so
+  // NexLume goes to the background: the pill mounts at opacity 0 and
+  // its CSS animation pauses while hidden, and a wall-clock timer
+  // would remove it before the user ever comes back to see it. While
+  // hidden we freeze the remaining time; on return the pill resumes
+  // and lives out its remaining visible time.
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let gainTimer: ReturnType<typeof setTimeout> | undefined;
+    let noteRemaining = 0;
+    let noteStartedAt = 0;
+    let gainRemaining = 0;
+    let gainStartedAt = 0;
+    const armNote = (ms: number) => {
+      if (timer) clearTimeout(timer);
+      noteRemaining = ms;
+      noteStartedAt = Date.now();
+      timer = setTimeout(() => { setNote(null); noteRemaining = 0; }, ms);
+    };
+    const armGain = (ms: number) => {
+      if (gainTimer) clearTimeout(gainTimer);
+      gainRemaining = ms;
+      gainStartedAt = Date.now();
+      gainTimer = setTimeout(() => { setGain(null); gainRemaining = 0; }, ms);
+    };
+    const onVisibility = () => {
+      if (document.hidden) {
+        if (gainTimer) { gainRemaining = Math.max(0, gainRemaining - (Date.now() - gainStartedAt)); clearTimeout(gainTimer); gainTimer = undefined; }
+        if (timer) { noteRemaining = Math.max(0, noteRemaining - (Date.now() - noteStartedAt)); clearTimeout(timer); timer = undefined; }
+      } else {
+        // Back in view: resume the frozen countdowns, or drop a pill
+        // whose time already ran out while hidden.
+        if (gainRemaining > 0) armGain(gainRemaining);
+        else setGain(null);
+        if (noteRemaining > 0) armNote(noteRemaining);
+        else setNote(null);
+      }
+    };
     const onProgress = (e: Event) => {
       const d = (e as CustomEvent<ProgressEventDetail>).detail;
       const parts: string[] = [];
@@ -31,17 +66,22 @@ export function ProgressToast() {
       for (const c of d.completed ?? []) parts.push(`${c.title} collection complete`);
       if (parts.length > 0) {
         setNote(parts.join(" · "));
-        clearTimeout(timer);
-        timer = setTimeout(() => setNote(null), 4200);
+        armNote(4200);
       }
       if (d.gained > 0) {
-        clearTimeout(gainTimer);
         setGain({ gained: d.gained, streakDay: Boolean(d.streakDay), streak: d.streak ?? 0, key: Date.now() });
-        gainTimer = setTimeout(() => setGain(null), 1600);
+        armGain(1600);
       }
     };
     window.addEventListener("nexlume:progress", onProgress);
-    return () => { window.removeEventListener("nexlume:progress", onProgress); clearTimeout(timer); clearTimeout(gainTimer); };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("nexlume:progress", onProgress);
+      document.removeEventListener("visibilitychange", onVisibility);
+      clearTimeout(timer);
+      clearTimeout(gainTimer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

@@ -51,32 +51,14 @@ export function recordClick(slug: string) {
 }
 export function getClicks(): Record<string, number> { return lsGet<Record<string, number>>("nexlume:clicks", {}); }
 
-/** Open an external site in a NEW tab, keeping NexLume open.
- *  Uses a real anchor activation (a temporary <a target="_blank">
- *  + .click()) instead of window.open: some mobile browsers treat
- *  window.open(url, "_blank", "noopener,noreferrer") as a popup /
- *  new-window request that falls back to the CURRENT tab when the
- *  browser won't open a new window — live taps on hero slides and
- *  Visit buttons were leaving NexLume instead of opening a new tab
- *  (7 Dec 2026, live-served code already had "_blank" everywhere,
- *  no <base>, no service worker, no click interceptor). A real anchor
- *  tap is the mechanism browsers honour most reliably for a new tab.
- *  Must run synchronously inside the tap handler so it keeps the user
- *  gesture; it never falls back to a same-tab navigation. */
-export function openSite(url: string) {
-  try {
-    const a = document.createElement("a");
-    a.href = url;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    // Off-screen, not display:none — some browsers ignore clicks on
-    // fully hidden elements.
-    a.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  } catch { /* never break the tap */ }
-}
+// NOTE (7 Dec 2026): there used to be an openSite() helper here that
+// opened sites via a synthetic anchor click (temp <a target="_blank">
+// + .click()). It worked in desktop Chromium, but live taps on AJ's
+// phone / the device browser still navigated the NexLume tab itself,
+// so every site-opening tap now hits a REAL anchor instead — the hero
+// slide IS an <a target="_blank">, and cards/panels use a stretched
+// overlay anchor with their controls raised above it. Do not bring
+// back window.open or a synthetic click for this.
 
 // --- NYRA mood / trust (numbers never shown in the UI, only tone changes) ---
 export const RUDE_WORDS = ["stupid", "idiot", "dumb", "shut up", "hate you", "useless", "bitch", "damn you", "fuck you", "suck", "moron", "loser", "ugly", "annoying"];
