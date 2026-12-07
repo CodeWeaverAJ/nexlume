@@ -196,15 +196,18 @@ main { transition: padding-bottom .2s ease; }
  * design — no bounce, no confetti. Its centring comes from the
  * -translate-x-1/2 class on the element, NOT from the keyframes
  * (they only add the rise), so it stays centred even if the
- * animation never runs. Under prefers-reduced-motion the exemption
- * in the media query below shows it statically for its 1.6s
- * lifetime instead of letting the global flatten land it on the
- * 100% keyframe (opacity 0) — that flattening is why it never
- * showed at all on reduced-motion devices. */
+ * animation never runs. The keyframes start at opacity 1 (no
+ * fade-in): the pill must be visible from the very first frame,
+ * especially after a remount on return from a background tab — a
+ * 240ms fade-in is a needless invisibility window right when the
+ * user looks. Under prefers-reduced-motion the exemption in the
+ * media query below shows it statically for its 1.6s lifetime
+ * instead of letting the global flatten land it on the 100%
+ * keyframe (opacity 0) — that flattening is why it never showed
+ * at all on reduced-motion devices. */
 .xp-float { animation: xpFloat 1.6s ease forwards; }
 @keyframes xpFloat {
-  0% { opacity: 0; transform: translate(-50%, 8px) scale(.96); }
-  15% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  0% { opacity: 1; transform: translate(-50%, 8px) scale(.96); }
   75% { opacity: 1; }
   100% { opacity: 0; transform: translate(-50%, -14px) scale(1); }
 }
