@@ -2,21 +2,33 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { register, login, currentSession, currentDisplayName, signOut, type Session } from "../../lib/auth";
-import { mergeGuestBookmarks, getBookmarks } from "../../lib/store";
+import { register, login, googleSignIn, currentSession, currentDisplayName, signOut, type Session } from "../../lib/auth";
+import { mergeGuestBookmarks, getBookmarks, guestId } from "../../lib/store";
 import { useLang, LANGS } from "../../components/LangProvider";
 import { NexMark, BookmarkIcon, ChatIcon } from "../../components/Icons";
 import { BackButton } from "../../components/BackButton";
 import { ProgressPanel } from "../../components/ProgressPanel";
 
 /** Profile — a modern account page in the Midnight Aurora style.
- *  Signed out: email + password only (register adds "Your name"), NO
- *  Google button — with the explicit note that Google sign-in isn't
- *  available yet. Signed in: identity card (avatar, name, email,
- *  "Signed in" status), real stats (bookmarks saved, interface
+ *  Signed out: "Continue with Google" at the top (Firebase popup only,
+ *  server-verified in /api/auth/google), then email + password
+ *  (register adds "Your name"). Signed in: identity card (avatar, name,
+ *  email, "Signed in" status), real stats (bookmarks saved, interface
  *  language) and real actions (My bookmarks, Chat with Freya, Sign
  *  out). Nothing here is invented: no fake stats, no backend features.
  *  Accounts live on this device; on success the page goes to Bookmarks. */
+
+/** The Google "G" mark (standard four-colour version). */
+function GoogleMark() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+      <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303C33.654 32.657 29.223 36 24 36c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z" />
+      <path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z" />
+      <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z" />
+      <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z" />
+    </svg>
+  );
+}
 export default function ProfilePage() {
   const router = useRouter();
   const { lang } = useLang();
@@ -35,6 +47,38 @@ export default function ProfilePage() {
   const [name, setName] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
+
+  // Google sign-in (Firebase popup only — no redirect fallback; the
+  // redirect path broke in storage-partitioned browsers). Only the
+  // Firebase ID token leaves the device; /api/auth/google verifies it
+  // against Google's keys and returns the verified email/name, which is
+  // all this page trusts. Full Firebase errors are shown as-is.
+  async function handleGoogle() {
+    setError("");
+    setGoogleBusy(true);
+    try {
+      const { signInWithGooglePopup } = await import("../../lib/firebase");
+      const { idToken } = await signInWithGooglePopup();
+      const res = await fetch("/api/auth/google", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken, guestId: guestId() }),
+      });
+      const data = (await res.json()) as { ok?: boolean; email?: string; name?: string; error?: string };
+      if (!res.ok || !data.ok || !data.email) throw new Error(data.error ?? "Google sign-in failed.");
+      const r = await googleSignIn(data.email, data.name ?? "");
+      if (!r.ok) throw new Error(r.error ?? "Google sign-in failed.");
+      mergeGuestBookmarks(data.email);
+      setSession(currentSession());
+      router.push("/bookmarks");
+    } catch (e) {
+      const err = e as { code?: string; message?: string };
+      setError(err.code ? `${err.code} — ${err.message ?? "Google sign-in failed."}` : (err.message ?? "Google sign-in failed."));
+    } finally {
+      setGoogleBusy(false);
+    }
+  }
 
   // Load the saved name + bookmark count whenever the session changes —
   // the signed-in view used to show only the email initial until the
@@ -149,7 +193,21 @@ export default function ProfilePage() {
                   ? "Welcome back — your personal bookmarks are saved to your email account."
                   : "One account for your bookmarks. Anything you starred as a guest on this device moves into your account automatically."}
               </p>
-              <div className="mt-5 grid grid-cols-2 rounded-xl bg-[var(--bg)] p-1" role="group" aria-label="Auth mode">
+              <button
+                type="button"
+                onClick={handleGoogle}
+                disabled={googleBusy || busy}
+                className="mt-5 flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl border border-[var(--border)] bg-white px-5 py-2.5 text-sm font-bold text-[#1f1f1f] transition-transform active:scale-[0.98] disabled:opacity-60"
+              >
+                <GoogleMark />
+                {googleBusy ? "Opening Google…" : "Continue with Google"}
+              </button>
+              <div className="mt-4 flex items-center gap-3" aria-hidden="true">
+                <span className="h-px flex-1 bg-[var(--border)]" />
+                <span className="text-xs font-semibold text-[var(--muted)]">OR WITH EMAIL</span>
+                <span className="h-px flex-1 bg-[var(--border)]" />
+              </div>
+              <div className="mt-4 grid grid-cols-2 rounded-xl bg-[var(--bg)] p-1" role="group" aria-label="Auth mode">
                 <button type="button" onClick={() => { setMode("login"); setError(""); }}
                   className={`min-h-11 rounded-xl px-3 py-2 text-sm font-semibold transition-all ${mode === "login" ? "bg-[var(--accent)] text-white shadow-[0_4px_14px_-4px_rgb(139_92_246/0.7)]" : "text-[var(--muted)] hover:text-[var(--text)]"}`}>
                   Sign in
@@ -199,7 +257,7 @@ export default function ProfilePage() {
                 * button rests (bottom-right, 46px + right-4), so they
                 * carry right clearance and no word can hide under it. */}
               <p className="mt-4 pr-16 text-xs leading-relaxed text-[var(--muted)]">
-                Google sign-in isn&apos;t available yet — any email works for an account here, Gmail included.
+                Google sign-in is available — tap Continue with Google above, or use any email here, Gmail included.
               </p>
               <p className="mt-2 pr-16 text-xs leading-relaxed text-[var(--muted)]">
                 No account needed to browse — signing in only saves your bookmarks. Your password is never

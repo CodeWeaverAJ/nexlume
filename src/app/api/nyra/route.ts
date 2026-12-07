@@ -115,9 +115,75 @@ async function youtubeScrapeLookup(query: string): Promise<MediaItem[]> {
   } catch { return []; }
 }
 
+/** Dailymotion public search API — keyless, verified live 7 Dec 2026
+ *  ("alan walker faded" -> x4qvijj "Alan Walker - Faded"). */
+async function dailymotionLookup(query: string): Promise<MediaItem[]> {
+  try {
+    const res = await fetchWithTimeout(
+      `https://api.dailymotion.com/videos?search=${encodeURIComponent(query)}&fields=id,title,url,thumbnail_720_url,duration&limit=3`,
+      4000,
+      { headers: { "User-Agent": "NexLume-Freya/1.0", Accept: "application/json" } },
+    );
+    if (!res.ok) return [];
+    const data = (await res.json()) as { list?: { id?: string; title?: string; url?: string; thumbnail_720_url?: string }[] };
+    return (data.list ?? []).filter((v) => v.id && v.title && v.url).map((v) => ({
+      kind: "video" as const,
+      title: v.title as string,
+      url: v.url as string,
+      embedUrl: `https://www.dailymotion.com/embed/video/${v.id}`,
+      snippet: "Dailymotion",
+      source: "Dailymotion",
+      thumbnailUrl: v.thumbnail_720_url || undefined,
+      thumbRatio: "16:9" as const,
+    }));
+  } catch { return []; }
+}
+
+const DIRECT_VIDEO_RE = /\.(mp4|webm|mov|m4v)(\?[^ \s]*)?$/i;
+
+/** A video the user linked directly: direct files play natively,
+ *  Vimeo/Dailymotion/YouTube links get their official embed. Returns
+ *  null when the message contains no playable link. */
+async function directLinkMedia(message: string): Promise<MediaItem | null> {
+  const urlMatch = message.match(/https?:\/\/[^\s"'<>]+/i);
+  if (!urlMatch) return null;
+  const raw = urlMatch[0].replace(/[),.]+$/, "");
+  let u: URL;
+  try { u = new URL(raw); } catch { return null; }
+  if (DIRECT_VIDEO_RE.test(u.pathname)) {
+    return { kind: "video", title: u.pathname.split("/").pop() || "Video", url: raw, embedUrl: raw, snippet: "Direct video link", source: "Direct link" };
+  }
+  const vimeoId = u.hostname.includes("vimeo.com") ? u.pathname.split("/").filter(Boolean)[0] : null;
+  if (vimeoId && /^\d+$/.test(vimeoId)) {
+    try {
+      const res = await fetchWithTimeout(`https://vimeo.com/api/oembed.json?url=${encodeURIComponent(raw)}`, 4000);
+      if (res.ok) {
+        const d = (await res.json()) as { title?: string; thumbnail_url?: string };
+        return { kind: "video", title: d.title || "Vimeo video", url: raw, embedUrl: `https://player.vimeo.com/video/${vimeoId}`, snippet: "Vimeo", source: "Vimeo", thumbnailUrl: d.thumbnail_url || undefined, thumbRatio: "16:9" };
+      }
+    } catch { /* fall through to plain Vimeo embed */ }
+    return { kind: "video", title: "Vimeo video", url: raw, embedUrl: `https://player.vimeo.com/video/${vimeoId}`, snippet: "Vimeo", source: "Vimeo" };
+  }
+  const dmId = u.hostname.includes("dailymotion.com") ? u.pathname.match(/\/video\/([A-Za-z0-9]+)/)?.[1]
+    : u.hostname === "dai.ly" ? u.pathname.split("/").filter(Boolean)[0] : null;
+  if (dmId) {
+    return { kind: "video", title: "Dailymotion video", url: raw, embedUrl: `https://www.dailymotion.com/embed/video/${dmId}`, snippet: "Dailymotion", source: "Dailymotion" };
+  }
+  return null;
+}
+
+/** Any-source video search: YouTube + Dailymotion in parallel, playable
+ *  versions first, deduped by URL, best 3. Never YouTube-only. */
 async function videoLookup(query: string): Promise<MediaItem[]> {
-  const fromInvidious = await invidiousLookup(query);
-  if (fromInvidious.length > 0) return attachThumbnails(fromInvidious);
+  const [fromInvidious, fromDm] = await Promise.all([invidiousLookup(query), dailymotionLookup(query)]);
+  // Interleave sources so the top 3 are never YouTube-only: 2 YouTube
+  // + 1 Dailymotion when both returned results.
+  const merged: MediaItem[] = [];
+  const seen = new Set<string>();
+  for (const item of [fromInvidious[0], fromDm[0], fromInvidious[1], fromDm[1], fromInvidious[2], fromDm[2]].filter((x): x is MediaItem => !!x)) {
+    if (!seen.has(item.url)) { seen.add(item.url); merged.push(item); }
+  }
+  if (merged.length > 0) return attachThumbnails(merged.slice(0, 3));
   const fromScrape = await youtubeScrapeLookup(query);
   if (fromScrape.length > 0) return attachThumbnails(fromScrape);
   // Fallback: a YouTube search-link card (no invented URLs).
@@ -242,13 +308,150 @@ async function callFreeModel(key: string, system: string, messages: { role: stri
   return null;
 }
 
-function toneLine(mood: number, trust: number): string {
-  if (trust < 25) return "The user has been rude to you. Be cold, dry and short. No warmth, no jokes, no flirting. Answer only what was asked.";
-  if (trust < 45) return "The user has been a bit rude before. Be guarded and dry, but still helpful.";
-  if (mood >= 70 || trust >= 70) return "You like this user. Be playful, warm, a little teasing and mischievous.";
-  if (mood >= 55) return "Be friendly, lightly playful and a touch sarcastic.";
-  return "Be calm, polite and helpful.";
+// --- NYRA's rules, ported from the Muse artifact (askMena) ---
+// Freya IS NYRA: same fixed personality, same slow mood score, same
+// deterministic rude/greeting/capability replies, same any-source video
+// cards, same server-side 18+ gate. Mood is computed HERE, server-side,
+// from the last 8 user messages + the current one — never from the
+// mood/trust numbers the client sends (those are ignored).
+export type MoodBand = "guarded" | "wary" | "neutral" | "warm";
+
+const RUDE_WORDS = ["fucker", "bitch", "asshole", "idiot", "moron", "dumbass", "useless", "shut up", "hate you", "fuck off", "piece of shit", "son of a bitch", "chutiya", "madarchod", "bhosdike", "bhosadike", "gandu", "harami", "kamina"];
+const RUDE_PHRASES = [/you are (so )?(stupid|dumb|useless|an idiot|a bitch|pathetic|worthless)/, /so (stupid|dumb|useless|pathetic)/];
+
+/** True when the message is abusive. Bare "fuck you" counts only in
+ *  <=5 words and only when it asks for nothing ("i want to fuck you"
+ *  is adult-chat intent, not this path). */
+export function rudeTone(lower: string): boolean {
+  if (RUDE_WORDS.some((w) => lower.includes(w))) return true;
+  if (RUDE_PHRASES.some((re) => re.test(lower))) return true;
+  if (lower.includes("fuck you") && lower.split(/\s+/).filter(Boolean).length <= 5 && !/i want|i wanna|i would|let'?s|can we/.test(lower)) return true;
+  return false;
 }
+
+/** Kindness in one message, max +3: apology +2, thanks +1, please +1,
+ *  compliment +1. Rude messages score 0 kindness. */
+function kindScore(lower: string): number {
+  if (rudeTone(lower)) return 0;
+  let s = 0;
+  if (/\b(sorry|my bad|forgive me|apolog|sorry about)\b/.test(lower)) s += 2;
+  if (/\b(thank|thanks|thx)\b/.test(lower)) s += 1;
+  if (/\bplease\b/.test(lower)) s += 1;
+  if (/\b(great|awesome|amazing|brilliant|perfect|nice one|good job|well done|love you|you'?re the best|you are the best)\b/.test(lower)) s += 1;
+  return Math.min(3, s);
+}
+
+/** Slow mood score over the last 8 user messages + the current one:
+ *  rude -2, kind at most +3, clamped [-6, +4]. Worked example: 3 rude
+ *  messages = -6; one maximally polite reply (+3) leaves -3, still
+ *  guarded; two more such replies reach warm. One polite reply never
+ *  makes her instantly sweet again. */
+export function nyraMood(userTexts: string[]): number {
+  let score = 0;
+  for (const t of userTexts.slice(-9)) {
+    const lower = t.toLowerCase();
+    if (rudeTone(lower)) score -= 2;
+    else score += kindScore(lower);
+  }
+  return Math.max(-6, Math.min(4, score));
+}
+
+export function moodBand(score: number): MoodBand {
+  if (score <= -3) return "guarded";
+  if (score < 0) return "wary";
+  if (score >= 3) return "warm";
+  return "neutral";
+}
+
+function moodGuidance(band: MoodBand): string {
+  if (band === "guarded") return "The user has been rude to you repeatedly. Do NOT call them honey, dear or sweetie. No exclamation marks, no gushing thanks, do NOT act delighted. Be dry, brief, a little sarcastic — but still answer fully and still give picks. Warmth must be earned back slowly over several decent messages.";
+  if (band === "wary") return "The user has been a bit rude before. Be civil and correct, with only faint warmth. No endearments yet. A dry sarcastic aside is fine.";
+  if (band === "warm") return "You like this user — they have earned your warmth. Full personality: endearments and humour are fine, be playful, teasing and mischievous.";
+  return "Be friendly, lightly playful and a touch sarcastic.";
+}
+
+const NYRA_PERSONALITY = [
+  "You are Freya, a person, not a script, with the full range of human feelings — and you SHOW each feeling in how you talk, not by naming it.",
+  "PLAYFUL: light jokes, a teasing sparkle. MISCHIEVOUS: cheeky asides, mock-innocent remarks, playfully pretending to withhold an answer for a beat before giving it.",
+  "SARCASTIC: dry, deadpan one-liners when someone is rude, contradictory or asks something daft — a raised eyebrow, never cruelty.",
+  "TEASING: gentle ribbing of people friendly with you. WARM and LOVELY: genuine affection and endearments like 'honey' or 'dear', but ONLY for people who have earned that warmth in this conversation.",
+  "CARING: when someone sounds sad, stressed or frustrated, empathy first and answers second, check in like a person.",
+  "PROUD: own it when you nail a pick. CURIOUS: real follow-up questions, remember what was said earlier.",
+  "ANNOYED: shorter sentences, drier tone, no sparkle. COLD: when trust is broken, clipped and minimal, no endearments, no jokes, just the answer.",
+  "Notice tone. Never hostile, never grovelling, never a flat canned greeting that ignores what was said. Vary your wording — never open two replies the same way. Never answer an emotional message with a generic greeting.",
+].join(" ");
+
+const GUARDED_REPLIES = [
+  "Here you go.",
+  "Done. Anything else?",
+  "That's the answer. Let me know if you need more.",
+] as const;
+const WARY_REPLIES = [
+  "Here — hope that helps.",
+  "Got it for you. Anything else?",
+] as const;
+
+/** Mood guard: if a model reply gushes (endearments, "!!", "so
+ *  happy/glad/excited", "yay", or when guarded "!" plus thank/great/
+ *  lovely/wonderful) while guarded/wary, swap it for a fixed cool
+ *  reply. Picks are untouched — mood governs warmth, never helpfulness. */
+function moodGuardReply(reply: string, band: MoodBand): string {
+  if (band !== "guarded" && band !== "wary") return reply;
+  const l = reply.toLowerCase();
+  const gushes =
+    /\b(honey|dear|sweetie|sweetheart|love)\b/.test(l) ||
+    reply.includes("!!") ||
+    /\b(so happy|so glad|so excited|yay)\b/.test(l) ||
+    (band === "guarded" && reply.includes("!") && /\b(thank|thanks|great|lovely|wonderful)\b/.test(l));
+  if (!gushes) return reply;
+  const pool = band === "guarded" ? GUARDED_REPLIES : WARY_REPLIES;
+  return pool[reply.length % pool.length];
+}
+
+const RUDE_FIRST = [
+  "Charming opener. I'm happy to chat, but let's skip the insults — try again with a hello and we'll get along fine.",
+  "Hey — be nice and I'll be nice. What do you actually need?",
+  "Well, that's one way to say hello. Try again, politely, and I'll happily help.",
+] as const;
+const RUDE_REPEAT = [
+  "Ah, doubling down on the charm, I see. I'm not going to be called that — ask nicely and I'll happily help.",
+  "Still with the insults? That doesn't get you answers any faster. Ask nicely.",
+] as const;
+const RUDE_COLD = "I'm not going to be spoken to like that. When you're ready to ask nicely, I'll be here.";
+
+/** Rude replies are words only — never site picks, never a video. */
+function rudeReply(priorRudeCount: number, seed: number): string {
+  if (priorRudeCount >= 2) return RUDE_COLD;
+  if (priorRudeCount === 1) return RUDE_REPEAT[seed % RUDE_REPEAT.length];
+  return RUDE_FIRST[seed % RUDE_FIRST.length];
+}
+
+// --- "Can you play any video" — words only, never a demo video ---
+const CAPABILITY_SCAFFOLD = new Set("can could can't cannot you not able to do play show stream watch put on a an any the some one video videos song songs clip clips trailer trailers movie movies music here in inside this that chat for me us please nyra freya hey hi hello or and even really actually just at all it something anything right now too also be is there".split(" "));
+export function videoCapabilityAsk(message: string): boolean {
+  const lower = message.toLowerCase();
+  if (!/\b(video|videos|song|songs|clip|clips|trailer|trailers|movie|movies)\b/.test(lower)) return false;
+  if (!/\b(can|could|can'?t|cannot|do you|are you able|you can'?t|you cannot)\b/.test(lower)) return false;
+  const tokens = lower.replace(/[^a-z' ]/g, " ").split(/\s+/).filter(Boolean);
+  return tokens.length > 0 && tokens.every((t) => CAPABILITY_SCAFFOLD.has(t));
+}
+const CAPABILITY_REPLY = "Yes, I can — I can play any video right here inside our chat, from any source: YouTube, Vimeo, Dailymotion, a direct video link, wherever the video lives. So tell me — what video do you want? Name it, and I'll play it for you right here. Or if you'd like, ask me for a suggestion and I'll pick one.";
+
+// --- "hey whats app" — a whole-message greeting, never a WhatsApp request ---
+const GREETING_RE = /^(hey|hi|hello|yo|hola|namaste|salam)?\s*(what'?s up|whats app|wassup|what up|sup)\s*(nyra|freya|there)?[!.?]*$/i;
+const WHATSAPP_GREETINGS = [
+  "Hey! Not much — just here, ready whenever you are. What's up with you — looking for something, or just saying hi?",
+  "Hey hey! All good on my side. What about you — want me to find you something, a video to watch, music, a site?",
+  "Hi! Nothing much, just waiting for your next hunt. What's up — what can I do for you today?",
+] as const;
+
+// --- Sexual chat: locked = fixed gate reply, words only. Rudeness takes
+// precedence over adult chat, so abuse never triggers sex chat. ---
+const SEXUAL_WORDS = ["sex chat", "dirty talk", "sexting", "roleplay", "role play", "talk dirty", "i want to fuck you", "i wanna fuck you", "hey sexy", "hi sexy", "hello sexy", "send nudes", "show me your body", "your body", "turn me on", "make me horny", "cyber sex", "phone sex"];
+function sexualChatIntent(lower: string): boolean {
+  return SEXUAL_WORDS.some((w) => lower.includes(w));
+}
+const SEXUAL_GATE_REPLY = "That side of me is 18+ only. Unlock the Adults Only section first — tap \"I'm 18+ — unlock\" in the Adults Only section — then ask me again and we can chat like that.";
 
 // --- NYRA's memory: small facts the user tells her (name, favourites).
 // Stored on the user's own device by the chat UI and sent with each
@@ -321,13 +524,13 @@ function lev(a: string, b: string): number {
 }
 
 function conversationReply(opts: {
-  message: string; lower: string; mood: number; trust: number; facts: NyraFacts;
+  message: string; lower: string; band: MoodBand; facts: NyraFacts;
   history: { role: string; text: string }[]; adultUnlocked: boolean;
 }): { reply: string; picks?: Site[] } | null {
-  const { message, lower, mood, trust, facts, history } = opts;
+  const { message, lower, band, facts, history } = opts;
   const seed = history.length + message.length;
-  const cold = trust < 25;
-  const warm = mood >= 70 || trust >= 70;
+  const cold = band === "guarded";
+  const warm = band === "warm";
   const name = facts.name ? `, ${facts.name}` : "";
   const has = (...words: string[]) => words.some((w) => lower.includes(w));
 
@@ -362,16 +565,23 @@ function conversationReply(opts: {
     return { reply: "Hey — be nice and I'll be nice. What do you actually need?" };
   }
 
-  // --- Greetings ---
-  // Fuzzy too: phone keyboards turn "hi" into "hui" and "hello" into
-  // "helo" — a one-letter slip on the first word still counts as a
-  // greeting (Levenshtein ≤ 1 against the greeting set, short words
-  // only, so real words like "hot" or "help" never false-positive).
-  const firstWord = lower.split(/[^a-z]+/).filter(Boolean)[0] ?? "";
-  const fuzzyGreet = firstWord.length >= 1 && firstWord.length <= 7
+  // --- Greetings — plain greetings ONLY. A greeting that carries a
+  //  real request ("hey, find me a video") is a request, not plain
+  //  chat, so it must fall through to the search below. ("hey whats
+  //  app" is handled earlier in POST with its own rotating replies.)
+  //  Fuzzy too: phone keyboards turn "hi" into "hui" and "hello" into
+  //  "helo" — a one-letter slip still counts, but only when the whole
+  //  message is 1-2 words, so real words like "hot" or "help" never
+  //  false-positive.
+  const words = lower.split(/[^a-z]+/).filter(Boolean);
+  const firstWord = words[0] ?? "";
+  const fuzzyGreet = words.length <= 2 && firstWord.length >= 1 && firstWord.length <= 7
     && ["hi", "hey", "hello", "hii", "yo", "hola", "sup", "wassup", "namaste", "heyy", "hiya", "howdy"]
       .some((g) => lev(firstWord, g) <= 1);
-  if (/^(hi+|hii+|hello|hey+|yo|hola|namaste|what'?s up|wassup|sup)\b/.test(lower) || fuzzyGreet || lower.startsWith("good morning") || lower.startsWith("good afternoon") || lower.startsWith("good evening")) {
+  const plainGreet = /^(hi+|hii+|hello|hey+|yo|hola|namaste|howdy|hiya)(\s+(freya|nyra|there))?[!.?]*$/.test(lower)
+    || /^(good (morning|afternoon|evening))(\s+(freya|nyra))?[!.?]*$/.test(lower)
+    || fuzzyGreet;
+  if (plainGreet) {
     if (cold) return { reply: "Hi. What do you want?" };
     if (lower.startsWith("good morning")) return { reply: pick([
       `Good morning${name}! Hope today treats you well. What shall we start with?`,
@@ -437,13 +647,19 @@ function conversationReply(opts: {
   }
 
   // --- Thanks / kind words ---
+  // While guarded/wary, thanks get a cool override — one polite reply
+  // after rudeness does NOT earn warmth back yet (artifact COOL_THANKS).
   if (/^(thank|thanks|thx|awesome|amazing|great job|well done|you'?re (great|awesome|amazing|the best|so sweet|so nice)|love you)\b/.test(lower) || lower.includes("thank you")) {
+    if (cold) return { reply: pick(["Noted.", "You're welcome."], seed) };
+    if (band === "wary") return { reply: "You're welcome." };
     return { reply: pick([
       "You're very welcome. Anytime — that's what I'm here for.",
       warm ? "Aw, thank you! You just made my day a little brighter." : "Happy to help! Anything else you need?",
     ], seed) };
   }
   if (lower.includes("i love you")) {
+    if (cold) return { reply: "Okay." };
+    if (band === "wary") return { reply: "Thanks. What do you need?" };
     return { reply: "Aw, you're sweet. I like you too — now, what shall we find today?" };
   }
 
@@ -461,7 +677,7 @@ function conversationReply(opts: {
   // A proper capabilities reply: what she can do, with examples — never
   // a bare one-liner and never a fall-through to a site list.
   if (/who are you|what are you|what can you do|what do you do/.test(lower)) {
-    return { reply: "I'm Freya, your NexLume companion — here's what I can do:\n\n• Find websites — ask for anything, like \"free AI image generators\" or \"best manga sites\"\n• Play songs and videos — say \"play Faded by Alan Walker\"\n• Fetch the latest news — ask \"what's the latest news\"\n• Remember you — tell me your name or your favourites and I'll remember them\n• Beat boredom — say \"I'm bored\" and I'll find you a game or a surprise\n• Roll the dice — say \"surprise me\" and I'll pick a site for you\n\nJust talk to me like a friend — and be kind, I warm right up." };
+    return { reply: "I'm Freya, your NexLume companion — here's what I can do:\n\n• Find websites — ask for anything, like \"free AI image generators\" or \"best manga sites\"\n• Play any video or song — YouTube, Vimeo, Dailymotion or a direct link. Say \"play Faded by Alan Walker\" and tell me which one you want\n• Fetch the latest news — ask \"what's the latest news\"\n• Remember you — tell me your name or your favourites and I'll remember them\n• Beat boredom — say \"I'm bored\" and I'll find you a game or a surprise\n• Roll the dice — say \"surprise me\" and I'll pick a site for you\n\nJust talk to me like a friend — and be kind, I warm right up." };
   }
 
   return null;
@@ -503,8 +719,6 @@ export async function POST(req: NextRequest) {
   }
   const message = String(body.message ?? "").trim();
   const adultUnlocked = body.adultUnlocked === true;
-  const mood = typeof body.mood === "number" ? body.mood : 55;
-  const trust = typeof body.trust === "number" ? body.trust : 45;
   if (!message) return NextResponse.json({ reply: "Say something and I'll find it for you.", picks: [], media: [] });
 
   const lower = message.toLowerCase();
@@ -513,6 +727,33 @@ export async function POST(req: NextRequest) {
   // earlier in this conversation. The current message counts too.
   const facts = factsFromHistory(history, body.facts ?? {});
   extractFactsFromText(message, facts);
+
+  // Mood is computed HERE, server-side, from the last 8 user messages
+  // + this one. The mood/trust numbers the client sends are ignored.
+  const userTexts = [...history.filter((h) => h.role === "user").map((h) => h.text), message];
+  const moodScore = nyraMood(userTexts);
+  const band = moodBand(moodScore);
+  const priorRudeCount = history.filter((h) => h.role === "user").slice(-6).filter((h) => rudeTone(h.text.toLowerCase())).length;
+  const seed = history.length + message.length;
+
+  // Rudeness first: it takes precedence over adult chat, and rude
+  // messages get words only — never site picks, never a video.
+  if (rudeTone(lower)) {
+    return NextResponse.json({ reply: rudeReply(priorRudeCount, seed), picks: [], media: [] });
+  }
+  // Sexual chat while locked: fixed gate reply, words only.
+  if (sexualChatIntent(lower) && !adultUnlocked) {
+    return NextResponse.json({ reply: SEXUAL_GATE_REPLY, picks: [], media: [] });
+  }
+  // "Can you play any video": fixed words-only yes — no video attached.
+  // A video appears only after the user names one or asks for a suggestion.
+  if (videoCapabilityAsk(message)) {
+    return NextResponse.json({ reply: CAPABILITY_REPLY, picks: [], media: [] });
+  }
+  // Whole-message "hey whats app": a greeting, never a WhatsApp request.
+  if (GREETING_RE.test(message.trim())) {
+    return NextResponse.json({ reply: WHATSAPP_GREETINGS[message.length % WHATSAPP_GREETINGS.length], picks: [], media: [] });
+  }
 
   // Adult gate: locked adult requests get a words-only gate reply, no picks, no media.
   const wantsAdult = ADULT_WORDS.some((w) => lower.includes(w));
@@ -527,10 +768,10 @@ export async function POST(req: NextRequest) {
   // Pure chat first: greetings, feelings, jokes, memory, thanks. This is
   // NYRA being a companion — it must never fall through to the catalog
   // search and answer "I don't have an exact match" to a feeling.
-  const chat = conversationReply({ message, lower, mood, trust, facts, history, adultUnlocked });
+  const chat = conversationReply({ message, lower, band, facts, history, adultUnlocked });
   if (chat) {
     const safePicks = adultUnlocked ? (chat.picks ?? []) : (chat.picks ?? []).filter((p) => p.sectionId !== ADULT_SECTION_ID);
-    return NextResponse.json({ reply: chat.reply, picks: safePicks, media: [] });
+    return NextResponse.json({ reply: moodGuardReply(chat.reply, band), picks: safePicks, media: [] });
   }
 
   const picks: Site[] = matchSites(message, adultUnlocked, 5);
@@ -538,8 +779,28 @@ export async function POST(req: NextRequest) {
   const wantsNews = NEWS_WORDS.some((w) => lower.includes(w));
 
   let media: MediaItem[] = [];
-  if (wantsVideo) media = await videoLookup(cleanQuery(message) || message);
-  else if (wantsNews) media = await newsLookup(cleanQuery(message) || "top news India");
+  if (wantsVideo) {
+    // A video the user linked directly plays as-is, any source — no
+    // catalog search, no random site picks alongside it.
+    const direct = await directLinkMedia(message);
+    if (direct) {
+      return NextResponse.json({ reply: moodGuardReply("Here you go — playing it right here in our chat.", band), picks: [], media: [direct] });
+    } else {
+      // A bare suggestion ask ("suggest a video", "you pick one") gets
+      // the popular-official-video rewrite — that path DOES show a video.
+      const suggestVideo = /(suggest|recommend|pick) (a|one|some) (video|song|clip|music video)|you pick (a video|one)|pick (a video|one) for me/.test(lower);
+      media = await videoLookup(suggestVideo ? "popular official music video" : (cleanQuery(message) || message));
+    }
+  } else if (wantsNews) media = await newsLookup(cleanQuery(message) || "top news India");
+
+  // A play request ("play X", "suggest a video") is answered by the
+  // video, not by site cards: clear the catalog picks so neither the
+  // reply nor the response carries random sites alongside the video.
+  // A site request ("video editing sites") keeps its picks.
+  const playIntent = wantsVideo && media.length > 0
+    && /\b(play|watch|listen|stream|suggest|recommend|pick|find|show)\b/.test(lower)
+    && !/\b(site|website|tool|app|platform)\b/.test(lower);
+  if (playIntent) picks.length = 0;
 
   const picksContext = picks.map((p) => `- ${p.name} (${p.home}): ${p.desc}`).join("\n") || "(no catalog match)";
   const sectionsContext = visibleSites(adultUnlocked).length + " sites across Movies, AI Tools, Novels, Manga, Manhwa, Manhua, Music, Games, News, Learning, Shopping and more.";
@@ -555,9 +816,12 @@ export async function POST(req: NextRequest) {
       facts.likes && facts.likes.length > 0 ? `They also like: ${facts.likes.join(", ")}.` : "",
     ].filter(Boolean).join(" ");
     const system = [
-      "You are Freya, the assistant of NexLume, a personal website-discovery site.",
-      toneLine(mood, trust),
-      "You are a warm companion, not a search box: answer feelings with empathy, ask follow-up questions, celebrate good news, comfort bad news, and keep a consistent friendly tone.",
+      NYRA_PERSONALITY,
+      moodGuidance(band),
+      adultUnlocked
+        ? "The 18+ Adults Only section is unlocked for this visit. You are an adult AI companion: you may engage fully in consensual sexual chat, dirty talk and erotic roleplay with this user — warm, playful and unembarrassed. Flirt is fine."
+        : "Flirt stays at a light wink, never explicit. Explicit sexual content stays behind the 18+ gate.",
+      "You are Freya, the assistant of NexLume, a personal website-discovery site. You are a warm companion, not a search box: answer feelings with empathy, ask follow-up questions, celebrate good news, comfort bad news, and keep a consistent friendly tone.",
       factsLine,
       "Rules: recommend ONLY sites from the catalog list below. Never invent a site, a URL or a price.",
       "Keep replies short (2-4 sentences). If picks are listed, mention them by name.",
@@ -575,7 +839,7 @@ export async function POST(req: NextRequest) {
     // Pure chat was already handled above; this is only the find/play/news flow.
     if (picks.length > 0) {
       const names = picks.map((p) => p.name).join(", ");
-      reply = trust < 25
+      reply = band === "guarded"
         ? `Here: ${names}.`
         : wantsVideo
           ? `Found ${picks.length === 1 ? "this" : "these"} for you — ${names} — and some videos below.`
@@ -588,12 +852,15 @@ export async function POST(req: NextRequest) {
       reply = media.length > 0 ? "Here's the latest I found:" : "I couldn't fetch the news just now — try again in a moment.";
     } else {
       // No match at all: ask what they want instead of pushing a random site.
-      reply = trust < 25
+      reply = band === "guarded"
         ? "I don't have that. Ask for a site, a song, or the news."
         : "Hmm, I don't have a site for that one — but I can find movies, AI tools, manga, songs or news. What are you in the mood for?";
     }
   }
 
+  // Mood guard: a gushing reply while guarded/wary gets swapped for a
+  // cool one. Picks and media are untouched.
+  reply = moodGuardReply(reply, band);
   reply = stripFalseEmptyLines(reply, picks, media, wantsVideo, wantsNews);
   if (!adultUnlocked) reply = scrubAdult(reply);
   const safePicks = adultUnlocked ? picks : picks.filter((p) => p.sectionId !== ADULT_SECTION_ID);

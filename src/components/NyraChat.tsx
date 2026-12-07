@@ -23,7 +23,7 @@ const FACTS_KEY = "nexlume:nyraFacts";
  *  the intent phrase the server matches ("Discover something new" sends
  *  the "Surprise me" intent). */
 const SUGGESTIONS: { label: string; sub: string; send: string; icon: React.ReactNode }[] = [
-  { label: "Play a song", sub: "Hear a track on YouTube", send: "Play a song", icon: <MusicIcon size={18} /> },
+  { label: "Play a song", sub: "Hear a track, any source", send: "Play a song", icon: <MusicIcon size={18} /> },
   { label: "Find a free AI tool", sub: "AI tools that cost nothing", send: "Find me a free AI tool", icon: <SparkleIcon size={18} /> },
   { label: "Latest news", sub: "Today's top headlines", send: "Latest news", icon: <NewsIcon size={18} /> },
   { label: "Discover something new", sub: "A random site from the hub", send: "Surprise me", icon: <CompassIcon size={18} /> },
@@ -84,18 +84,25 @@ function videoIdOf(item: MediaItem): string | null {
  *  videos can never play at once. */
 function VideoCard({ item, playing, onPlay, onThumbLoad }: { item: MediaItem; playing: boolean; onPlay: () => void; onThumbLoad?: () => void }) {
   const videoId = videoIdOf(item);
+  // Direct video files (any source) play natively, not in an iframe.
+  const isDirect = !!item.embedUrl && /\.(mp4|webm|mov|m4v)(\?[^ ]*)?$/i.test(item.embedUrl);
   // Candidate thumbnails, best first: the server-resolved one, then the
   // full chain (deduped). The index advances on error / failed mount.
+  // Non-YouTube items (Vimeo/Dailymotion) use only the server thumbnail.
   const candidates = useRef<{ url: string; ratio: "16:9" | "4:3" }[]>([]);
-  if (candidates.current.length === 0 && videoId) {
-    const chain: { url: string; ratio: "16:9" | "4:3" }[] = [
-      { url: `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`, ratio: "16:9" },
-      { url: `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`, ratio: "16:9" },
-      { url: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`, ratio: "4:3" },
-    ];
-    candidates.current = item.thumbnailUrl
-      ? [{ url: item.thumbnailUrl, ratio: item.thumbRatio ?? "16:9" }, ...chain.filter((c) => c.url !== item.thumbnailUrl)]
-      : chain;
+  if (candidates.current.length === 0) {
+    if (videoId) {
+      const chain: { url: string; ratio: "16:9" | "4:3" }[] = [
+        { url: `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`, ratio: "16:9" },
+        { url: `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`, ratio: "16:9" },
+        { url: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`, ratio: "4:3" },
+      ];
+      candidates.current = item.thumbnailUrl
+        ? [{ url: item.thumbnailUrl, ratio: item.thumbRatio ?? "16:9" }, ...chain.filter((c) => c.url !== item.thumbnailUrl)]
+        : chain;
+    } else if (item.thumbnailUrl) {
+      candidates.current = [{ url: item.thumbnailUrl, ratio: item.thumbRatio ?? "16:9" }];
+    }
   }
   const [thumbIdx, setThumbIdx] = useState(0);
   const imgRef = useRef<HTMLImageElement | null>(null);
@@ -110,14 +117,18 @@ function VideoCard({ item, playing, onPlay, onThumbLoad }: { item: MediaItem; pl
   }, [thumbIdx]);
   return (
     <div className="mx-auto w-full max-w-[460px] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
-      {item.kind === "video" && item.embedUrl && videoId && !playing ? (
+      {item.kind === "video" && item.embedUrl && !playing ? (
         <button
           type="button"
           onClick={onPlay}
           className="relative block aspect-video w-full"
           aria-label={`Play ${item.title}`}
         >
-          <img ref={imgRef} src={thumb?.url ?? ""} alt="" loading="lazy" onLoad={onThumbLoad} onError={() => { if (thumbIdx < candidates.current.length - 1) setThumbIdx((i) => i + 1); }} className={`h-full w-full bg-black ${thumb?.ratio === "4:3" ? "object-contain" : "object-cover"}`} />
+          {thumb ? (
+            <img ref={imgRef} src={thumb.url} alt="" loading="lazy" onLoad={onThumbLoad} onError={() => { if (thumbIdx < candidates.current.length - 1) setThumbIdx((i) => i + 1); }} className={`h-full w-full bg-black ${thumb.ratio === "4:3" ? "object-contain" : "object-cover"}`} />
+          ) : (
+            <span className="flex h-full w-full items-center justify-center bg-black text-white/70"><PlayIcon size={36} /></span>
+          )}
           {/* Play button sits bottom-left, not centred: the centred
             * circle covered the title art in the middle of thumbnails
             * (it sat right on the "D" of "FADED"). Smaller, too. */}
@@ -128,15 +139,23 @@ function VideoCard({ item, playing, onPlay, onThumbLoad }: { item: MediaItem; pl
           </span>
         </button>
       ) : item.kind === "video" && item.embedUrl ? (
-        <div className="aspect-video w-full">
-          <iframe src={`${item.embedUrl}?autoplay=1`} title={item.title} className="h-full w-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
-        </div>
+        isDirect ? (
+          <div className="aspect-video w-full bg-black">
+            <video src={item.embedUrl} controls autoPlay className="h-full w-full" />
+          </div>
+        ) : (
+          <div className="aspect-video w-full">
+            <iframe src={`${item.embedUrl}?autoplay=1`} title={item.title} className="h-full w-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
+          </div>
+        )
       ) : null}
       <div className="p-2.5">
         <p className="break-words text-sm font-semibold text-[var(--text)]">{item.title}</p>
         {item.snippet && <p className="mt-0.5 break-words text-xs text-[var(--muted)]">{item.snippet}</p>}
         <a href={item.url} target="_blank" rel="noopener noreferrer" className="mt-1.5 inline-flex items-center gap-1 text-[13px] font-bold text-[var(--lavender)] hover:underline">
-          {item.kind === "video" ? <><PlayIcon size={13} /> Watch on YouTube</> : <>{item.source ?? "Read more"} <ExternalIcon size={12} /></>}
+          {item.kind === "video"
+            ? <><PlayIcon size={13} /> {item.source === "Direct link" ? "Open video file" : `Watch on ${item.source ?? "YouTube"}`}</>
+            : <>{item.source ?? "Read more"} <ExternalIcon size={12} /></>}
         </a>
       </div>
     </div>
