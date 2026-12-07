@@ -316,8 +316,18 @@ async function callFreeModel(key: string, system: string, messages: { role: stri
 // mood/trust numbers the client sends (those are ignored).
 export type MoodBand = "guarded" | "wary" | "neutral" | "warm";
 
-const RUDE_WORDS = ["fucker", "bitch", "asshole", "idiot", "moron", "dumbass", "useless", "shut up", "hate you", "fuck off", "piece of shit", "son of a bitch", "chutiya", "madarchod", "bhosdike", "bhosadike", "gandu", "harami", "kamina"];
-const RUDE_PHRASES = [/you are (so )?(stupid|dumb|useless|an idiot|a bitch|pathetic|worthless)/, /so (stupid|dumb|useless|pathetic)/, /you'?re? (the )?worst/, /you are (the )?worst/, /worst (ai|assistant|bot|chatbot)/];
+/** Hindi/Hinglish abuse words. "chutiye" is the vocative of "chutiya"
+ *  — "Ooy chutiye" / "Chutiye" do NOT contain "chutiya" as a substring,
+ *  so the bare vocative was never recognised as rude (AJ phone test,
+ *  7 Dec 2026) and fell through to the cheerful general fallback. */
+const HINDI_ABUSE_WORDS = ["chutiya", "chutiye", "chutiyapa", "madarchod", "bhosdike", "bhosadike", "gandu", "harami", "kamina", "kamine", "bevakoof", "bewakoof", "gadha", "gadhe", "ullu", "saala", "saale", "bhenchod", "lodu"];
+const RUDE_WORDS = ["fucker", "bitch", "asshole", "idiot", "moron", "dumbass", "useless", "shut up", "hate you", "fuck off", "piece of shit", "son of a bitch", ...HINDI_ABUSE_WORDS];
+const RUDE_PHRASES = [/you are (so )?(stupid|dumb|useless|an idiot|a bitch|pathetic|worthless)/, /so (stupid|dumb|useless|pathetic)/, /you'?re? (the )?worst/, /you are (the )?worst/, /worst (ai|assistant|bot|chatbot)/, /\b(tu|tum|oye|ooy|abe|arre)\s+(pagal|bewakoof|bevakoof|gadha|gadhe)\b/, /\bpagal\s+(hai|ho)\b/];
+
+/** True when the message carries a Hindi/Hinglish abuse word. */
+function isHindiAbuse(lower: string): boolean {
+  return HINDI_ABUSE_WORDS.some((w) => lower.includes(w));
+}
 
 /** True when the message is abusive. Bare "fuck you" counts only in
  *  <=5 words and only when it asks for nothing ("i want to fuck you"
@@ -325,6 +335,10 @@ const RUDE_PHRASES = [/you are (so )?(stupid|dumb|useless|an idiot|a bitch|pathe
 export function rudeTone(lower: string): boolean {
   if (RUDE_WORDS.some((w) => lower.includes(w))) return true;
   if (RUDE_PHRASES.some((re) => re.test(lower))) return true;
+  // Bare "pagal" as a short directed insult ("Pagal!", "tu pagal") —
+  // but NOT a feeling frame ("I feel pagal today", "aaj pagal ho raha
+  // hun"): those are about the user's own day, not an insult at her.
+  if (/\bpagal\b/.test(lower) && lower.split(/\s+/).filter(Boolean).length <= 3 && !/\b(i am|i'm|i feel|feeling|aaj|today|mujhe|mera|meri)\b/.test(lower)) return true;
   if (lower.includes("fuck you") && lower.split(/\s+/).filter(Boolean).length <= 5 && !/i want|i wanna|i would|let'?s|can we/.test(lower)) return true;
   return false;
 }
@@ -418,9 +432,27 @@ const RUDE_REPEAT = [
   "Still with the insults? That doesn't get you answers any faster. Ask nicely.",
 ] as const;
 const RUDE_COLD = "I'm not going to be spoken to like that. When you're ready to ask nicely, I'll be here.";
+// Same escalation, in Hinglish — a Hindi insult gets a Hindi pushback,
+// never an English one, and never a cheerful "Samajh gayi, batao kya
+// chahiye" that pretends the insult didn't happen.
+const RUDE_FIRST_HINGLISH = [
+  "Phir se gaali? Aise baat karoge to jawab nahi milega. Dhang se bolo.",
+  "Arre, gaali se kaam nahi chalega. Dhang se bolo, main madad kar dungi.",
+  "Ye tareeka nahi hai baat karne ka. Theek se bolo, phir baat karte hain.",
+] as const;
+const RUDE_REPEAT_HINGLISH = [
+  "Phir wahi gaali? Aise to kuch nahi milega. Dhang se bolo.",
+  "Baar baar gaali doge to main jawab nahi dungi. Dhang se puchho.",
+] as const;
+const RUDE_COLD_HINGLISH = "Aise baat karoge to main jawab nahi dungi. Jab dhang se bolna ho, tab aana.";
 
 /** Rude replies are words only — never site picks, never a video. */
-function rudeReply(priorRudeCount: number, seed: number): string {
+function rudeReply(priorRudeCount: number, seed: number, hinglish = false): string {
+  if (hinglish) {
+    if (priorRudeCount >= 2) return RUDE_COLD_HINGLISH;
+    if (priorRudeCount === 1) return RUDE_REPEAT_HINGLISH[seed % RUDE_REPEAT_HINGLISH.length];
+    return RUDE_FIRST_HINGLISH[seed % RUDE_FIRST_HINGLISH.length];
+  }
   if (priorRudeCount >= 2) return RUDE_COLD;
   if (priorRudeCount === 1) return RUDE_REPEAT[seed % RUDE_REPEAT.length];
   return RUDE_FIRST[seed % RUDE_FIRST.length];
@@ -1036,9 +1068,11 @@ export async function POST(req: NextRequest) {
   const seed = history.length + message.length;
 
   // Rudeness first: it takes precedence over adult chat, and rude
-  // messages get words only — never site picks, never a video.
+  // messages get words only — never site picks, never a video. A Hindi
+  // insult gets the Hinglish pushback, in the user's own language.
   if (rudeTone(lower)) {
-    return NextResponse.json({ reply: rudeReply(priorRudeCount, seed), picks: [], media: [] });
+    const rudeHinglish = DEVANAGARI_RE.test(message) || HINGLISH_MARKERS.test(lower) || isHindiAbuse(lower);
+    return NextResponse.json({ reply: rudeReply(priorRudeCount, seed, rudeHinglish), picks: [], media: [] });
   }
   // Hindi language question: BEFORE the catalog/video search, so
   // "Hindi aati hai" / "Hindi ma bol" never comes back as site picks.
