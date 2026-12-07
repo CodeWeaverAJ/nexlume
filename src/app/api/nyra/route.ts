@@ -303,6 +303,23 @@ const JOKES = [
  * should take over. `picksOut` lets an intent attach relevant site picks
  * (e.g. something fun when the user is bored).
  */
+/** Tiny Levenshtein distance — greeting typos only ("hui" for "hi",
+ *  "helo" for "hello"). Short words, called once per message. */
+function lev(a: string, b: string): number {
+  const m = a.length, n = b.length;
+  if (m === 0) return n;
+  if (n === 0) return m;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[n];
+}
+
 function conversationReply(opts: {
   message: string; lower: string; mood: number; trust: number; facts: NyraFacts;
   history: { role: string; text: string }[]; adultUnlocked: boolean;
@@ -346,7 +363,15 @@ function conversationReply(opts: {
   }
 
   // --- Greetings ---
-  if (/^(hi+|hii+|hello|hey+|yo|hola|namaste|what'?s up|wassup|sup)\b/.test(lower) || lower.startsWith("good morning") || lower.startsWith("good afternoon") || lower.startsWith("good evening")) {
+  // Fuzzy too: phone keyboards turn "hi" into "hui" and "hello" into
+  // "helo" — a one-letter slip on the first word still counts as a
+  // greeting (Levenshtein ≤ 1 against the greeting set, short words
+  // only, so real words like "hot" or "help" never false-positive).
+  const firstWord = lower.split(/[^a-z]+/).filter(Boolean)[0] ?? "";
+  const fuzzyGreet = firstWord.length >= 1 && firstWord.length <= 7
+    && ["hi", "hey", "hello", "hii", "yo", "hola", "sup", "wassup", "namaste", "heyy", "hiya", "howdy"]
+      .some((g) => lev(firstWord, g) <= 1);
+  if (/^(hi+|hii+|hello|hey+|yo|hola|namaste|what'?s up|wassup|sup)\b/.test(lower) || fuzzyGreet || lower.startsWith("good morning") || lower.startsWith("good afternoon") || lower.startsWith("good evening")) {
     if (cold) return { reply: "Hi. What do you want?" };
     if (lower.startsWith("good morning")) return { reply: pick([
       `Good morning${name}! Hope today treats you well. What shall we start with?`,

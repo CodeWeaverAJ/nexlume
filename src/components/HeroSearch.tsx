@@ -271,7 +271,7 @@ export function HeroSearch() {
         {["AI", "Gaming", "Design", "Coding"].map((w, i) => (
           <span key={w} className="whitespace-nowrap">{w}{i < 3 ? " ·" : ""}</span>
         ))}
-        <span className="whitespace-nowrap">| <Link href="/freya" className="font-semibold text-[var(--lavender)] hover:underline">Meet Freya →</Link></span>
+        <span className="whitespace-nowrap">· <Link href="/freya" className="font-semibold text-[var(--lavender)] hover:underline">Meet Freya →</Link></span>
       </p>
 
       {/* Inline search results panel. */}

@@ -94,8 +94,10 @@ export function Header() {
           * compact controls) so the bar breathes at 390px instead of
           * looking forcefully filled — the language control is a
           * globe + 2-letter code opening a dropdown, never the
-          * truncated "E…" select. */}
-        <div className="ml-auto flex min-w-0 items-center gap-0.5 sm:gap-1.5">
+          * truncated "E…" select. The gap is a real 8px now: at
+          * gap-0.5 (2px) the four controls touched and AJ's phone
+          * read them as one attached block. */}
+        <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-2.5">
           <div className="relative shrink-0">
             <button type="button" onClick={() => setLangOpen((v) => !v)} aria-label={t("language")} aria-expanded={langOpen}
               className="flex items-center gap-1 rounded-full border border-[var(--border)] px-2 py-1.5 text-xs font-bold text-[var(--text)] hover:bg-[var(--surface2)]">

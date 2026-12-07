@@ -271,6 +271,14 @@ main { transition: padding-bottom .2s ease; }
 .marquee-track { display: flex; width: max-content; animation: marquee 55s linear infinite; }
 .marquee:hover .marquee-track, .marquee:active .marquee-track { animation-play-state: paused; }
 .anim-paused .marquee-track { animation-play-state: paused; }
+/* Off-screen pause for the hero sky (usePauseOffscreen toggles
+ * .anim-paused on the element itself): aurora ribbons, twinkling
+ * stars, shooting star and roaming beams all freeze while scrolled
+ * out of view and resume the moment the hero returns. */
+.aurora.anim-paused .aurora-ribbon,
+.starfield.anim-paused .star,
+.starfield.anim-paused .shooting-star,
+.hero-beams.anim-paused path { animation-play-state: paused; }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
 /* ── Futuristic layer (7 Dec 2026 — AJ picked all 8) ──────────
@@ -422,4 +430,33 @@ main { transition: padding-bottom .2s ease; }
   .starfield .shooting-star { animation: none !important; opacity: 0 !important; }
   .cursor-glow { display: none !important; }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+}
+
+/* ── Phone performance (7 Dec 2026 — AJ: the site lags, hangs,
+ *  no smoothness) ─────────────────────────────────────────────
+ *  The look stays — aurora, stars, shooting star, glass and glow
+ *  all still render — but the per-frame cost on phones drops:
+ *  - Aurora blur 56px → 36px (a 56px blur over three big ribbons
+ *    is the single most expensive thing on the page).
+ *  - Glass panels: blur 16px → 10px, saturate dropped.
+ *  - Freya bubbles: NO backdrop-filter on phones at all — every
+ *    bubble was its own backdrop-blur pass over the chat behind
+ *    it, and a long chat is dozens of them. The bubble is 92%
+ *    solid now, so it still reads as frosted without the pass.
+ *  - Orb hue drift (a filter animation, repaint every frame) is
+ *    off on touch devices; the blob morph + pulse keep her alive.
+ *  These rules sit last in the file on purpose: the @supports
+ *  block above re-asserts the desktop blurs, and same-specificity
+ *  later rules win. */
+@media (max-width: 767px) {
+  .aurora-ribbon { filter: blur(36px); }
+  .glass { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .bubble-nyra {
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+    background-color: color-mix(in srgb, var(--surface2) 92%, transparent);
+  }
+}
+@media (pointer: coarse) {
+  .nyra-orb { animation: orbMorph 8s ease-in-out infinite, orbPulse 3.6s ease-in-out infinite; }
+  .freya-live .nyra-orb { animation: orbMorph 8s ease-in-out infinite, orbThink 1.4s ease-in-out infinite; }
 }

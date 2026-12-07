@@ -99,8 +99,18 @@ export default function BookmarksPage() {
 
       {sites === null && <p className="text-sm text-[var(--muted)]">Loading…</p>}
       {sites !== null && sites.length === 0 && total === 0 && (
-        <div className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 text-center text-[var(--muted)]">
-          No bookmarks yet — tap the star on any site card to save it here.
+        <div className="mt-6 flex flex-col items-center rounded-3xl border border-[var(--border)] bg-[var(--surface)] px-5 py-10 text-center">
+          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--lavender)]">
+            <StarIcon size={32} />
+          </span>
+          <h2 className="mt-4 text-xl font-black text-[var(--text)]">No bookmarks yet</h2>
+          <p className="mt-2 max-w-sm text-sm leading-relaxed text-[var(--muted)]">
+            Tap the star on any site card and it will wait for you here — your own little corner of the web.
+          </p>
+          <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+            <Link href="/discover" className="btn-primary px-5 py-2.5 text-sm">Discover sites</Link>
+            <Link href="/categories" className="btn-ghost px-5 py-2.5 text-sm">Browse categories</Link>
+          </div>
         </div>
       )}
       {sites !== null && sites.length === 0 && total > 0 && (

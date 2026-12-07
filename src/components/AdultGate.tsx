@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { isAdultUnlocked, setAdultUnlocked } from "../lib/store";
 import { LockIcon, XIcon } from "./Icons";
 
@@ -21,6 +22,8 @@ export function AdultUnlockModal({ onUnlocked, onClose }: { onUnlocked: () => vo
   const [dob, setDob] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const [error, setError] = useState("");
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
   const age = ageOn(dob);
   function unlock() {
     if (age === null) { setError("Enter your date of birth."); return; }
@@ -29,9 +32,20 @@ export function AdultUnlockModal({ onUnlocked, onClose }: { onUnlocked: () => vo
     setAdultUnlocked(true);
     onUnlocked();
   }
-  return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center" role="dialog" aria-modal="true" aria-label="Confirm you are 18 or older">
-      <div className="card w-full max-w-md p-6">
+  // Rendered through a portal to document.body — NOT inline where it
+  // is called. The Freya header (and other call sites) sits under a
+  // backdrop-filter, and any ancestor with filter/backdrop-filter
+  // becomes the containing block for position:fixed: the modal's
+  // inset-0 resolved to the 52px-tall header, its card landed at
+  // y=-378 — off the top of the screen — so tapping "18+ locked"
+  // on /freya showed a sliver of card and nothing else. Through the
+  // portal the fixed overlay is relative to the real viewport.
+  // The overlay scrolls (overflow-y-auto + my-auto card) so the form
+  // fits even on short screens instead of clipping.
+  if (!mounted) return null;
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-black/60 p-4 sm:items-center" role="dialog" aria-modal="true" aria-label="Confirm you are 18 or older">
+      <div className="card my-auto w-full max-w-md p-6">
         <div className="flex items-start justify-between gap-4">
           <h2 className="text-lg font-bold text-[var(--text)]">Adults Only — 18+</h2>
           <button type="button" aria-label="Close" onClick={onClose} className="rounded-full p-1 text-[var(--muted)] hover:text-[var(--text)]"><XIcon size={18} /></button>
@@ -61,7 +75,8 @@ export function AdultUnlockModal({ onUnlocked, onClose }: { onUnlocked: () => vo
         </div>
         <p className="mt-3 text-xs text-[var(--muted)]">NexLume does not verify your age against any ID — this is an honesty gate.</p>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
