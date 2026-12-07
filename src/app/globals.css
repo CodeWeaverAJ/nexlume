@@ -294,12 +294,19 @@ main { transition: padding-bottom .2s ease; }
 
 /* 6. Particle starfield: CSS-only twinkling stars (positions from
  *  a fixed-seed PRNG in Starfield.tsx, so server and client render
- *  identically) + one shooting star every 9s. */
+ *  identically) + one shooting star every 15s. The streak is slow,
+ *  bright and long-lived on purpose: the first version crossed
+ *  72vw in ~0.5s of a 9s cycle (6% duty), eased fastest while
+ *  visible, 2px faint, and travelled behind the hero content — so
+ *  a live check watched 5 minutes and never saw it. This one is
+ *  visible ~2.5s of every 15s (17% duty), travels 56vw in ~2.2s
+ *  on a linear clock, is 3px with a glow, and sits above the hero
+ *  content (z-index) so it is never hidden behind the headline. */
 .starfield { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .starfield .star { position: absolute; border-radius: 9999px; background: #fff; animation: starTwinkle linear infinite; }
 @keyframes starTwinkle { 0%, 100% { opacity: var(--so, .45); } 50% { opacity: 1; } }
-.starfield .shooting-star { position: absolute; top: 14%; left: -12%; width: 90px; height: 2px; border-radius: 9999px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.9), transparent); opacity: 0; transform: rotate(-18deg); animation: shoot 9s ease-in infinite; }
-@keyframes shoot { 0%, 86% { opacity: 0; transform: translate3d(0, 0, 0) rotate(-18deg); } 89% { opacity: .9; } 95%, 100% { opacity: 0; transform: translate3d(72vw, 16vh, 0) rotate(-18deg); } }
+.starfield .shooting-star { position: absolute; top: 12%; left: -10%; width: 170px; height: 3px; border-radius: 9999px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35) 45%, rgba(255,255,255,1)); box-shadow: 0 0 10px 2px rgba(255,255,255,.6), 0 0 26px 6px rgba(167,139,250,.4); opacity: 0; transform: rotate(-18deg); z-index: 3; animation: shoot 15s linear infinite; }
+@keyframes shoot { 0%, 76% { opacity: 0; transform: translate3d(0, 0, 0) rotate(-18deg); } 80% { opacity: 1; } 95% { opacity: 1; transform: translate3d(56vw, 13vh, 0) rotate(-18deg); } 100% { opacity: 0; transform: translate3d(60vw, 14vh, 0) rotate(-18deg); } }
 .starfield-faint { opacity: .55; }
 
 /* 2b. Sparkle when Freya finishes a reply: one bright 1.2s flash.
@@ -356,14 +363,24 @@ main { transition: padding-bottom .2s ease; }
 @keyframes borderSpin { to { --angle: 360deg; } }
 /* Ludo FINISH square keeps its own inline gradient background, so
  *  the ring comes from a masked ::after instead — same conic glow,
- *  no background fight. */
-.finish-glow { position: relative; }
+ *  no background fight. The first version was 2px of pale
+ *  violet/cyan/lilac against the square's own violet gradient, with
+ *  no halo at all, so live it read as a thin static outline. This
+ *  one is 3px with high-contrast stops (violet/cyan/pink/amber, so
+ *  the rotation is unmistakable) and the square itself carries a
+ *  soft pulsing halo — a glow on the masked ::after would be
+ *  clipped by the mask, so the halo lives on the element. */
+.finish-glow { position: relative; box-shadow: 0 0 16px 4px rgb(168 85 247 / .55), 0 0 40px 10px rgb(34 211 238 / .28); animation: finishHalo 2.6s ease-in-out infinite; }
+@keyframes finishHalo {
+  0%, 100% { box-shadow: 0 0 16px 4px rgb(168 85 247 / .55), 0 0 40px 10px rgb(34 211 238 / .28); }
+  50% { box-shadow: 0 0 24px 7px rgb(168 85 247 / .8), 0 0 58px 18px rgb(34 211 238 / .42); }
+}
 .finish-glow::after {
-  content: ""; position: absolute; inset: -2px; border-radius: inherit; padding: 2px; pointer-events: none;
-  background: conic-gradient(from var(--angle), #8b5cf6, #22d3ee, #c084fc, #8b5cf6);
+  content: ""; position: absolute; inset: -3px; border-radius: 10px; padding: 3px; pointer-events: none;
+  background: conic-gradient(from var(--angle), #a855f7, #22d3ee, #f472b6, #facc15, #a855f7);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
-  animation: borderSpin 7s linear infinite;
+  animation: borderSpin 6s linear infinite;
 }
 
 /* 7. Magnetic buttons (desktop only — the JS gate checks
@@ -400,7 +417,7 @@ main { transition: padding-bottom .2s ease; }
    *  orb is a plain circle, gradient borders are static, and page
    *  transitions are plain navigation (ViewTransitionNav also skips
    *  the API entirely here). */
-  .aurora-ribbon, .glow-border, .finish-glow::after, .fab-breathe, .orb-sparkle { animation: none !important; }
+  .aurora-ribbon, .glow-border, .finish-glow, .finish-glow::after, .fab-breathe, .orb-sparkle { animation: none !important; }
   .starfield .star { animation: none !important; opacity: .5 !important; }
   .starfield .shooting-star { animation: none !important; opacity: 0 !important; }
   .cursor-glow { display: none !important; }

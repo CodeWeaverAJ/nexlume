@@ -14,10 +14,12 @@ function mulberry32(seed: number) {
 }
 
 /** Particle starfield: CSS-only twinkling stars (~60) + one
- *  shooting star every 9s. Night-sky, another-world feel, near
- *  free (opacity animation on 1–2px dots). Under
- *  prefers-reduced-motion the stars sit still at half opacity and
- *  the shooting star never fires (see globals.css). */
+ *  shooting star every 15s, visible ~2.5s per crossing — bright
+ *  and slow enough to catch in a screenshot. Night-sky,
+ *  another-world feel, near free (opacity animation on 1–2px
+ *  dots). Under prefers-reduced-motion the stars sit still at
+ *  half opacity and the shooting star never fires (see
+ *  globals.css). */
 export function Starfield({ count = 60, faint = false, className = "" }: { count?: number; faint?: boolean; className?: string }) {
   const stars = useMemo(() => {
     const rnd = mulberry32(20261207);
