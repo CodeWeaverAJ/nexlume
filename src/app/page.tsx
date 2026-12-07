@@ -9,6 +9,10 @@ import { SectionDice } from "../components/SectionDice";
 import { HeroShowcase } from "../components/HeroShowcase";
 import { ProgressStrip } from "../components/ProgressStrip";
 import { Reveal } from "../components/Reveal";
+import { Aurora } from "../components/Aurora";
+import { Starfield } from "../components/Starfield";
+import { CursorGlow } from "../components/CursorGlow";
+import { Magnetic } from "../components/Magnetic";
 import { T } from "../components/LangProvider";
 import { LockIcon, SparkleIcon, CompassIcon, DiceIcon, BookIcon, CodeIcon, NexMark, StarIcon, BotIcon, TrendIcon, ClockIcon, GridIcon, GradIcon, FilmIcon } from "../components/Icons";
 import { SectionIcon } from "../components/SectionIcon";
@@ -77,6 +81,12 @@ export default function Home() {
         *  with their own overflow hidden), so nothing else needs it. */}
       <section className="relative px-4 py-10 text-center">
         <div className="hero-glow" aria-hidden="true" />
+        {/* Futuristic sky: living aurora ribbons + twinkling stars
+          * behind the hero, with the roaming beams on top of them.
+          * A soft radial light follows the pointer on desktop only. */}
+        <Aurora />
+        <Starfield />
+        <CursorGlow />
         <HeroBeams />
         <div className="relative flex flex-col items-center gap-5">
           {/* The big NexMark is back above the headline — AJ asked for
@@ -180,7 +190,7 @@ export default function Home() {
         <div className="min-w-0 flex-1">
           <h2 className="font-display text-2xl font-extrabold text-[var(--text)]">Meet <span className="text-[var(--lavender)]">Freya</span></h2>
           <p className="mt-1 max-w-lg text-[var(--muted)]">Your intelligent companion — she has her own page now.</p>
-          <Link href="/freya" className="font-display mt-3 inline-flex min-h-12 items-center rounded-xl bg-[var(--lavender)] px-5 font-extrabold text-black">Talk to Freya →</Link>
+          <Magnetic><Link href="/freya" className="font-display mt-3 inline-flex min-h-12 items-center rounded-xl bg-[var(--lavender)] px-5 font-extrabold text-black">Talk to Freya →</Link></Magnetic>
         </div>
       </section></Reveal>
 

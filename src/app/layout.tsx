@@ -7,6 +7,7 @@ import { Footer } from "../components/Footer";
 import { FloatingFreya } from "../components/NyraChat";
 import { BackToTop } from "../components/BackToTop";
 import { MainShell } from "../components/MainShell";
+import { ViewTransitionNav } from "../components/ViewTransitionNav";
 
 /* Canonical fonts: Archivo (display) + Manrope (body), self-hosted by
  * next/font at build time — no Google Fonts dependency at runtime. */
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning className={`${archivo.variable} ${manrope.variable}`}>
       <body>
         <LangProvider>
+          <ViewTransitionNav />
           <Header />
           {/* Mobile bottom clearance lives in MainShell now: 180px on
               phones so the floating Freya button (top edge 150px above

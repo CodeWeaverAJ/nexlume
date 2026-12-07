@@ -4,6 +4,7 @@ import Link from "next/link";
 import { dailySite, featuredSites, trendingSites, todayISO, sectionById } from "../lib/catalog";
 import { recordClick } from "../lib/store";
 import { SiteLogo } from "./SiteLogo";
+import { Magnetic } from "./Magnetic";
 
 /** Hero slideshow: one highlight at a time — today's Daily pick, a
  *  Trending pick, a Featured pick — crossfading slowly (6s each) under
@@ -72,8 +73,10 @@ export function HeroShowcase() {
         * dots floating below the card, detached from it, which read
         * as if they had fallen out. The slide area is a fixed height
         * sized to exactly label + name + two desc lines, so there is
-        * no empty bottom half and the page never jumps. */}
-      <div className="card relative overflow-hidden p-4">
+        * no empty bottom half and the page never jumps. The card is
+        * frosted glass with a slowly rotating gradient border —
+        * the hero's charged centrepiece, not just another card. */}
+      <div className="card glass glow-border relative overflow-hidden p-4">
         <div className="relative h-[104px] sm:h-[100px]" aria-live="off">
           {items.map((s, i) => (
             // The slide IS a real anchor: the user's actual tap hits a
@@ -125,8 +128,10 @@ export function HeroShowcase() {
               * them independent anyway — the slide's own tap opens the
               * site, Details goes to the details page, Visit opens it. */}
             <Link href={`/website/${current.site.slug}`} onClick={(e) => e.stopPropagation()} className="btn-ghost px-3 py-1.5 text-xs">Details</Link>
+            <Magnetic>
             <a href={current.site.home} target="_blank" rel="noopener noreferrer" onClick={(e) => { e.stopPropagation(); recordClick(current.site.slug); }}
               className="btn-primary px-3 py-1.5 text-xs">Visit →</a>
+            </Magnetic>
           </div>
         </div>
       </div>

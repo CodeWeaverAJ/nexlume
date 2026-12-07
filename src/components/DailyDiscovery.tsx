@@ -90,8 +90,10 @@ export function DailyDiscovery() {
             * real stretched overlay anchor (see SiteCard), not a script
             * navigation. The Visit button sits above the overlay. */}
           <div className="sticky top-[68px] z-10 lg:top-24 lg:self-start">
+            {/* Frosted glass + rotating gradient border: the Daily
+              * panel is a charged hero-level panel, not a plain card. */}
             <div key={days[active].date} aria-label={`Open ${days[active].site.name}`}
-              className="daily-settle card relative flex cursor-pointer items-center gap-3 p-4 lg:flex-col lg:items-center lg:p-6 lg:text-center">
+              className="daily-settle card glass glow-border relative flex cursor-pointer items-center gap-3 p-4 lg:flex-col lg:items-center lg:p-6 lg:text-center">
               <a href={days[active].site.home} target="_blank" rel="noopener noreferrer" aria-label={`Open ${days[active].site.name}`}
                 onClick={() => recordClick(days[active].site.slug)}
                 className="absolute inset-0 z-0" />

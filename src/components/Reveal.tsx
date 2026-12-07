@@ -4,8 +4,9 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 /** One-time scroll reveal: a section fades + rises gently the first
  *  time it enters the viewport, then stays. No re-animation on every
  *  scroll, no layout shift (opacity/transform only). With
- *  prefers-reduced-motion the content simply shows. */
-export function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
+ *  prefers-reduced-motion the content simply shows. `delay` staggers
+ *  siblings (e.g. cards in a grid: 0 / 60 / 120ms per column). */
+export function Reveal({ children, className = "", delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -22,7 +23,7 @@ export function Reveal({ children, className = "" }: { children: ReactNode; clas
   }, []);
 
   return (
-    <div ref={ref} className={`reveal ${visible ? "visible" : ""} ${className}`}>
+    <div ref={ref} className={`reveal ${visible ? "visible" : ""} ${className}`} style={delay > 0 ? { transitionDelay: `${delay}ms` } : undefined}>
       {children}
     </div>
   );

@@ -86,7 +86,7 @@ export function CategoryContent({
               <h2 className="mb-1 text-xl font-bold text-[var(--text)]">{g.title}</h2>
               {g.blurb && <p className="mb-4 text-sm text-[var(--muted)]">{g.blurb}</p>}
               {g.sites.length > 0 ? (
-                <SiteGrid sites={g.sites} />
+                <SiteGrid sites={g.sites} reveal />
               ) : (
                 <p className="text-sm text-[var(--muted)]">{g.emptyNote ?? "No sites in this group match the current filters."}</p>
               )}
@@ -94,7 +94,7 @@ export function CategoryContent({
           ))}
         </div>
       ) : (
-        <SiteGrid sites={shownSites} />
+        <SiteGrid sites={shownSites} reveal />
       )}
     </div>
   );

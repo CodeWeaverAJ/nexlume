@@ -73,7 +73,7 @@ export default function ProfilePage() {
   return (
     <div className="mx-auto max-w-md pt-6 lg:pt-10">
       <BackButton />
-      <div className="mt-4 overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_1px_2px_rgb(4_2_12/0.5),0_10px_28px_-14px_rgb(4_2_12/0.75)]">
+      <div className="mt-4 overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_1px_2px_rgb(4_2_12/0.5),0_10px_28px_-14px_rgb(4_2_12/0.75)] glass">
         {/* Brand band — the same violet wash as the hero, so the page
           * reads as part of NexLume instead of a bare form. */}
         <div className="relative border-b border-[var(--border)] bg-[radial-gradient(ellipse_80%_120%_at_50%_0%,rgb(139_92_246/0.22),transparent_70%)] px-6 pb-5 pt-6">

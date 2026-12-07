@@ -120,7 +120,11 @@ main { transition: padding-bottom .2s ease; }
 .btn-ghost:hover { border-color: var(--accent); }
 
 .bubble-user { background: var(--accent); color: #fff; border-radius: 1.5rem 1.5rem 0.375rem 1.5rem; padding: 10px 14px; }
-.bubble-nyra { background: var(--surface2); border: 1px solid var(--border); color: var(--text); border-radius: 1.5rem 1.5rem 1.5rem 0.375rem; padding: 0.875rem 1rem; }
+/* Freya bubbles are frosted glass (futuristic layer, 7 Dec): a
+ *  translucent surface + backdrop blur, so the aurora and the chat
+ *  behind them show through faintly. Only a few bubbles ever exist
+ *  at once, so the blur cost stays trivial. */
+.bubble-nyra { background: color-mix(in srgb, var(--surface2) 68%, transparent); backdrop-filter: blur(14px) saturate(1.35); -webkit-backdrop-filter: blur(14px) saturate(1.35); border: 1px solid var(--border); color: var(--text); border-radius: 1.5rem 1.5rem 1.5rem 0.375rem; padding: 0.875rem 1rem; }
 .typing-dots { display: inline-flex; gap: 4px; align-items: center; padding: 0.8rem 1rem; }
 .typing-dots span { width: 7px; height: 7px; border-radius: 9999px; background: var(--lavender); animation: nlTyping 1.1s infinite; }
 /* Compact dots for the inline "Thinking…"/"Typing…" status lines:
@@ -131,11 +135,22 @@ main { transition: padding-bottom .2s ease; }
 .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
 @keyframes nlTyping { 0%, 60%, 100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-4px); opacity: 1; } }
 
-/* NYRA orb — canonical radial gradient + pulse */
+/* NYRA orb — canonical radial gradient + pulse. The orb is ALIVE
+ *  now (futuristic layer, 7 Dec): a slow organic blob morph (8s)
+ *  and a slow violet→cyan hue drift (14s) run alongside the pulse —
+ *  three animations, three different properties, so they never
+ *  fight. Calm by design: slow, subtle, no wobble. */
 .nyra-orb { width: 64px; height: 64px; flex-shrink: 0; border-radius: 9999px;
   background: radial-gradient(circle at 32% 28%, #e9d5ff 0%, #c084fc 34%, #8b5cf6 62%, #4c1d95 100%);
   box-shadow: 0 0 42px 6px rgb(168 85 247 / .45), inset 0 0 18px rgba(34, 211, 238, 0.35);
-  animation: orbPulse 3.6s ease-in-out infinite; }
+  animation: orbMorph 8s ease-in-out infinite, orbPulse 3.6s ease-in-out infinite, orbHue 14s ease-in-out infinite; }
+@keyframes orbMorph {
+  0%, 100% { border-radius: 50%; }
+  25% { border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%; }
+  50% { border-radius: 45% 55% 48% 52% / 56% 44% 58% 42%; }
+  75% { border-radius: 54% 46% 42% 58% / 44% 58% 46% 54%; }
+}
+@keyframes orbHue { 0%, 100% { filter: hue-rotate(0deg); } 50% { filter: hue-rotate(26deg); } }
 .nyra-orb-sm { width: 40px; height: 40px; }
 .nyra-orb-xs { width: 30px; height: 30px; animation: none; box-shadow: 0 0 12px rgba(255,255,255,0.35), inset 0 0 10px rgba(34,211,238,0.4); }
 @keyframes orbPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
@@ -143,8 +158,11 @@ main { transition: padding-bottom .2s ease; }
  *  react — a faster, brighter pulse + glow, so she feels alive
  *  instead of a static ball. Applied via .freya-live on the chat
  *  root while a reply is being prepared or streamed in. Calm by
- *  design: no spin, no bounce, just breathing light. */
-.freya-live .nyra-orb { animation: orbThink 1.4s ease-in-out infinite; }
+ *  design: no spin, no bounce, just breathing light. The morph and
+ *  hue drift keep running underneath (only the pulse is swapped
+ *  for the brighter think pulse), so the shape never jumps when
+ *  thinking starts or ends. */
+.freya-live .nyra-orb { animation: orbMorph 8s ease-in-out infinite, orbThink 1.4s ease-in-out infinite, orbHue 14s ease-in-out infinite; }
 @keyframes orbThink {
   0%, 100% { transform: scale(1); box-shadow: 0 0 42px 6px rgb(168 85 247 / .45), inset 0 0 18px rgba(34, 211, 238, 0.35); }
   50% { transform: scale(1.09); box-shadow: 0 0 64px 16px rgb(168 85 247 / .65), inset 0 0 24px rgba(34, 211, 238, 0.55); }
@@ -255,6 +273,108 @@ main { transition: padding-bottom .2s ease; }
 .anim-paused .marquee-track { animation-play-state: paused; }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
+/* ── Futuristic layer (7 Dec 2026 — AJ picked all 8) ──────────
+ *  One calm system, Midnight Aurora only (violet/teal/cyan on
+ *  near-black). Everything here is transform/opacity/filter only —
+ *  no layout thrash, no jank on phones. */
+
+/* 1. Living aurora sky: three blurred gradient ribbons drifting
+ *  slowly behind the hero (and faint behind Freya's empty state).
+ *  The blur is static — only the ribbons move — so the cost is
+ *  three composited layers, ~free. */
+.aurora { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.aurora-ribbon { position: absolute; border-radius: 9999px; filter: blur(56px); will-change: transform; }
+.aurora-ribbon-1 { width: 62%; height: 46%; left: -8%; top: 4%; background: radial-gradient(ellipse at center, rgb(139 92 246 / .5), transparent 70%); animation: auroraDrift1 26s ease-in-out infinite alternate; }
+.aurora-ribbon-2 { width: 56%; height: 42%; right: -8%; top: 24%; background: radial-gradient(ellipse at center, rgb(34 211 238 / .42), transparent 70%); animation: auroraDrift2 32s ease-in-out infinite alternate; }
+.aurora-ribbon-3 { width: 46%; height: 38%; left: 28%; bottom: -12%; background: radial-gradient(ellipse at center, rgb(192 132 252 / .38), transparent 70%); animation: auroraDrift3 29s ease-in-out infinite alternate; }
+@keyframes auroraDrift1 { from { transform: translate3d(-4%, 0, 0) scale(1); } to { transform: translate3d(6%, 5%, 0) scale(1.12); } }
+@keyframes auroraDrift2 { from { transform: translate3d(4%, -2%, 0) scale(1.05); } to { transform: translate3d(-5%, 4%, 0) scale(0.96); } }
+@keyframes auroraDrift3 { from { transform: translate3d(0, 3%, 0) scale(1); } to { transform: translate3d(3%, -4%, 0) scale(1.1); } }
+.aurora-faint { opacity: .38; }
+
+/* 6. Particle starfield: CSS-only twinkling stars (positions from
+ *  a fixed-seed PRNG in Starfield.tsx, so server and client render
+ *  identically) + one shooting star every 9s. */
+.starfield { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.starfield .star { position: absolute; border-radius: 9999px; background: #fff; animation: starTwinkle linear infinite; }
+@keyframes starTwinkle { 0%, 100% { opacity: var(--so, .45); } 50% { opacity: 1; } }
+.starfield .shooting-star { position: absolute; top: 14%; left: -12%; width: 90px; height: 2px; border-radius: 9999px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.9), transparent); opacity: 0; transform: rotate(-18deg); animation: shoot 9s ease-in infinite; }
+@keyframes shoot { 0%, 86% { opacity: 0; transform: translate3d(0, 0, 0) rotate(-18deg); } 89% { opacity: .9; } 95%, 100% { opacity: 0; transform: translate3d(72vw, 16vh, 0) rotate(-18deg); } }
+.starfield-faint { opacity: .55; }
+
+/* 2b. Sparkle when Freya finishes a reply: one bright 1.2s flash.
+ *  Applied for exactly one beat, then removed — the infinite orb
+ *  animations resume underneath. */
+.orb-sparkle { animation: orbSparkle 1.2s ease-out 1 !important; }
+@keyframes orbSparkle {
+  0% { box-shadow: 0 0 42px 6px rgb(168 85 247 / .45), inset 0 0 18px rgba(34, 211, 238, 0.35); }
+  30% { box-shadow: 0 0 96px 28px rgb(192 132 252 / .8), inset 0 0 30px rgba(34, 211, 238, 0.7); }
+  100% { box-shadow: 0 0 42px 6px rgb(168 85 247 / .45), inset 0 0 18px rgba(34, 211, 238, 0.35); }
+}
+
+/* 2c. Floating Freya button: it is a button, not an orb, so it
+ *  breathes light instead of morphing shape — a slow glow pulse. */
+.fab-breathe { animation: fabBreathe 5s ease-in-out infinite; }
+@keyframes fabBreathe {
+  0%, 100% { box-shadow: 0 12px 30px -8px rgb(192 132 252 / .8); }
+  50% { box-shadow: 0 12px 38px -4px rgb(192 132 252 / 1), 0 0 0 5px rgb(192 132 252 / .12); }
+}
+
+/* 4. Glassmorphism: frosted translucent surface + backdrop blur.
+ *  Hero-level panels ONLY (Today's Pick, Freya bubbles/header,
+ *  Ludo board + reveal/badge cards, sign-in card) — backdrop-filter
+ *  is expensive, never on the 147 site cards. */
+.glass {
+  background-color: color-mix(in srgb, var(--surface) 62%, transparent);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 18px 40px -18px rgb(4 2 12 / .8), inset 0 1px 0 rgb(255 255 255 / .07);
+}
+
+/* 5. Animated gradient border: a slowly rotating conic-gradient
+ *  ring. @property registers --angle so it can animate; where
+ *  @property is unsupported the angle stays 0deg and the border is
+ *  a static gradient — still charged, never broken. */
+@property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.glow-border {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(color-mix(in srgb, var(--surface) 62%, transparent), color-mix(in srgb, var(--surface) 62%, transparent)) padding-box,
+    conic-gradient(from var(--angle), #8b5cf6, #22d3ee, #c084fc, #8b5cf6) border-box;
+  animation: borderSpin 7s linear infinite;
+}
+@keyframes borderSpin { to { --angle: 360deg; } }
+/* Ludo FINISH square keeps its own inline gradient background, so
+ *  the ring comes from a masked ::after instead — same conic glow,
+ *  no background fight. */
+.finish-glow { position: relative; }
+.finish-glow::after {
+  content: ""; position: absolute; inset: -2px; border-radius: inherit; padding: 2px; pointer-events: none;
+  background: conic-gradient(from var(--angle), #8b5cf6, #22d3ee, #c084fc, #8b5cf6);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
+  animation: borderSpin 7s linear infinite;
+}
+
+/* 7. Magnetic buttons (desktop only — the JS gate checks
+ *  hover:hover + pointer:fine, phones never run it). The wrapper
+ *  eases back when the cursor leaves. */
+.magnetic { display: inline-block; will-change: transform; }
+
+/* 7b. Cursor glow: a soft radial light following the pointer
+ *  across the hero (desktop only, JS-gated). */
+.cursor-glow { position: absolute; width: 340px; height: 340px; margin: -170px 0 0 -170px; border-radius: 9999px; pointer-events: none; background: radial-gradient(circle, rgb(139 92 246 / .20), rgb(34 211 238 / .08) 45%, transparent 70%); opacity: 0; transition: opacity .4s ease; will-change: transform; }
+.cursor-glow.on { opacity: 1; }
+
+/* 8. Smooth page transitions (View Transitions API): a 200ms
+ *  crossfade + tiny slide between pages. Only applies when JS
+ *  wraps the navigation in startViewTransition (see
+ *  ViewTransitionNav); without it, navigation is unchanged. */
+::view-transition-old(root) { animation: vtOut 200ms ease both; }
+::view-transition-new(root) { animation: vtIn 200ms ease both; }
+@keyframes vtOut { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-6px); } }
+@keyframes vtIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   .nyra-orb, .hero-glow, .dice-idle, .dice-rolling, .marquee-track { animation: none !important; }
@@ -264,4 +384,15 @@ main { transition: padding-bottom .2s ease; }
    * (opacity 0), so it never showed. Static for its 1.6s lifetime,
    * then the timer removes it — the numbers simply update plainly. */
   .xp-float { animation: none !important; opacity: 1 !important; transform: translateX(-50%) !important; }
+  /* Futuristic layer under reduced motion: everything goes static
+   *  and stays visible — aurora ribbons sit still as a soft wash,
+   *  stars sit at half opacity, the shooting star never fires, the
+   *  orb is a plain circle, gradient borders are static, and page
+   *  transitions are plain navigation (ViewTransitionNav also skips
+   *  the API entirely here). */
+  .aurora-ribbon, .glow-border, .finish-glow::after, .fab-breathe, .orb-sparkle { animation: none !important; }
+  .starfield .star { animation: none !important; opacity: .5 !important; }
+  .starfield .shooting-star { animation: none !important; opacity: 0 !important; }
+  .cursor-glow { display: none !important; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
 }

@@ -7,6 +7,8 @@ import { adjustMood, isAdultUnlocked, lsGet, lsSet, setAdultUnlocked } from "../
 import { LockIcon, PlayIcon, ExternalIcon, ChatIcon, ArrowUpIcon, MusicIcon, NewsIcon, SparkleIcon, CompassIcon } from "./Icons";
 import { BackButton } from "./BackButton";
 import { AdultUnlockModal } from "./AdultGate";
+import { Aurora } from "./Aurora";
+import { Starfield } from "./Starfield";
 import { SiteLogo, clampWords } from "./SiteLogo";
 import type { SiteLite } from "./SiteCard";
 
@@ -214,7 +216,17 @@ export function NyraChat() {
   const streamTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const streamTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const streamActive = useRef(false);
-  useEffect(() => () => { if (streamTimer.current) clearInterval(streamTimer.current); if (streamTimeout.current) clearTimeout(streamTimeout.current); }, []);
+  // Sparkle beat when a reply finishes: the orbs flash bright once
+  // (1.2s), so finishing feels like a small event, not a silent
+  // stop. Cleared on unmount / New chat so it never lingers.
+  const [sparkle, setSparkle] = useState(false);
+  const sparkleTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  function triggerSparkle() {
+    setSparkle(true);
+    if (sparkleTimeout.current) clearTimeout(sparkleTimeout.current);
+    sparkleTimeout.current = setTimeout(() => setSparkle(false), 1200);
+  }
+  useEffect(() => () => { if (streamTimer.current) clearInterval(streamTimer.current); if (streamTimeout.current) clearTimeout(streamTimeout.current); if (sparkleTimeout.current) clearTimeout(sparkleTimeout.current); }, []);
   const [locked, setLocked] = useState(true);
   const [showUnlock, setShowUnlock] = useState(false);
   // The one video currently playing, as "messageIndex:itemIndex" — starting
@@ -328,6 +340,7 @@ export function NyraChat() {
       setStreamingIdx(null);
       setPhase("idle");
       setTyping(false);
+      triggerSparkle();
       return;
     }
     streamActive.current = true;
@@ -362,6 +375,7 @@ export function NyraChat() {
         setStreamingIdx(null);
         setPhase("idle");
         setTyping(false);
+        triggerSparkle();
       }
     }, 35);
   }
@@ -372,8 +386,11 @@ export function NyraChat() {
     streamActive.current = false;
     if (streamTimer.current) clearInterval(streamTimer.current);
     if (streamTimeout.current) clearTimeout(streamTimeout.current);
+    if (sparkleTimeout.current) clearTimeout(sparkleTimeout.current);
     streamTimer.current = null;
     streamTimeout.current = null;
+    sparkleTimeout.current = null;
+    setSparkle(false);
     setMessages([]);
     setPlayingKey(null);
     setStreamingIdx(null);
@@ -408,6 +425,13 @@ export function NyraChat() {
     if (el.scrollHeight - el.scrollTop - el.clientHeight < 160) scrollToEnd();
   }
 
+  // Index of the most recent Freya reply — its avatar flashes with
+  // the header orb when a reply finishes (see triggerSparkle).
+  let lastNyraIdx = -1;
+  for (let k = messages.length - 1; k >= 0; k--) {
+    if (messages[k].role === "nyra") { lastNyraIdx = k; break; }
+  }
+
   // Root height — full-screen chat (ChatGPT-style): the page IS the
   // chat. There is no site header on /freya any more (Header returns
   // null there), so the chat is exactly 100dvh — no card, no page
@@ -434,12 +458,13 @@ export function NyraChat() {
         * read as an error. Unlocking is NOT a single tap: it opens
         * the age-confirmation step (date of birth + explicit 18+
         * confirmation). */}
-      <div className="border-b border-[var(--border)] px-3 py-2 sm:px-4">
+      {/* Frosted glass header (futuristic layer). */}
+      <div className="glass border-b border-[var(--border)] px-3 py-2 sm:px-4">
         <div className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text)]">
             <BackButton iconOnly />
           </span>
-          <div className="nyra-orb nyra-orb-sm" style={{ width: 32, height: 32 }} aria-hidden="true" />
+          <div className={`nyra-orb nyra-orb-sm ${sparkle ? "orb-sparkle" : ""}`} style={{ width: 32, height: 32 }} aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <p className="font-display truncate font-black text-[var(--lavender)] text-lg">Freya</p>
           </div>
@@ -468,8 +493,16 @@ export function NyraChat() {
         *  It is vertically centred (my-auto in a min-h-full flex
         *  column), not top-aligned — top-aligned left a big empty dark
         *  gap below it on phones. */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain px-3 py-5 sm:px-4">
-        <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col space-y-6">
+      <div ref={scrollRef} className="relative flex-1 overflow-y-auto overscroll-contain px-3 py-5 sm:px-4">
+        {/* Faint aurora + starfield behind the empty state only —
+          * the same otherworldly sky as the hero, quieter here. */}
+        {messages.length === 0 && !typing && (
+          <>
+            <Aurora faint />
+            <Starfield faint count={40} />
+          </>
+        )}
+        <div className="relative mx-auto flex min-h-full w-full max-w-3xl flex-col space-y-6">
           {messages.length === 0 && !typing ? (
             <div className="my-auto flex flex-col items-center py-6 text-center">
               <div className="nyra-orb ring-1 ring-white/15" style={{ width: 60, height: 60 }} aria-hidden="true" />
@@ -504,7 +537,7 @@ export function NyraChat() {
                 </div>
               ) : (
                 <div key={i} className="flex items-start gap-2">
-                  <div className="nyra-orb nyra-orb-xs mt-3 shrink-0" aria-hidden="true" />
+                  <div className={`nyra-orb nyra-orb-xs mt-3 shrink-0 ${sparkle && i === lastNyraIdx ? "orb-sparkle" : ""}`} aria-hidden="true" />
                   {/* Media messages get the full bubble width: a
                     * shrink-wrapped bubble sized itself to the short reply
                     * text, squeezing video cards into a ~300px column. */}
@@ -574,7 +607,7 @@ export function NyraChat() {
         *  sits flush on the very bottom edge. No disclaimer under the
         *  composer — AJ asked for it gone. */}
       <div className="border-t border-[var(--border)] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5">
-        <form className="mx-auto flex w-full max-w-3xl items-end gap-2 rounded-[24px] border border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-[0_1px_2px_rgb(4_2_12/0.5),0_10px_28px_-14px_rgb(4_2_12/0.75)] focus-within:border-[var(--lavender)]/70 focus-within:shadow-[0_0_0_3px_rgb(192_132_252/0.15)]"
+        <form className="glass mx-auto flex w-full max-w-3xl items-end gap-2 rounded-[24px] border border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-[0_1px_2px_rgb(4_2_12/0.5),0_10px_28px_-14px_rgb(4_2_12/0.75)] focus-within:border-[var(--lavender)]/70 focus-within:shadow-[0_0_0_3px_rgb(192_132_252/0.15)]"
           onSubmit={(e) => { e.preventDefault(); send(input); }}>
           <textarea
             ref={inputRef}
@@ -650,7 +683,7 @@ export function FloatingFreya() {
   if (pathname === "/freya" || pathname === "/nyra" || menuOpen) return null;
   return (
     <Link href="/freya" aria-label="Chat with Freya"
-      className={`fixed right-4 z-50 flex h-[46px] w-[46px] items-center justify-center rounded-full bg-[var(--lavender)] text-black shadow-[0_12px_30px_-8px_rgb(192_132_252/0.8)] transition-all duration-200 bottom-[calc(96px+env(safe-area-inset-bottom))] sm:right-6 lg:bottom-5 lg:h-[52px] lg:w-[52px] ${scrollHidden || keyboardOpen ? "pointer-events-none translate-y-[130px] opacity-0" : ""}`}>
+      className={`fab-breathe fixed right-4 z-50 flex h-[46px] w-[46px] items-center justify-center rounded-full bg-[var(--lavender)] text-black shadow-[0_12px_30px_-8px_rgb(192_132_252/0.8)] transition-all duration-200 bottom-[calc(96px+env(safe-area-inset-bottom))] sm:right-6 lg:bottom-5 lg:h-[52px] lg:w-[52px] ${scrollHidden || keyboardOpen ? "pointer-events-none translate-y-[130px] opacity-0" : ""}`}>
       <ChatIcon size={24} />
     </Link>
   );

@@ -14,6 +14,8 @@ import {
   SendIcon, BriefcaseIcon, ImageIcon, DownloadIcon,
 } from "../../components/Icons";
 import { AdultUnlockModal } from "../../components/AdultGate";
+import { Reveal } from "../../components/Reveal";
+import { Magnetic } from "../../components/Magnetic";
 
 /**
  * Ludo Discovery — as made in the original NexLume, NOT classic Ludo.
@@ -348,6 +350,7 @@ export default function LudoPage() {
       </p>
 
       {/* Score strip: badges + discoveries + lap progress, saved when signed in. */}
+      <Reveal>
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <span className="flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-bold">
           <TrophyIcon size={16} /> Discovery badges: <b className="text-[var(--cyan)]">{progress.badges.length}</b>
@@ -370,10 +373,14 @@ export default function LudoPage() {
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--surface-2)]" role="progressbar" aria-valuenow={pos + 1} aria-valuemin={0} aria-valuemax={52}>
         <div className="h-full rounded-full bg-[var(--accent)] transition-all duration-300" style={{ width: `${((pos + 1) / 52) * 100}%` }} />
       </div>
+      </Reveal>
 
-      {/* THE BOARD — classic 15×15 Ludo grid, NexLume purple. */}
+      {/* THE BOARD — classic 15×15 Ludo grid, NexLume purple.
+        *  Frosted glass panel (futuristic layer): the board is a
+        *  hero-level panel, so it gets the glass treatment. */}
+      <Reveal>
       <div
-        className="card-shadow mx-auto mt-5 grid w-full max-w-[560px] gap-[2px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2"
+        className="card-shadow glass mx-auto mt-5 grid w-full max-w-[560px] gap-[2px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2"
         style={{ gridTemplateColumns: "repeat(15, minmax(0, 1fr))" }}
         role="img"
         aria-label={`Ludo board. Your token is on square ${pos + 1} of 52.`}
@@ -394,7 +401,7 @@ export default function LudoPage() {
         ))}
         <div
           aria-hidden="true"
-          className="flex flex-col items-center justify-center gap-0.5 rounded-md text-white"
+          className="finish-glow relative flex flex-col items-center justify-center gap-0.5 rounded-md text-white"
           style={{ gridRow: "7 / span 3", gridColumn: "7 / span 3", background: "linear-gradient(135deg, var(--accent) 0%, var(--accent-deep) 100%)" }}
         >
           <TrophyIcon size={20} />
@@ -402,6 +409,7 @@ export default function LudoPage() {
         </div>
         {boardCells}
       </div>
+      </Reveal>
 
       {/* Legend */}
       <div className="mx-auto mt-3 flex max-w-[560px] flex-wrap gap-x-4 gap-y-1.5 text-xs font-bold text-[var(--dim)]">
@@ -412,6 +420,7 @@ export default function LudoPage() {
       </div>
 
       {/* THE BIG DICE — tap the dice itself, or the button below, to roll. */}
+      <Reveal>
       <div className="mx-auto mt-5 flex max-w-[560px] flex-col items-center gap-3">
         <button
           type="button"
@@ -422,6 +431,9 @@ export default function LudoPage() {
         >
           <DiceFace value={face} size={92} rolling={phase === "rolling"} idle={phase === "idle"} />
         </button>
+        {/* The roll button is magnetic on desktop (drifts a few px
+          * toward the cursor) — touch devices never run it. */}
+        <Magnetic className="w-full">
         <button
           type="button"
           onClick={doRoll}
@@ -430,9 +442,11 @@ export default function LudoPage() {
         >
           {phase === "rolling" ? "Rolling…" : phase === "moving" ? "Moving…" : "Tap to roll"}
         </button>
+        </Magnetic>
         {freeOnly && <p className="text-sm font-bold text-[var(--muted)]">Free only is on — discoveries come from free sites.</p>}
         <span className="text-sm text-[var(--muted)]">Square {pos + 1} of 52 · Lap {progress.laps + 1}</span>
       </div>
+      </Reveal>
 
       {/* Landing message — shown only when there is no reveal card carrying it. */}
       {!found && !lapBadge && !adultBlocked && (
@@ -457,7 +471,7 @@ export default function LudoPage() {
 
       {/* BADGE — a full lap finished. */}
       {lapBadge && (
-        <div className="card-shadow mx-auto mt-5 max-w-[560px] rounded-2xl border border-[var(--cyan)]/60 bg-[var(--surface)] p-5 text-center" role="status">
+        <div className="card-shadow glass mx-auto mt-5 max-w-[560px] rounded-2xl border border-[var(--cyan)]/60 bg-[var(--surface)] p-5 text-center" role="status">
           <span className="badge-pop mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--accent)] text-white">
             <TrophyIcon size={32} />
           </span>
@@ -485,7 +499,7 @@ export default function LudoPage() {
 
       {/* REVEAL — what the landing square uncovered. */}
       {found && !lapBadge && (
-        <div className="card-shadow rise mx-auto mt-5 max-w-[560px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4" aria-live="polite">
+        <div className="card-shadow glass rise mx-auto mt-5 max-w-[560px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4" aria-live="polite">
           <p className="flex items-center gap-2 text-sm font-bold text-[var(--cyan)]">
             {noteIconFor(pos)} {message}
           </p>

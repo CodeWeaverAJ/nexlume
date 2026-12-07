@@ -5,6 +5,7 @@ import { useLang } from "./LangProvider";
 import { getBookmarks, toggleBookmark, recordClick } from "../lib/store";
 import { StarIcon, StarFilled, ExternalIcon } from "./Icons";
 import { SiteLogo, clampWords } from "./SiteLogo";
+import { Reveal } from "./Reveal";
 
 export type SiteLite = {
   slug: string; name: string; home: string; fresh: string; search: string;
@@ -50,7 +51,7 @@ export function SiteCard({ site, tilt = false }: { site: SiteLite; tilt?: boolea
   return (
     <article ref={cardRef} onMouseMove={onMove} onMouseLeave={() => setTiltStyle({})}
       aria-label={`Open ${site.name}`}
-      className="card card-hover group relative flex cursor-pointer flex-col gap-2 p-4" style={tiltStyle}>
+      className="card card-hover group relative flex h-full cursor-pointer flex-col gap-2 p-4" style={tiltStyle}>
       <a href={site.home} target="_blank" rel="noopener noreferrer" aria-label={`Open ${site.name}`}
         onClick={() => recordClick(site.slug)}
         className="absolute inset-0 z-0" />
@@ -107,10 +108,16 @@ export function SiteCard({ site, tilt = false }: { site: SiteLite; tilt?: boolea
   );
 }
 
-export function SiteGrid({ sites, tilt = false }: { sites: SiteLite[]; tilt?: boolean }) {
+export function SiteGrid({ sites, tilt = false, reveal = false }: { sites: SiteLite[]; tilt?: boolean; reveal?: boolean }) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {sites.map((s) => <SiteCard key={s.slug} site={s} tilt={tilt} />)}
+      {sites.map((s, i) => reveal ? (
+        <Reveal key={s.slug} delay={(i % 3) * 60} className="h-full">
+          <SiteCard site={s} tilt={tilt} />
+        </Reveal>
+      ) : (
+        <SiteCard key={s.slug} site={s} tilt={tilt} />
+      ))}
     </div>
   );
 }
