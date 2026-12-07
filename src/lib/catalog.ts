@@ -24,8 +24,8 @@ export const adultHosts: string[] = adultSites.map((s) => {
  *  Tools where the order is consumed (homepage, /categories, /api/catalog).
  *  Anything not listed here sorts after the listed ones, before Adult. */
 export const SECTION_ORDER = [
-  "ai", "learn", "novels", "books", "manga", "manhwa", "manhua",
-  "movies", "music", "anime", "games", "software", "news",
+  "ai", "learn", "repos", "design", "novels", "books", "manga", "manhwa", "manhua",
+  "movies", "music", "anime", "games", "software", "productivity", "tools", "news",
   "shopping", "sports", "food", "travel", "jobs", "images", "downloads",
   "adult",
 ];
@@ -87,6 +87,10 @@ const SECTION_KEYWORDS: Record<string, string[]> = {
   images: ["image", "images", "wallpaper", "wallpapers", "photo", "photos"],
   downloads: ["download", "downloads", "free download"],
   adult: ["adult", "porn", "sex", "nsfw", "18+"],
+  repos: ["repo", "repos", "github", "open source", "source code", "stars"],
+  design: ["design", "figma", "canva", "palette", "font", "fonts", "icons"],
+  productivity: ["productivity", "notes", "tasks", "todo", "planner", "calendar", "schedule"],
+  tools: ["pdf", "convert", "compress", "qr", "temporary email", "down", "outage", "speed test"],
 };
 
 // Intent/generic words carry no matching signal ("play" must not match games,
@@ -239,9 +243,59 @@ export function featuredSites(adultUnlocked = false): Site[] {
 }
 
 /** Recently added to NexLume — canonical rule: badge === "new" in the
- *  catalog (adult sites included only when unlocked). */
+ *  catalog (adult sites included only when unlocked). Newest first by
+ *  the `added` date, then catalog order; capped at 12 so the homepage
+ *  section stays a short shelf instead of a 70-card wall. Sites without
+ *  an `added` date (older additions) sort after the dated ones. */
 export function recentlyAdded(adultUnlocked = false): Site[] {
-  return visibleSites(adultUnlocked).filter((s) => s.badge === "new");
+  const pool = visibleSites(adultUnlocked).filter((s) => s.badge === "new");
+  const pos = new Map(allSites.map((s, i) => [s.slug, i]));
+  return [...pool]
+    .sort((a, b) => (b.added ?? "").localeCompare(a.added ?? "") || (pos.get(a.slug) ?? 0) - (pos.get(b.slug) ?? 0))
+    .slice(0, 12);
+}
+
+/** Parent groups — presentation + navigation only. The leaf sections
+ *  (and their sectionIds) are untouched: Daily pool, collections,
+ *  streaks/XP, search and the section order rule all keep working on
+ *  leaf ids. A group page (/group/<id>) lists its sub-sections; a
+ *  sub-section page (/category/<id>) lists its sites. "Coding" is a
+ *  virtual child (a curated collection, not a section). Adults Only is
+ *  a group of one, last, and its card links straight to /category/adult
+ *  (the locked page) instead of a group page. */
+export type SectionGroup = {
+  id: string; title: string; blurb: string; icon: string;
+  children: { id: string; title: string; blurb: string; count: number; locked?: boolean }[];
+};
+const GROUP_DEFS: { id: string; title: string; blurb: string; icon: string; children: string[] }[] = [
+  { id: "learn-build", title: "Learn & Build", blurb: "AI tools, coding, learning, free code and design — the skills shelf.", icon: "grad", children: ["ai", "coding", "learn", "repos", "design"] },
+  { id: "reading", title: "Reading", blurb: "Novels, books and audiobooks — stories and set texts.", icon: "book", children: ["novels", "books"] },
+  { id: "comics", title: "Comics", blurb: "Manga, manhwa and manhua — Japanese, Korean and Chinese comics.", icon: "panels", children: ["manga", "manhwa", "manhua"] },
+  { id: "watch-listen", title: "Watch & Listen", blurb: "Movies, anime and music — what to watch and hear.", icon: "film", children: ["movies", "anime", "music"] },
+  { id: "play", title: "Play", blurb: "Games and apps — play, and the stores that hold them.", icon: "game", children: ["games", "software"] },
+  { id: "everyday", title: "Everyday", blurb: "News, shopping, sports, food, travel, jobs, images, downloads and daily tools.", icon: "compass", children: ["news", "shopping", "sports", "food", "travel", "jobs", "images", "downloads", "productivity", "tools"] },
+  { id: "adult", title: "Adults Only", blurb: "18+ only — one corner of the hub, not the whole thing.", icon: "lock", children: ["adult"] },
+];
+const CODING_BLURB = "A curated collection for developers — chat and code assistants, learning platforms, and dev tools.";
+export function sectionGroups(adultUnlocked: boolean): SectionGroup[] {
+  return GROUP_DEFS.map((g) => ({
+    id: g.id, title: g.title, blurb: g.blurb, icon: g.icon,
+    children: g.children
+      .map((id): SectionGroup["children"][number] | null => {
+        if (id === "coding") return { id, title: "Coding", blurb: CODING_BLURB, count: codingSites.length };
+        if (id === ADULT_SECTION_ID) {
+          return adultUnlocked
+            ? { id, title: "Adults Only", blurb: "Adult websites, hidden until you unlock them for this visit.", count: sectionById.get(id)?.sites.length ?? 0 }
+            : { id, title: "Adults Only", blurb: "Adult websites, hidden until you unlock them for this visit.", count: 29, locked: true };
+        }
+        const s = sectionById.get(id);
+        return s ? { id, title: s.title, blurb: s.blurb, count: s.sites.length } : null;
+      })
+      .filter((c): c is SectionGroup["children"][number] => c !== null),
+  }));
+}
+export function groupById(id: string, adultUnlocked: boolean): SectionGroup | undefined {
+  return sectionGroups(adultUnlocked).find((g) => g.id === id);
 }
 
 /** Daily Discovery — canonical pick logic, verified against the original's

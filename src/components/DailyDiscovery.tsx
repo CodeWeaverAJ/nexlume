@@ -86,17 +86,14 @@ export function DailyDiscovery() {
             ))}
           </div>
           {/* Sticky visual card: compact bar on phones, vertical card on desktop.
-            * Tapping anywhere on it opens the site (same as Visit) — via a
-            * real stretched overlay anchor (see SiteCard), not a script
-            * navigation. The Visit button sits above the overlay. */}
+            * VISIT-ONLY (7 Dec 2026): the card body opens NOTHING — the site
+            * opens only from the Visit button, which is now shown on phones
+            * too (it was desktop-only before). */}
           <div className="sticky top-[68px] z-10 lg:top-24 lg:self-start">
             {/* Frosted glass + rotating gradient border: the Daily
               * panel is a charged hero-level panel, not a plain card. */}
-            <div key={days[active].date} aria-label={`Open ${days[active].site.name}`}
-              className="daily-settle card glass glow-border relative flex cursor-pointer items-center gap-3 p-4 lg:flex-col lg:items-center lg:p-6 lg:text-center">
-              <a href={days[active].site.home} target="_blank" rel="noopener noreferrer" aria-label={`Open ${days[active].site.name}`}
-                onClick={() => recordClick(days[active].site.slug)}
-                className="absolute inset-0 z-0" />
+            <div key={days[active].date} aria-label={days[active].site.name}
+              className="daily-settle card glass glow-border relative flex items-center gap-3 p-4 active:scale-[0.99] lg:flex-col lg:items-center lg:p-6 lg:text-center">
               <SiteLogo name={days[active].site.name} home={days[active].site.home} size="xl" />
               <div className="min-w-0 flex-1 lg:flex-none">
                 <p className="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">{days[active].label} · {fmtDay(days[active].date)}</p>
@@ -104,7 +101,7 @@ export function DailyDiscovery() {
                 <p className="hidden text-sm text-[var(--muted)] lg:block">day {days[active].dayNumber} of {days[active].poolSize}</p>
               </div>
               <a href={days[active].site.home} target="_blank" rel="noopener noreferrer" onClick={(e) => { e.stopPropagation(); recordClick(days[active].site.slug); }}
-                className="btn-primary relative z-10 hidden shrink-0 px-4 py-2 text-sm lg:inline-flex">Visit →</a>
+                className="btn-primary relative z-10 inline-flex shrink-0 px-4 py-2 text-sm">Visit →</a>
             </div>
           </div>
         </div>
@@ -118,15 +115,12 @@ function DayPanel({ day, index, active, refCb }: { day: DayPick; index: number; 
   // state loads after mount (same hydration rule as SiteCard's star).
   const [saved, setSaved] = useState(false);
   useEffect(() => { setSaved(getBookmarks().includes(day.site.slug)); }, [day.site.slug]);
-  // Tapping anywhere on the panel opens the site (same as Visit) —
-  // via a real stretched overlay anchor (see SiteCard). Star, Details
-  // and Bookmark sit above the overlay so they keep their own jobs.
+  // VISIT-ONLY (7 Dec 2026): the panel body opens NOTHING — the site
+  // opens only from the Visit button. Star, Details and Bookmark keep
+  // their own jobs.
   return (
-    <article ref={refCb} data-idx={index} aria-label={`Open ${day.site.name}`}
-      className={`relative cursor-pointer rounded-2xl border bg-[var(--surface)] p-5 lg:min-h-[36vh] ${active ? "border-[var(--accent)]" : "border-[var(--border)] opacity-50 scale-[0.995]"}`}>
-      <a href={day.site.home} target="_blank" rel="noopener noreferrer" aria-label={`Open ${day.site.name}`}
-        onClick={() => recordClick(day.site.slug)}
-        className="absolute inset-0 z-0" />
+    <article ref={refCb} data-idx={index} aria-label={day.site.name}
+      className={`relative rounded-2xl border bg-[var(--surface)] p-5 active:scale-[0.995] lg:min-h-[36vh] ${active ? "border-[var(--accent)]" : "border-[var(--border)] opacity-50 scale-[0.995]"}`}>
       <div className="relative z-10 flex items-start justify-between gap-3">
         <span className={`rounded-full px-3 py-1 text-xs font-bold ${day.label === "Today" ? "bg-[var(--accent)] text-white" : "bg-[var(--surface2)] text-[var(--muted)]"}`}>
           {day.label}

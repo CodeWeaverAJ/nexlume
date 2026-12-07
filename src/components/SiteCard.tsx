@@ -6,12 +6,29 @@ import { getBookmarks, toggleBookmark, recordClick } from "../lib/store";
 import { StarIcon, StarFilled, ExternalIcon } from "./Icons";
 import { SiteLogo, clampWords } from "./SiteLogo";
 import { Reveal } from "./Reveal";
+import { getRepoStars, formatStars } from "../lib/repoStars";
 
 export type SiteLite = {
   slug: string; name: string; home: string; fresh: string; search: string;
   desc: string; dailyWhy?: string; tags: string[]; free: boolean; badge: string; badgeText: string;
-  init: string; sectionId: string;
+  init: string; sectionId: string; github?: string; stars?: number;
 };
+
+/** Live star count for a Free Repos card: starts at the stored fallback
+ *  (a real count), then swaps in the live GitHub number when it arrives. */
+function RepoStars({ repo, fallback }: { repo: string; fallback: number }) {
+  const [stars, setStars] = useState(fallback);
+  useEffect(() => {
+    let live = true;
+    getRepoStars(repo, fallback).then((s) => { if (live) setStars(s); });
+    return () => { live = false; };
+  }, [repo, fallback]);
+  return (
+    <span className="pill pill-free" title={`${stars.toLocaleString("en-IN")} stars on GitHub`}>
+      ★ {formatStars(stars)}
+    </span>
+  );
+}
 
 /** Canonical site card: 44px tile, name (text-lg extrabold, links to the
  *  Details page), top-right star (40px), cyan badge chip and/or "Paid /
@@ -40,27 +57,26 @@ export function SiteCard({ site, tilt = false }: { site: SiteLite; tilt?: boolea
   }
 
   const hasNew = site.fresh && site.fresh !== site.home;
-  // Tapping anywhere on the card opens the site (same as Visit).
-  // The tap hits a REAL anchor: a stretched overlay link covering
-  // the card, with the name/star/Visit/Details/New controls raised
-  // above it (relative z-10) so they keep their own jobs. A real
-  // <a target="_blank"> is the one mechanism every browser honours
-  // for a new tab — no script-initiated navigation that a mobile
-  // browser can downgrade to the current tab. (Nested anchors are
-  // invalid HTML, so the card itself can't BE the anchor.)
+  // VISIT-ONLY (7 Dec 2026, AJ): tapping anywhere on the card used to
+  // open the site, so even a slight touch opened it by accident. Now
+  // the card body opens NOTHING — the site opens only from the Visit
+  // button (or the New button). The hero slideshow is the one exception
+  // (see HeroShowcase) — AJ explicitly kept tap-anywhere there. The
+  // name still links to Details, the star still bookmarks, and the card
+  // keeps its press feedback (active scale) without navigating.
   return (
     <article ref={cardRef} onMouseMove={onMove} onMouseLeave={() => setTiltStyle({})}
-      aria-label={`Open ${site.name}`}
-      className="card card-hover group relative flex h-full cursor-pointer flex-col gap-2 p-4" style={tiltStyle}>
-      <a href={site.home} target="_blank" rel="noopener noreferrer" aria-label={`Open ${site.name}`}
-        onClick={() => recordClick(site.slug)}
-        className="absolute inset-0 z-0" />
+      aria-label={site.name}
+      className="card card-hover group relative flex h-full flex-col gap-2 p-4 active:scale-[0.99]" style={tiltStyle}>
       <div className="relative z-10 flex items-start justify-between gap-2">
         <Link href={`/website/${site.slug}`} onClick={(e) => e.stopPropagation()} className="flex min-w-0 items-center gap-3">
           <SiteLogo name={site.name} home={site.home} />
           <span className="min-w-0">
             <span className="font-display block truncate text-lg font-extrabold leading-tight text-[var(--text)] group-hover:text-[var(--accent)]">{site.name}</span>
-            <span className="mt-1 block"><span className={`pill ${site.free ? "pill-free" : "pill-paid"}`}>{site.free ? t("free") : t("paid")}</span></span>
+            <span className="mt-1 flex flex-wrap gap-1.5">
+              <span className={`pill ${site.free ? "pill-free" : "pill-paid"}`}>{site.free ? t("free") : t("paid")}</span>
+              {site.github && site.stars !== undefined && <RepoStars repo={site.github} fallback={site.stars} />}
+            </span>
           </span>
         </Link>
         <button

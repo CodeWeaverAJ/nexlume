@@ -21,7 +21,7 @@ export function siteInitials(name: string): string {
  *  homes like store.epicgames.com, the one Google 404s), DuckDuckGo's
  *  icon service (a different service, so it still works if Google is
  *  blocked or throttled), then the site's own /favicon.ico. Verified
- *  against the live services: the chain covers all 166 catalog sites. */
+ *  against the live services: the chain covers all 237 catalog sites. */
 export function faviconSources(home: string): string[] {
   let host = "";
   let origin = "";

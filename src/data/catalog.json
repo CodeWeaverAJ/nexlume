@@ -337,6 +337,96 @@
           "badgeText": "AI video",
           "init": "PK",
           "sectionId": "ai"
+        },
+        {
+          "slug": "meta-ai",
+          "name": "Meta AI",
+          "home": "https://www.meta.ai/",
+          "fresh": "https://www.meta.ai/",
+          "search": "https://www.meta.ai/",
+          "desc": "Meta's free AI assistant - chat, create images and get answers, built into WhatsApp and Instagram.",
+          "tags": [
+            "Chat",
+            "Images",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "MA",
+          "sectionId": "ai"
+        },
+        {
+          "slug": "mistral-le-chat",
+          "name": "Mistral Le Chat",
+          "home": "https://chat.mistral.ai/",
+          "fresh": "https://chat.mistral.ai/",
+          "search": "https://chat.mistral.ai/",
+          "desc": "Mistral's fast European AI chat - free, with web search and image generation.",
+          "tags": [
+            "Chat",
+            "Search",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "ML",
+          "sectionId": "ai"
+        },
+        {
+          "slug": "character-ai",
+          "name": "Character.AI",
+          "home": "https://character.ai/",
+          "fresh": "https://character.ai/",
+          "search": "https://character.ai/",
+          "desc": "Chat with AI characters - storytellers, helpers and roleplay, free to try.",
+          "tags": [
+            "Chat",
+            "Characters",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "CH",
+          "sectionId": "ai"
+        },
+        {
+          "slug": "gamma",
+          "name": "Gamma",
+          "home": "https://gamma.app/",
+          "fresh": "https://gamma.app/",
+          "search": "https://gamma.app/",
+          "desc": "Turn an idea into slides, docs and websites with AI - free to start.",
+          "tags": [
+            "Presentations",
+            "AI slides",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "GA",
+          "sectionId": "ai"
+        },
+        {
+          "slug": "cursor",
+          "name": "Cursor",
+          "home": "https://cursor.com/",
+          "fresh": "https://cursor.com/",
+          "search": "https://cursor.com/",
+          "desc": "An AI code editor that writes and fixes code with you - free tier included.",
+          "tags": [
+            "Coding",
+            "AI",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "CU",
+          "sectionId": "ai"
         }
       ]
     },
@@ -519,6 +609,42 @@
           "badgeText": "Free streaming",
           "init": "MX",
           "sectionId": "movies"
+        },
+        {
+          "slug": "sonyliv",
+          "name": "SonyLIV",
+          "home": "https://www.sonyliv.com/",
+          "fresh": "https://www.sonyliv.com/",
+          "search": "https://www.sonyliv.com/",
+          "desc": "Indian TV shows, movies, sports and live cricket - Sony's streaming home.",
+          "tags": [
+            "India",
+            "Streaming",
+            "Sports"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "SO",
+          "sectionId": "movies"
+        },
+        {
+          "slug": "zee5",
+          "name": "Zee5",
+          "home": "https://www.zee5.com/",
+          "fresh": "https://www.zee5.com/",
+          "search": "https://www.zee5.com/",
+          "desc": "Movies, web series and live TV from Zee - Hindi and regional, free with ads.",
+          "tags": [
+            "India",
+            "Streaming",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "ZE",
+          "sectionId": "movies"
         }
       ]
     },
@@ -665,6 +791,41 @@
           "badgeText": "",
           "init": "AM",
           "sectionId": "music"
+        },
+        {
+          "slug": "amazon-music",
+          "name": "Amazon Music",
+          "home": "https://music.amazon.in/",
+          "fresh": "https://music.amazon.in/",
+          "search": "https://music.amazon.in/",
+          "desc": "Stream songs and podcasts - free with ads, or with Prime.",
+          "tags": [
+            "Songs",
+            "Podcasts"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "AM",
+          "sectionId": "music"
+        },
+        {
+          "slug": "wynk-music",
+          "name": "Wynk Music",
+          "home": "https://wynk.in/",
+          "fresh": "https://wynk.in/",
+          "search": "https://wynk.in/",
+          "desc": "Indian and international music - Bollywood, Punjabi and more, free with ads.",
+          "tags": [
+            "Bollywood",
+            "Songs",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "WM",
+          "sectionId": "music"
         }
       ]
     },
@@ -776,6 +937,24 @@
           "badgeText": "Official donghua",
           "init": "BL",
           "sectionId": "anime"
+        },
+        {
+          "slug": "hidive",
+          "name": "HIDIVE",
+          "home": "https://www.hidive.com/",
+          "fresh": "https://www.hidive.com/",
+          "search": "https://www.hidive.com/",
+          "desc": "Legal anime streaming with niche and uncensored titles other services skip.",
+          "tags": [
+            "Streaming",
+            "Subbed",
+            "Official"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "HI",
+          "sectionId": "anime"
         }
       ]
     },
@@ -853,6 +1032,24 @@
           "badge": "new",
           "badgeText": "Free classics",
           "init": "SE",
+          "sectionId": "books"
+        },
+        {
+          "slug": "manybooks",
+          "name": "ManyBooks",
+          "home": "https://manybooks.net/",
+          "fresh": "https://manybooks.net/",
+          "search": "https://manybooks.net/",
+          "desc": "50,000+ free ebooks - classics and indie reads, ready to download.",
+          "tags": [
+            "eBooks",
+            "Free",
+            "Classics"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "MA",
           "sectionId": "books"
         }
       ]
@@ -1057,6 +1254,24 @@
           "badge": "",
           "badgeText": "Fully free",
           "init": "LV",
+          "sectionId": "novels"
+        },
+        {
+          "slug": "inkitt",
+          "name": "Inkitt",
+          "home": "https://www.inkitt.com/",
+          "fresh": "https://www.inkitt.com/",
+          "search": "https://www.inkitt.com/",
+          "desc": "Read new stories from upcoming authors - free, with books that became hits.",
+          "tags": [
+            "Web novels",
+            "Stories",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "IN",
           "sectionId": "novels"
         }
       ]
@@ -1443,6 +1658,42 @@
           "badgeText": "Browser games",
           "init": "MC",
           "sectionId": "games"
+        },
+        {
+          "slug": "roblox",
+          "name": "Roblox",
+          "home": "https://www.roblox.com/",
+          "fresh": "https://www.roblox.com/",
+          "search": "https://www.roblox.com/",
+          "desc": "Millions of free games made by players - build, play and hang out.",
+          "tags": [
+            "Games",
+            "Social",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "RO",
+          "sectionId": "games"
+        },
+        {
+          "slug": "xbox-cloud-gaming",
+          "name": "Xbox Cloud Gaming",
+          "home": "https://www.xbox.com/en-us/play",
+          "fresh": "https://www.xbox.com/en-us/play",
+          "search": "https://www.xbox.com/en-us/play",
+          "desc": "Play Xbox games in the browser - no console needed, with Game Pass.",
+          "tags": [
+            "Cloud gaming",
+            "Xbox",
+            "Paid"
+          ],
+          "free": false,
+          "badge": "",
+          "badgeText": "",
+          "init": "XC",
+          "sectionId": "games"
         }
       ]
     },
@@ -1590,6 +1841,24 @@
           "badgeText": "One-click installs",
           "init": "NN",
           "sectionId": "software"
+        },
+        {
+          "slug": "chocolatey",
+          "name": "Chocolatey",
+          "home": "https://chocolatey.org/",
+          "fresh": "https://chocolatey.org/",
+          "search": "https://chocolatey.org/",
+          "desc": "Install Windows software from the command line - free package manager.",
+          "tags": [
+            "Windows",
+            "Installers",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "CH",
+          "sectionId": "software"
         }
       ]
     },
@@ -1733,6 +2002,24 @@
           "badge": "",
           "badgeText": "",
           "init": "HT",
+          "sectionId": "news"
+        },
+        {
+          "slug": "economic-times",
+          "name": "Economic Times",
+          "home": "https://economictimes.indiatimes.com/",
+          "fresh": "https://economictimes.indiatimes.com/",
+          "search": "https://economictimes.indiatimes.com/",
+          "desc": "Indian business and markets news - stocks, economy and companies.",
+          "tags": [
+            "India",
+            "Business",
+            "Markets"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "ET",
           "sectionId": "news"
         }
       ]
@@ -1881,6 +2168,59 @@
           "badgeText": "Learn to code",
           "init": "CC",
           "sectionId": "learn"
+        },
+        {
+          "slug": "udemy",
+          "name": "Udemy",
+          "home": "https://www.udemy.com/",
+          "fresh": "https://www.udemy.com/",
+          "search": "https://www.udemy.com/courses/search/?q={q}",
+          "desc": "Online courses on almost anything - many free, the rest often on sale.",
+          "tags": [
+            "Courses",
+            "Skills"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "UD",
+          "sectionId": "learn"
+        },
+        {
+          "slug": "geeksforgeeks",
+          "name": "GeeksforGeeks",
+          "home": "https://www.geeksforgeeks.org/",
+          "fresh": "https://www.geeksforgeeks.org/",
+          "search": "https://www.geeksforgeeks.org/",
+          "desc": "Coding tutorials, interview prep and DSA - a favourite for Indian students.",
+          "tags": [
+            "Coding",
+            "Learn",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "GE",
+          "sectionId": "learn"
+        },
+        {
+          "slug": "w3schools",
+          "name": "W3Schools",
+          "home": "https://www.w3schools.com/",
+          "fresh": "https://www.w3schools.com/",
+          "search": "https://www.w3schools.com/search/search.php?q={q}",
+          "desc": "Learn HTML, CSS, JavaScript and Python with simple examples you can try live.",
+          "tags": [
+            "Coding",
+            "Learn",
+            "Free"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "W3",
+          "sectionId": "learn"
         }
       ]
     },
@@ -1991,6 +2331,40 @@
           "badgeText": "Budget India",
           "init": "ME",
           "sectionId": "shopping"
+        },
+        {
+          "slug": "ajio",
+          "name": "Ajio",
+          "home": "https://www.ajio.com/",
+          "fresh": "https://www.ajio.com/",
+          "search": "https://www.ajio.com/search/?query={q}",
+          "desc": "Fashion for the whole family - Reliance's online store, big sales often.",
+          "tags": [
+            "India",
+            "Fashion"
+          ],
+          "free": false,
+          "badge": "",
+          "badgeText": "",
+          "init": "AJ",
+          "sectionId": "shopping"
+        },
+        {
+          "slug": "nykaa",
+          "name": "Nykaa",
+          "home": "https://www.nykaa.com/",
+          "fresh": "https://www.nykaa.com/",
+          "search": "https://www.nykaa.com/search?query={q}",
+          "desc": "Beauty, makeup and skincare - India's biggest beauty store.",
+          "tags": [
+            "India",
+            "Beauty"
+          ],
+          "free": false,
+          "badge": "",
+          "badgeText": "",
+          "init": "NY",
+          "sectionId": "shopping"
         }
       ]
     },
@@ -2087,6 +2461,24 @@
           "badge": "new",
           "badgeText": "Live scores",
           "init": "FS",
+          "sectionId": "sports"
+        },
+        {
+          "slug": "sofascore",
+          "name": "Sofascore",
+          "home": "https://www.sofascore.com/",
+          "fresh": "https://www.sofascore.com/",
+          "search": "https://www.sofascore.com/",
+          "desc": "Live scores for football, cricket and more - fast, with stats on every match.",
+          "tags": [
+            "Live scores",
+            "Football",
+            "Cricket"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "SO",
           "sectionId": "sports"
         }
       ]
@@ -2186,6 +2578,24 @@
           "badgeText": "Tested recipes",
           "init": "BG",
           "sectionId": "food"
+        },
+        {
+          "slug": "hebbarskitchen",
+          "name": "Hebbar's Kitchen",
+          "home": "https://www.hebbarskitchen.com/",
+          "fresh": "https://www.hebbarskitchen.com/",
+          "search": "https://www.hebbarskitchen.com/?s={q}",
+          "desc": "Indian vegetarian recipes with step photos - simple food that works.",
+          "tags": [
+            "Recipes",
+            "Indian",
+            "Vegetarian"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "HK",
+          "sectionId": "food"
         }
       ]
     },
@@ -2265,6 +2675,42 @@
           "badge": "new",
           "badgeText": "Compare fares",
           "init": "KY",
+          "sectionId": "travel"
+        },
+        {
+          "slug": "irctc",
+          "name": "IRCTC",
+          "home": "https://www.irctc.co.in/",
+          "fresh": "https://www.irctc.co.in/",
+          "search": "https://www.irctc.co.in/",
+          "desc": "Book Indian train tickets - the official railway booking site.",
+          "tags": [
+            "Trains",
+            "India",
+            "Booking"
+          ],
+          "free": false,
+          "badge": "",
+          "badgeText": "",
+          "init": "IR",
+          "sectionId": "travel"
+        },
+        {
+          "slug": "agoda",
+          "name": "Agoda",
+          "home": "https://www.agoda.com/",
+          "fresh": "https://www.agoda.com/",
+          "search": "https://www.agoda.com/",
+          "desc": "Hotels and stays across Asia - often the cheapest price for the region.",
+          "tags": [
+            "Hotels",
+            "Asia",
+            "Deals"
+          ],
+          "free": false,
+          "badge": "",
+          "badgeText": "",
+          "init": "AG",
           "sectionId": "travel"
         }
       ]
@@ -2363,6 +2809,41 @@
           "badge": "",
           "badgeText": "Invest",
           "init": "GW",
+          "sectionId": "jobs"
+        },
+        {
+          "slug": "internshala",
+          "name": "Internshala",
+          "home": "https://www.internshala.com/",
+          "fresh": "https://www.internshala.com/",
+          "search": "https://www.internshala.com/",
+          "desc": "Internships and fresher jobs in India - made for students starting out.",
+          "tags": [
+            "Internships",
+            "India",
+            "Students"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "IN",
+          "sectionId": "jobs"
+        },
+        {
+          "slug": "apna",
+          "name": "Apna",
+          "home": "https://apna.co/",
+          "fresh": "https://apna.co/",
+          "search": "https://apna.co/",
+          "desc": "Jobs for India's workforce - delivery, retail, office and more, in your language.",
+          "tags": [
+            "Jobs",
+            "India"
+          ],
+          "free": true,
+          "badge": "",
+          "badgeText": "",
+          "init": "AP",
           "sectionId": "jobs"
         }
       ]
@@ -2561,6 +3042,881 @@
           "badgeText": "TV torrents",
           "init": "EZ",
           "sectionId": "downloads"
+        }
+      ]
+    },
+    {
+      "id": "repos",
+      "title": "Free GitHub Repos",
+      "blurb": "The most useful free and open-source repos on GitHub - code, learn, automate and build, with live star counts.",
+      "sites": [
+        {
+          "slug": "freecodecamp-repo",
+          "name": "freeCodeCamp Codebase",
+          "home": "https://github.com/freeCodeCamp/freeCodeCamp",
+          "fresh": "https://github.com/freeCodeCamp/freeCodeCamp",
+          "search": "https://github.com/search?q={q}",
+          "desc": "The open-source code behind freeCodeCamp - the curriculum and platform, free to read and run.",
+          "tags": [
+            "Learn to code",
+            "Free",
+            "Open source"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "FR",
+          "sectionId": "repos",
+          "github": "freeCodeCamp/freeCodeCamp",
+          "stars": 460020,
+          "added": "2026-12-07"
+        },
+        {
+          "slug": "awesome-lists",
+          "name": "Awesome Lists",
+          "home": "https://github.com/sindresorhus/awesome",
+          "fresh": "https://github.com/sindresorhus/awesome",
+          "search": "https://github.com/search?q={q}",
+          "desc": "The famous curated list of awesome lists - the best tools and resources for every topic.",
+          "tags": [
+            "Curated lists",
+            "Resources"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "AL",
+          "sectionId": "repos",
+          "github": "sindresorhus/awesome",
+          "stars": 549000,
+          "added": "2026-12-07"
+        },
+        {
+          "slug": "public-apis",
+          "name": "Public APIs",
+          "home": "https://github.com/public-apis/public-apis",
+          "fresh": "https://github.com/public-apis/public-apis",
+          "search": "https://github.com/search?q={q}",
+          "desc": "A huge list of free public APIs for developers - weather, music, books, games and more.",
+          "tags": [
+            "APIs",
+            "Free",
+            "Developers"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "PA",
+          "sectionId": "repos",
+          "github": "public-apis/public-apis",
+          "stars": 503000,
+          "added": "2026-12-07"
+        },
+        {
+          "slug": "react-repo",
+          "name": "React",
+          "home": "https://github.com/facebook/react",
+          "fresh": "https://github.com/facebook/react",
+          "search": "https://github.com/search?q={q}",
+          "desc": "The library for building user interfaces - the code behind millions of websites and apps.",
+          "tags": [
+            "JavaScript",
+            "UI",
+            "Framework"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "RE",
+          "sectionId": "repos",
+          "github": "facebook/react",
+          "stars": 252000,
+          "added": "2026-12-07"
+        },
+        {
+          "slug": "vscode-repo",
+          "name": "VS Code",
+          "home": "https://github.com/microsoft/vscode",
+          "fresh": "https://github.com/microsoft/vscode",
+          "search": "https://github.com/search?q={q}",
+          "desc": "The free code editor most developers live in - extensions for every language.",
+          "tags": [
+            "Editor",
+            "Free",
+            "Developer tools"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "VC",
+          "sectionId": "repos",
+          "github": "microsoft/vscode",
+          "stars": 196000,
+          "added": "2026-12-07"
+        },
+        {
+          "slug": "linux-kernel",
+          "name": "Linux Kernel",
+          "home": "https://github.com/torvalds/linux",
+          "fresh": "https://github.com/torvalds/linux",
+          "search": "https://github.com/search?q={q}",
+          "desc": "The Linux kernel itself - the open-source heart of servers, phones and the cloud.",
+          "tags": [
+            "Operating system",
+            "Kernel"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "LK",
+          "sectionId": "repos",
+          "github": "torvalds/linux",
+          "stars": 258000,
+          "added": "2026-12-07"
+        },
+        {
+          "slug": "ollama",
+          "name": "Ollama",
+          "home": "https://github.com/ollama/ollama",
+          "fresh": "https://github.com/ollama/ollama",
+          "search": "https://github.com/search?q={q}",
+          "desc": "Run large language models on your own computer - free, private, no cloud needed.",
+          "tags": [
+            "AI",
+            "Local LLMs",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "OL",
+          "sectionId": "repos",
+          "github": "ollama/ollama",
+          "stars": 189000,
+          "added": "2026-12-07"
+        },
+        {
+          "slug": "stable-diffusion-webui",
+          "name": "Stable Diffusion Web UI",
+          "home": "https://github.com/AUTOMATIC1111/stable-diffusion-webui",
+          "fresh": "https://github.com/AUTOMATIC1111/stable-diffusion-webui",
+          "search": "https://github.com/search?q={q}",
+          "desc": "Generate images with Stable Diffusion on your own machine, free and open.",
+          "tags": [
+            "AI images",
+            "Local",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "SD",
+          "sectionId": "repos",
+          "github": "AUTOMATIC1111/stable-diffusion-webui",
+          "stars": 165414,
+          "added": "2026-12-07"
+        },
+        {
+          "slug": "whisper-repo",
+          "name": "Whisper",
+          "home": "https://github.com/openai/whisper",
+          "fresh": "https://github.com/openai/whisper",
+          "search": "https://github.com/search?q={q}",
+          "desc": "OpenAI's free speech-to-text - turn audio into accurate transcripts in 99 languages.",
+          "tags": [
+            "AI",
+            "Speech to text",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "WH",
+          "sectionId": "repos",
+          "github": "openai/whisper",
+          "stars": 114365,
+          "added": "2026-12-07"
+        },
+        {
+          "slug": "langchain",
+          "name": "LangChain",
+          "home": "https://github.com/langchain-ai/langchain",
+          "fresh": "https://github.com/langchain-ai/langchain",
+          "search": "https://github.com/search?q={q}",
+          "desc": "Build apps on top of large language models - chains, agents and retrieval.",
+          "tags": [
+            "AI",
+            "LLM apps",
+            "Framework"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "LA",
+          "sectionId": "repos",
+          "github": "langchain-ai/langchain",
+          "stars": 150000,
+          "added": "2026-12-07"
+        },
+        {
+          "slug": "n8n-repo",
+          "name": "n8n",
+          "home": "https://github.com/n8n-io/n8n",
+          "fresh": "https://github.com/n8n-io/n8n",
+          "search": "https://github.com/search?q={q}",
+          "desc": "Free workflow automation - connect apps and AI, self-hosted, no monthly fee.",
+          "tags": [
+            "Automation",
+            "Workflows",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "N8",
+          "sectionId": "repos",
+          "github": "n8n-io/n8n",
+          "stars": 213000,
+          "added": "2026-12-07"
+        },
+        {
+          "slug": "appflowy",
+          "name": "AppFlowy",
+          "home": "https://github.com/AppFlowy-IO/AppFlowy",
+          "fresh": "https://github.com/AppFlowy-IO/AppFlowy",
+          "search": "https://github.com/search?q={q}",
+          "desc": "An open-source Notion alternative - notes, docs and projects you own.",
+          "tags": [
+            "Notes",
+            "Productivity",
+            "Open source"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "AP",
+          "sectionId": "repos",
+          "github": "AppFlowy-IO/AppFlowy",
+          "stars": 80000,
+          "added": "2026-12-07"
+        },
+        {
+          "slug": "immich",
+          "name": "Immich",
+          "home": "https://github.com/immich-app/immich",
+          "fresh": "https://github.com/immich-app/immich",
+          "search": "https://github.com/search?q={q}",
+          "desc": "Self-hosted photo backup - your own Google Photos, free and private.",
+          "tags": [
+            "Photos",
+            "Backup",
+            "Self-hosted"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "IM",
+          "sectionId": "repos",
+          "github": "immich-app/immich",
+          "stars": 121000,
+          "added": "2026-12-07"
+        },
+        {
+          "slug": "stirling-pdf",
+          "name": "Stirling PDF",
+          "home": "https://github.com/Stirling-Tools/Stirling-PDF",
+          "fresh": "https://github.com/Stirling-Tools/Stirling-PDF",
+          "search": "https://github.com/search?q={q}",
+          "desc": "Edit, merge, split and convert PDFs in your browser - free, self-hosted.",
+          "tags": [
+            "PDF",
+            "Tools",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "SP",
+          "sectionId": "repos",
+          "github": "Stirling-Tools/Stirling-PDF",
+          "stars": 98320,
+          "added": "2026-12-07"
+        },
+        {
+          "slug": "yt-dlp",
+          "name": "yt-dlp",
+          "home": "https://github.com/yt-dlp/yt-dlp",
+          "fresh": "https://github.com/yt-dlp/yt-dlp",
+          "search": "https://github.com/search?q={q}",
+          "desc": "Download videos and audio from YouTube and hundreds of sites, free and open.",
+          "tags": [
+            "Downloader",
+            "Video",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "YT",
+          "sectionId": "repos",
+          "github": "yt-dlp/yt-dlp",
+          "stars": 214000,
+          "added": "2026-12-07"
+        },
+        {
+          "slug": "powertoys",
+          "name": "PowerToys",
+          "home": "https://github.com/microsoft/PowerToys",
+          "fresh": "https://github.com/microsoft/PowerToys",
+          "search": "https://github.com/search?q={q}",
+          "desc": "Free Windows power tools from Microsoft - window layouts, colour picker, file renaming.",
+          "tags": [
+            "Windows",
+            "Utilities",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "PO",
+          "sectionId": "repos",
+          "github": "microsoft/PowerToys",
+          "stars": 142000,
+          "added": "2026-12-07"
+        },
+        {
+          "slug": "nocodb",
+          "name": "NocoDB",
+          "home": "https://github.com/nocodb/nocodb",
+          "fresh": "https://github.com/nocodb/nocodb",
+          "search": "https://github.com/search?q={q}",
+          "desc": "Turn any database into a smart spreadsheet - the open-source Airtable.",
+          "tags": [
+            "Database",
+            "Spreadsheets",
+            "Open source"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "NO",
+          "sectionId": "repos",
+          "github": "nocodb/nocodb",
+          "stars": 66000,
+          "added": "2026-12-07"
+        },
+        {
+          "slug": "hoppscotch",
+          "name": "Hoppscotch",
+          "home": "https://github.com/hoppscotch/hoppscotch",
+          "fresh": "https://github.com/hoppscotch/hoppscotch",
+          "search": "https://github.com/search?q={q}",
+          "desc": "A free, open-source Postman alternative - test APIs right in the browser.",
+          "tags": [
+            "APIs",
+            "Testing",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "HO",
+          "sectionId": "repos",
+          "github": "hoppscotch/hoppscotch",
+          "stars": 81000,
+          "added": "2026-12-07"
+        },
+        {
+          "slug": "build-your-own-x",
+          "name": "Build Your Own X",
+          "home": "https://github.com/codecrafters-io/build-your-own-x",
+          "fresh": "https://github.com/codecrafters-io/build-your-own-x",
+          "search": "https://github.com/search?q={q}",
+          "desc": "Learn by building - your own Git, Redis, Docker, BitTorrent and more, step by step.",
+          "tags": [
+            "Learn to code",
+            "Projects",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "BY",
+          "sectionId": "repos",
+          "github": "codecrafters-io/build-your-own-x",
+          "stars": 568000,
+          "added": "2026-12-07"
+        },
+        {
+          "slug": "algorithms-python",
+          "name": "The Algorithms - Python",
+          "home": "https://github.com/TheAlgorithms/Python",
+          "fresh": "https://github.com/TheAlgorithms/Python",
+          "search": "https://github.com/search?q={q}",
+          "desc": "Every classic algorithm in Python, free to read and learn from.",
+          "tags": [
+            "Algorithms",
+            "Python",
+            "Learn"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "TA",
+          "sectionId": "repos",
+          "github": "TheAlgorithms/Python",
+          "stars": 227000,
+          "added": "2026-12-07"
+        }
+      ]
+    },
+    {
+      "id": "design",
+      "title": "Design",
+      "blurb": "Design anything - posters, logos, thumbnails and slides - with free tools that run in the browser.",
+      "sites": [
+        {
+          "slug": "figma",
+          "name": "Figma",
+          "home": "https://www.figma.com/",
+          "fresh": "https://www.figma.com/",
+          "search": "https://www.figma.com/",
+          "desc": "Design interfaces, logos and graphics together in the browser - free to start.",
+          "tags": [
+            "Design",
+            "UI",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "FI",
+          "sectionId": "design"
+        },
+        {
+          "slug": "canva",
+          "name": "Canva",
+          "home": "https://www.canva.com/",
+          "fresh": "https://www.canva.com/",
+          "search": "https://www.canva.com/",
+          "desc": "Posters, thumbnails and social posts from ready templates - free to start.",
+          "tags": [
+            "Design",
+            "Templates",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "CA",
+          "sectionId": "design"
+        },
+        {
+          "slug": "photopea",
+          "name": "Photopea",
+          "home": "https://www.photopea.com/",
+          "fresh": "https://www.photopea.com/",
+          "search": "https://www.photopea.com/",
+          "desc": "A free Photoshop in the browser - edit photos and PSD files, no install.",
+          "tags": [
+            "Photo editor",
+            "Free",
+            "PSD"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "PH",
+          "sectionId": "design"
+        },
+        {
+          "slug": "coolors",
+          "name": "Coolors",
+          "home": "https://coolors.co/",
+          "fresh": "https://coolors.co/",
+          "search": "https://coolors.co/",
+          "desc": "Generate colour palettes in one tap - the fastest way to pick colours that match.",
+          "tags": [
+            "Colours",
+            "Palettes",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "CO",
+          "sectionId": "design"
+        },
+        {
+          "slug": "pixlr",
+          "name": "Pixlr",
+          "home": "https://pixlr.com/",
+          "fresh": "https://pixlr.com/",
+          "search": "https://pixlr.com/",
+          "desc": "Free online photo editor - quick fixes, filters and background removal.",
+          "tags": [
+            "Photo editor",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "PI",
+          "sectionId": "design"
+        },
+        {
+          "slug": "google-fonts",
+          "name": "Google Fonts",
+          "home": "https://fonts.google.com/",
+          "fresh": "https://fonts.google.com/",
+          "search": "https://fonts.google.com/",
+          "desc": "1,000+ free fonts for websites and designs, ready to download.",
+          "tags": [
+            "Fonts",
+            "Free",
+            "Typography"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "GF",
+          "sectionId": "design"
+        },
+        {
+          "slug": "font-awesome",
+          "name": "Font Awesome",
+          "home": "https://fontawesome.com/",
+          "fresh": "https://fontawesome.com/",
+          "search": "https://fontawesome.com/",
+          "desc": "Free icons for websites and apps - thousands of clean, consistent glyphs.",
+          "tags": [
+            "Icons",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "FA",
+          "sectionId": "design"
+        },
+        {
+          "slug": "dribbble",
+          "name": "Dribbble",
+          "home": "https://dribbble.com/",
+          "fresh": "https://dribbble.com/",
+          "search": "https://dribbble.com/",
+          "desc": "See what the world's designers are making - inspiration for your next project.",
+          "tags": [
+            "Inspiration",
+            "Design",
+            "Showcase"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "DR",
+          "sectionId": "design"
+        }
+      ]
+    },
+    {
+      "id": "productivity",
+      "title": "Productivity",
+      "blurb": "Notes, tasks, meetings and writing - the apps that keep work and study organised.",
+      "sites": [
+        {
+          "slug": "notion",
+          "name": "Notion",
+          "home": "https://www.notion.com/",
+          "fresh": "https://www.notion.com/",
+          "search": "https://www.notion.com/",
+          "desc": "Notes, docs, tasks and wikis in one workspace - free for personal use.",
+          "tags": [
+            "Notes",
+            "Tasks",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "NO",
+          "sectionId": "productivity"
+        },
+        {
+          "slug": "trello",
+          "name": "Trello",
+          "home": "https://trello.com/",
+          "fresh": "https://trello.com/",
+          "search": "https://trello.com/",
+          "desc": "Boards and cards to organise any project - simple, visual, free to start.",
+          "tags": [
+            "Boards",
+            "Tasks",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "TR",
+          "sectionId": "productivity"
+        },
+        {
+          "slug": "todoist",
+          "name": "Todoist",
+          "home": "https://todoist.com/",
+          "fresh": "https://todoist.com/",
+          "search": "https://todoist.com/",
+          "desc": "To-do lists that actually stick - tasks, reminders and daily goals.",
+          "tags": [
+            "To-do",
+            "Tasks",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "TO",
+          "sectionId": "productivity"
+        },
+        {
+          "slug": "google-keep",
+          "name": "Google Keep",
+          "home": "https://keep.google.com/",
+          "fresh": "https://keep.google.com/",
+          "search": "https://keep.google.com/",
+          "desc": "Quick notes and lists from Google - free with your Google account.",
+          "tags": [
+            "Notes",
+            "Lists",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "GK",
+          "sectionId": "productivity"
+        },
+        {
+          "slug": "calendly",
+          "name": "Calendly",
+          "home": "https://calendly.com/",
+          "fresh": "https://calendly.com/",
+          "search": "https://calendly.com/",
+          "desc": "Let people book meetings with you - no more back-and-forth messages.",
+          "tags": [
+            "Scheduling",
+            "Meetings",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "CA",
+          "sectionId": "productivity"
+        },
+        {
+          "slug": "grammarly",
+          "name": "Grammarly",
+          "home": "https://www.grammarly.com/",
+          "fresh": "https://www.grammarly.com/",
+          "search": "https://www.grammarly.com/",
+          "desc": "Fix grammar and spelling as you write - free in the browser and on mobile.",
+          "tags": [
+            "Writing",
+            "Grammar",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "GR",
+          "sectionId": "productivity"
+        },
+        {
+          "slug": "slack",
+          "name": "Slack",
+          "home": "https://slack.com/",
+          "fresh": "https://slack.com/",
+          "search": "https://slack.com/",
+          "desc": "Team chat and channels - where most work conversations happen.",
+          "tags": [
+            "Team chat",
+            "Work",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "SL",
+          "sectionId": "productivity"
+        },
+        {
+          "slug": "asana",
+          "name": "Asana",
+          "home": "https://asana.com/",
+          "fresh": "https://asana.com/",
+          "search": "https://asana.com/",
+          "desc": "Plan projects and track work with your team - free for small teams.",
+          "tags": [
+            "Projects",
+            "Team",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "AS",
+          "sectionId": "productivity"
+        }
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Online Tools",
+      "blurb": "Small tools that solve a job in seconds - PDFs, images, QR codes and quick checks.",
+      "sites": [
+        {
+          "slug": "ilovepdf",
+          "name": "iLovePDF",
+          "home": "https://www.ilovepdf.com/",
+          "fresh": "https://www.ilovepdf.com/",
+          "search": "https://www.ilovepdf.com/",
+          "desc": "Merge, split, compress and convert PDFs - free, right in the browser.",
+          "tags": [
+            "PDF",
+            "Free",
+            "Convert"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "IL",
+          "sectionId": "tools"
+        },
+        {
+          "slug": "tinypng",
+          "name": "TinyPNG",
+          "home": "https://tinypng.com/",
+          "fresh": "https://tinypng.com/",
+          "search": "https://tinypng.com/",
+          "desc": "Shrink images without losing quality - free for quick compressions.",
+          "tags": [
+            "Images",
+            "Compress",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "TI",
+          "sectionId": "tools"
+        },
+        {
+          "slug": "temp-mail",
+          "name": "Temp Mail",
+          "home": "https://temp-mail.org/",
+          "fresh": "https://temp-mail.org/",
+          "search": "https://temp-mail.org/",
+          "desc": "A disposable email address for sign-ups - keep spam out of your real inbox.",
+          "tags": [
+            "Email",
+            "Temporary",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "TM",
+          "sectionId": "tools"
+        },
+        {
+          "slug": "downdetector",
+          "name": "Downdetector",
+          "home": "https://downdetector.com/",
+          "fresh": "https://downdetector.com/",
+          "search": "https://downdetector.com/",
+          "desc": "Check if a website or app is down right now - live outage reports.",
+          "tags": [
+            "Status",
+            "Outages",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "DO",
+          "sectionId": "tools"
+        },
+        {
+          "slug": "speedtest",
+          "name": "Speedtest",
+          "home": "https://www.speedtest.net/",
+          "fresh": "https://www.speedtest.net/",
+          "search": "https://www.speedtest.net/",
+          "desc": "Test your internet speed in seconds - download, upload and ping.",
+          "tags": [
+            "Internet",
+            "Speed",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "SP",
+          "sectionId": "tools"
+        },
+        {
+          "slug": "convertio",
+          "name": "Convertio",
+          "home": "https://convertio.co/",
+          "fresh": "https://convertio.co/",
+          "search": "https://convertio.co/",
+          "desc": "Convert files between formats - documents, images, audio and video.",
+          "tags": [
+            "Convert",
+            "Files",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "CO",
+          "sectionId": "tools"
+        },
+        {
+          "slug": "qr-code-generator",
+          "name": "QR Code Generator",
+          "home": "https://www.qr-code-generator.com/",
+          "fresh": "https://www.qr-code-generator.com/",
+          "search": "https://www.qr-code-generator.com/",
+          "desc": "Make QR codes for links, Wi-Fi and more - free, in seconds.",
+          "tags": [
+            "QR codes",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "QC",
+          "sectionId": "tools"
+        },
+        {
+          "slug": "wayback-machine",
+          "name": "Wayback Machine",
+          "home": "https://web.archive.org/",
+          "fresh": "https://web.archive.org/",
+          "search": "https://web.archive.org/",
+          "desc": "See old versions of any website - the internet's time machine.",
+          "tags": [
+            "Archive",
+            "History",
+            "Free"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "WM",
+          "sectionId": "tools"
         }
       ]
     },
@@ -3155,7 +4511,8 @@
           "Scribble Hub",
           "Webnovel",
           "Wuxiaworld",
-          "NovelUpdates"
+          "NovelUpdates",
+          "Inkitt"
         ]
       },
       {
@@ -3189,5 +4546,5 @@
       }
     ]
   },
-  "totalSites": 166
+  "totalSites": 237
 }

@@ -83,19 +83,14 @@ export function TrendingSection({ trending }: { trending: TrendingEntry[] }) {
     });
   }
 
-  /** Tapping anywhere on a card opens that site's trending page (same
-   *  as "Open trending"). The tap hits a REAL stretched overlay anchor
-   *  (see SiteCard) — no script-initiated navigation a mobile browser
-   *  can downgrade to the current tab. The star, Details and Open
-   *  buttons sit above the overlay (relative z-10) so they keep
-   *  their own jobs. */
+  /** VISIT-ONLY (7 Dec 2026): the card body opens NOTHING — the site's
+   *  trending page opens only from the "Open trending" button. The name
+   *  links to Details, the star bookmarks. The marquee still pauses on
+   *  touch so the button can be hit while the track is frozen. */
   const card = (entry: TrendingEntry, hidden: boolean) => (
     <article key={entry.site.slug + (hidden ? "-dup" : "")} aria-hidden={hidden || undefined}
-      aria-label={`Open ${entry.label}`}
-      className="relative w-[290px] flex-none cursor-pointer rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:w-[320px]">
-      <a href={entry.site.fresh || entry.site.home} target="_blank" rel="noopener noreferrer" aria-label={`Open ${entry.label}`}
-        onClick={() => recordClick(entry.site.slug)}
-        className="absolute inset-0 z-0" />
+      aria-label={entry.label}
+      className="relative w-[290px] flex-none rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 active:scale-[0.99] sm:w-[320px]">
       <div className="flex items-start gap-3">
         <SiteLogo name={entry.site.name} home={entry.site.home} />
         <div className="min-w-0 flex-1">
@@ -120,7 +115,7 @@ export function TrendingSection({ trending }: { trending: TrendingEntry[] }) {
           <h2 className="font-display flex items-center gap-2 text-2xl font-extrabold text-[var(--text)]">
             <span className="text-[var(--accent)]"><TrendIcon size={22} /></span>{t("trendingNow")}
           </h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">Each card opens that site&apos;s own trending page. Its dice rolls only among these trending sites.</p>
+          <p className="mt-1 text-sm text-[var(--muted)]">Tap Open trending on a card to visit that site&apos;s own trending page. Its dice rolls only among these trending sites.</p>
         </div>
         <button type="button" onClick={roll} disabled={rolling} aria-label="Roll in Trending now"
           className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 text-sm font-bold text-[var(--text)] hover:border-[var(--accent)] disabled:opacity-50">
@@ -129,11 +124,8 @@ export function TrendingSection({ trending }: { trending: TrendingEntry[] }) {
       </div>
 
       {pick && !rolling && (
-        <div aria-label={`Open ${pick.label}`}
-          className="dice-reveal relative mt-3 flex cursor-pointer items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-          <a href={pick.site.fresh || pick.site.home} target="_blank" rel="noopener noreferrer" aria-label={`Open ${pick.label}`}
-            onClick={() => recordClick(pick.site.slug)}
-            className="absolute inset-0 z-0" />
+        <div aria-label={pick.label}
+          className="dice-reveal relative mt-3 flex items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
           <SiteLogo name={pick.site.name} home={pick.site.home} />
           <span className="relative z-10 min-w-0 flex-1">
             <Link href={`/website/${pick.site.slug}`} onClick={(e) => e.stopPropagation()} className="block truncate font-bold text-[var(--text)] hover:text-[var(--accent)]">{pick.label}</Link>

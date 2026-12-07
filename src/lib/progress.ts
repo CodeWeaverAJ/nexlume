@@ -109,7 +109,7 @@ export const COLLECTIONS: CollectionDef[] = [
   { id: "games", title: "Games", blurb: "Every games site in the hub", slugs: sectionSlugs("games") },
   { id: "learn", title: "Learn", blurb: "Every learning site in the hub", slugs: sectionSlugs("learn") },
   {
-    id: "catalog", title: "Whole Catalog", blurb: "All 137 public sites in the hub",
+    id: "catalog", title: "Whole Catalog", blurb: "All 208 public sites in the hub",
     slugs: allSites.filter((s) => s.sectionId !== "adult").map((s) => s.slug),
   },
 ];

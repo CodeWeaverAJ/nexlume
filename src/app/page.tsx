@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { publicSections, featuredSites, recentlyAdded, sectionById, codingSites, trendingSites, USE_CASES } from "../lib/catalog";
+import { featuredSites, recentlyAdded, sectionById, trendingSites, USE_CASES, sectionGroups } from "../lib/catalog";
 import { SiteGrid, SiteCard } from "../components/SiteCard";
+import { GroupGrid } from "../components/GroupGrid";
 import { HeroSearch } from "../components/HeroSearch";
 import { TrendingSection } from "../components/TrendingSection";
 import { DailyDiscovery } from "../components/DailyDiscovery";
@@ -15,8 +16,7 @@ import { CursorGlow } from "../components/CursorGlow";
 import { HeroBeams } from "../components/HeroBeams";
 import { Magnetic } from "../components/Magnetic";
 import { T } from "../components/LangProvider";
-import { LockIcon, SparkleIcon, CompassIcon, DiceIcon, BookIcon, CodeIcon, NexMark, StarIcon, BotIcon, TrendIcon, ClockIcon, GridIcon, GradIcon, FilmIcon } from "../components/Icons";
-import { SectionIcon } from "../components/SectionIcon";
+import { SparkleIcon, CompassIcon, DiceIcon, BookIcon, CodeIcon, NexMark, StarIcon, BotIcon, TrendIcon, ClockIcon, GridIcon, GradIcon, FilmIcon } from "../components/Icons";
 
 const USE_CASE_ICONS: Record<string, React.ReactNode> = {
   sparkle: <SparkleIcon size={22} />, grad: <GradIcon size={22} />, code: <CodeIcon size={22} />,
@@ -33,10 +33,11 @@ function SectionHeading({ icon, children }: { icon: React.ReactNode; children: R
 }
 
 export default function Home() {
-  const sections = publicSections(false);
+  const groups = sectionGroups(false);
   const featured = featuredSites(false);
   const recent = recentlyAdded(false);
   const ai = sectionById.get("ai")?.sites.slice(0, 6) ?? [];
+  const repos = sectionById.get("repos")?.sites.slice(0, 6) ?? [];
   const trending = trendingSites(false).map((t) => ({
     ...t,
     sectionTitle: sectionById.get(t.site.sectionId)?.title ?? t.site.sectionId,
@@ -86,43 +87,13 @@ export default function Home() {
       {/* Daily Discovery */}
       <Reveal><DailyDiscovery /></Reveal>
 
-      {/* Explore Categories */}
+      {/* Explore Categories — parent groups, not 25 leaf sections: open a
+        * group to see its sections, then their sites. Adults Only stays
+        * last and links straight to its locked page. */}
       <Reveal><section id="categories" aria-label="Categories">
         <div className="mb-1"><SectionHeading icon={<GridIcon size={22} />}><T k="categories" /></SectionHeading></div>
-        <p className="mb-5 text-sm text-[var(--muted)]">Browse every section. Adults Only stays locked until you unlock it for this visit.</p>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {/* Learning first: AI Tools, then the Coding collection, then the
-            * rest in SECTION_ORDER — Adults Only stays last (hardcoded
-            * below). sections[0] is AI Tools after the sort. */}
-          {sections.slice(0, 1).map((s) => (
-            <Link key={s.id} href={`/category/${s.id}`} className="card card-hover group p-4">
-            <span className="mb-2 inline-flex text-[var(--accent)]"><SectionIcon id={s.id} size={20} /></span>
-              <span className="block font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">{s.title}</span>
-              <span className="mt-0.5 block text-xs text-[var(--muted)]">{`${s.sites.length} sites`}</span>
-              <span className="mt-1 block text-xs text-[var(--muted)] line-clamp-2">{s.blurb}</span>
-            </Link>
-          ))}
-          <Link href="/category/coding" className="card card-hover group p-4">
-            <span className="mb-2 inline-flex text-[var(--accent)]"><CodeIcon size={20} /></span>
-            <span className="block font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">Coding</span>
-            <span className="mt-0.5 block text-xs text-[var(--muted)]">{`${codingSites.length} sites`}</span>
-            <span className="mt-1 block text-xs text-[var(--muted)] line-clamp-2">A curated collection for developers — chat and code assistants, learning platforms, and dev tools.</span>
-          </Link>
-          {sections.slice(1).map((s) => (
-            <Link key={s.id} href={`/category/${s.id}`} className="card card-hover group p-4">
-            <span className="mb-2 inline-flex text-[var(--accent)]"><SectionIcon id={s.id} size={20} /></span>
-              <span className="block font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">{s.title}</span>
-              <span className="mt-0.5 block text-xs text-[var(--muted)]">{`${s.sites.length} sites`}</span>
-              <span className="mt-1 block text-xs text-[var(--muted)] line-clamp-2">{s.blurb}</span>
-            </Link>
-          ))}
-          <Link href="/category/adult" className="card card-hover group p-4">
-            <span className="mb-2 inline-flex text-red-400"><LockIcon size={20} /></span>
-            <span className="block font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">Adults Only</span>
-            <span className="mt-0.5 block text-xs text-[var(--muted)]">18+ · Locked</span>
-            <span className="mt-1 block text-xs text-[var(--muted)] line-clamp-2">Adult websites, hidden until you unlock them for this visit.</span>
-          </Link>
-        </div>
+        <p className="mb-5 text-sm text-[var(--muted)]">Browse by group — open a group to see its sections. Adults Only stays locked until you unlock it for this visit.</p>
+        <GroupGrid groups={groups} adultUnlocked={false} />
       </section></Reveal>
 
       {/* Featured Websites */}
@@ -141,6 +112,19 @@ export default function Home() {
           <Link href="/category/ai" className="btn-ghost shrink-0 px-3 py-1.5 text-sm">See all AI tools</Link>
         </div>
         <SiteGrid sites={ai} />
+      </section></Reveal>
+
+      {/* Free GitHub Repos — star counts are live from GitHub (stored
+        * fallback if the fetch fails), shown on each card. */}
+      <Reveal><section aria-label="Free GitHub Repos">
+        <div className="mb-5 flex items-end justify-between gap-4">
+          <div>
+            <SectionHeading icon={<CodeIcon size={22} />}>Free GitHub Repos</SectionHeading>
+            <p className="mt-1 text-sm text-[var(--muted)]">The most useful free and open-source repos — code, learn and build. Star counts are live from GitHub.</p>
+          </div>
+          <Link href="/category/repos" className="btn-ghost shrink-0 px-3 py-1.5 text-sm">See all repos</Link>
+        </div>
+        <SiteGrid sites={repos} />
       </section></Reveal>
 
       {/* Use cases */}

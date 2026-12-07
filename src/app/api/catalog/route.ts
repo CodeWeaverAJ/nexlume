@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { publicSections, visibleSites, searchSites, sectionById, codingSites, dailySite } from "../../../lib/catalog";
+import { publicSections, visibleSites, searchSites, sectionById, codingSites, dailySite, sectionGroups } from "../../../lib/catalog";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,6 +15,8 @@ export async function GET(req: NextRequest) {
   const pool = visibleSites(adultUnlocked);
 
   const sectionsMeta = publicSections(adultUnlocked).map((s) => ({ id: s.id, title: s.title, count: s.sites.length }));
+  // Parent groups for the header menu drill-down and group pages.
+  const groupsMeta = sectionGroups(adultUnlocked);
   // Coding is a curated collection, not a catalog section — expose it like one
   // so dice, search filters and menus can use it. It sits right after AI
   // Tools: learning first is the display order (SECTION_ORDER in lib/catalog).
@@ -34,7 +36,7 @@ export async function GET(req: NextRequest) {
   if (daily) {
     const d = dailySite(daily, adultUnlocked, freeOnly);
     const sectionTitle = sectionById.get(d.site.sectionId)?.title ?? d.site.sectionId;
-    return NextResponse.json({ site: d.site, sectionTitle, dayNumber: d.dayNumber, poolSize: d.poolSize, sections: sectionsMeta });
+    return NextResponse.json({ site: d.site, sectionTitle, dayNumber: d.dayNumber, poolSize: d.poolSize, sections: sectionsMeta, groups: groupsMeta });
   }
 
   let sites = pool;
@@ -63,9 +65,9 @@ export async function GET(req: NextRequest) {
   if (random) {
     let rpool = random === "all" ? pool : random === "coding" ? codingSites : pool.filter((s) => s.sectionId === random);
     if (freeOnly) rpool = rpool.filter((s) => s.free);
-    if (rpool.length === 0) return NextResponse.json({ sites: [], sections: sectionsMeta });
+    if (rpool.length === 0) return NextResponse.json({ sites: [], sections: sectionsMeta, groups: groupsMeta });
     const pick = rpool[Math.floor(Math.random() * rpool.length)];
-    return NextResponse.json({ sites: [pick], sections: sectionsMeta });
+    return NextResponse.json({ sites: [pick], sections: sectionsMeta, groups: groupsMeta });
   }
-  return NextResponse.json({ sites, sections: sectionsMeta });
+  return NextResponse.json({ sites, sections: sectionsMeta, groups: groupsMeta });
 }

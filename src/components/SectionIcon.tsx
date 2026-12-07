@@ -8,7 +8,7 @@ import {
   BotIcon, FilmIcon, MusicIcon, PlayIcon, BookIcon, PanelsIcon,
   GameIcon, GridIcon, NewsIcon, GradIcon, BagIcon, TrophyIcon,
   ClocheIcon, GlobeIcon, BriefcaseIcon, ImageIcon, DownloadIcon,
-  LockIcon, CodeIcon, CompassIcon,
+  LockIcon, CodeIcon, CompassIcon, SparkleIcon, WrenchIcon,
 } from "./Icons";
 
 const SECTION_ICONS: Record<string, (size: number) => React.ReactNode> = {
@@ -34,6 +34,17 @@ const SECTION_ICONS: Record<string, (size: number) => React.ReactNode> = {
   downloads: (s) => <DownloadIcon size={s} />,
   adult: (s) => <LockIcon size={s} />,
   coding: (s) => <CodeIcon size={s} />,
+  repos: (s) => <CodeIcon size={s} />,
+  design: (s) => <SparkleIcon size={s} />,
+  productivity: (s) => <BriefcaseIcon size={s} />,
+  tools: (s) => <WrenchIcon size={s} />,
+  // Parent groups (group icons are the values of SectionGroup.icon).
+  "learn-build": (s) => <GradIcon size={s} />,
+  reading: (s) => <BookIcon size={s} />,
+  comics: (s) => <PanelsIcon size={s} />,
+  "watch-listen": (s) => <FilmIcon size={s} />,
+  play: (s) => <GameIcon size={s} />,
+  everyday: (s) => <CompassIcon size={s} />,
 };
 
 export function SectionIcon({ id, size = 20 }: { id: string; size?: number }) {

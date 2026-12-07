@@ -24,7 +24,7 @@ const FAVICON =
 
 export const metadata: Metadata = {
   title: "NexLume — Explore Beyond Limits.",
-  description: "Your gateway to the digital universe. Find websites, tools and AI — all from one place. 166 hand-picked websites. Made by AJ.",
+  description: "Your gateway to the digital universe. Find websites, tools and AI — all from one place. 237 hand-picked websites. Made by AJ.",
   icons: { icon: FAVICON },
 };
 

@@ -7,15 +7,16 @@ import { currentSession, currentDisplayName, signOut, type Session } from "../li
 import { CompassIcon, GridIcon, SparkleIcon, TrendIcon, BookmarkIcon, UserIcon, SunIcon, MoonIcon, HomeIcon, DiceIcon, MenuIcon, XIcon, ChevronRightIcon, BookIcon, NexMark, ChatIcon, GlobeIcon } from "./Icons";
 import { SectionIcon } from "./SectionIcon";
 
-type SectionMeta = { id: string; title: string; count: number };
+type GroupMeta = { id: string; title: string; blurb: string; icon: string; children: { id: string; title: string; blurb: string; count: number; locked?: boolean }[] };
 
 export function Header() {
   const { t, lang, setLangCode, theme, toggleTheme } = useLang();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [menuLevel, setMenuLevel] = useState<"root" | "categories">("root");
+  const [menuLevel, setMenuLevel] = useState<"root" | "categories" | "group">("root");
+  const [activeGroup, setActiveGroup] = useState<GroupMeta | null>(null);
   const [langOpen, setLangOpen] = useState(false);
-  const [sections, setSections] = useState<SectionMeta[]>([]);
+  const [groups, setGroups] = useState<GroupMeta[]>([]);
   // Signed-in state lives in state, not in a render-time read: the
   // server renders signed-out, so reading the session during the first
   // render made the two disagree ("Sign in" vs the avatar ring), which
@@ -27,20 +28,20 @@ export function Header() {
   useEffect(() => { setSession(currentSession()); }, [pathname]);
 
   // Close the menu on every navigation.
-  useEffect(() => { setMenuOpen(false); setMenuLevel("root"); setLangOpen(false); }, [pathname]);
+  useEffect(() => { setMenuOpen(false); setMenuLevel("root"); setActiveGroup(null); setLangOpen(false); }, [pathname]);
   // Tell the floating NYRA button to hide while the phone menu is open
   // (canonical: the launcher is not shown while the menu is open).
   useEffect(() => {
     window.dispatchEvent(new CustomEvent("nexlume:menu", { detail: { open: menuOpen } }));
   }, [menuOpen]);
-  // Load the section list once, the first time the menu opens.
+  // Load the group list once, the first time the menu opens.
   useEffect(() => {
-    if (!menuOpen || sections.length > 0) return;
+    if (!menuOpen || groups.length > 0) return;
     fetch("/api/catalog")
       .then((r) => r.json())
-      .then((d) => setSections(d.sections ?? []))
+      .then((d) => { setGroups(d.groups ?? []); })
       .catch(() => {});
-  }, [menuOpen, sections.length]);
+  }, [menuOpen, groups.length]);
 
   // Canonical desktop nav: bold, dim, active = white + accent underline.
   const link = (href: string, label: string, icon: ReactNode) => (
@@ -193,13 +194,35 @@ export function Header() {
                 <p className="mt-2 text-xs text-[var(--faint)]">Made by AJ · NexLume</p>
               </div>
             </>
-          ) : (
+          ) : menuLevel === "categories" ? (
             <div className="flex flex-col gap-0.5">
               <button type="button" onClick={() => setMenuLevel("root")} className="mb-1 flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--surface2)]">
                 ← {t("categories")}
               </button>
-              {sections.length === 0 && <p className="px-3 py-2 text-sm text-[var(--muted)]">Loading…</p>}
-              {sections.map((s) => menuItem(`/category/${s.id}`, s.title, <SectionIcon id={s.id} size={18} />, `${s.count} sites`))}
+              {groups.length === 0 && <p className="px-3 py-2 text-sm text-[var(--muted)]">Loading…</p>}
+              {groups.map((g) => {
+                const total = g.children.reduce((n, c) => n + c.count, 0);
+                if (g.id === "adult") {
+                  return menuItem("/category/adult", g.title, <SectionIcon id={g.icon} size={18} />, `${total} sites · 18+`);
+                }
+                return (
+                  <button key={g.id} type="button" onClick={() => { setActiveGroup(g); setMenuLevel("group"); }}
+                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[var(--text)] hover:bg-[var(--surface2)]">
+                    <span className="text-[var(--accent)]"><SectionIcon id={g.icon} size={18} /></span>
+                    <span className="min-w-0 flex-1 font-semibold">{g.title}</span>
+                    <span className="shrink-0 text-xs text-[var(--muted)]">{total} sites</span>
+                    <ChevronRightIcon size={16} className="text-[var(--muted)]" />
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="flex flex-col gap-0.5">
+              <button type="button" onClick={() => setMenuLevel("categories")} className="mb-1 flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--surface2)]">
+                ← {activeGroup?.title ?? t("categories")}
+              </button>
+              {activeGroup && menuItem(`/group/${activeGroup.id}`, `All in ${activeGroup.title}`, <SectionIcon id={activeGroup.icon} size={18} />, `${activeGroup.children.reduce((n, c) => n + c.count, 0)} sites`)}
+              {activeGroup?.children.map((c) => menuItem(`/category/${c.id}`, c.title, <SectionIcon id={c.id} size={18} />, `${c.count} sites`))}
             </div>
           )}
         </div>
