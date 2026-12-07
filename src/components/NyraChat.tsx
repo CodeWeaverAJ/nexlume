@@ -312,9 +312,10 @@ export function NyraChat({ compact = false, full = false, onClose }: { compact?:
         * circle (the bare grey "←" was easy to miss), a smaller 32px
         * orb, just "Freya" — no subtitle row any more (AJ: remove
         * "Your intelligent companion." everywhere here). "New chat"
-        * is ALWAYS rendered on the full page: when there are no
-        * messages it is invisible but keeps its space, so the lock
-        * pill never jumps position between states. The lock pill is
+        * is ALWAYS rendered and visible on the full page: tapping it
+        * with no messages is a harmless no-op, and because it always
+        * occupies its space the lock pill never jumps position
+        * between states. The lock pill is
         * a calm muted pill now — the red outline read as an error.
         * Unlocking is NOT a single tap: it opens the
         * age-confirmation step (date of birth + explicit 18+
@@ -336,8 +337,7 @@ export function NyraChat({ compact = false, full = false, onClose }: { compact?:
             <button
               type="button"
               onClick={() => { if (messages.length > 0) { setMessages([]); setPlayingKey(null); } }}
-              disabled={messages.length === 0}
-              className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[var(--border)] px-2.5 py-1 text-[11px] font-semibold text-[var(--muted)] hover:text-[var(--text)] ${messages.length === 0 ? "invisible" : ""}`}
+              className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[var(--border)] px-2.5 py-1 text-[11px] font-semibold text-[var(--muted)] hover:text-[var(--text)]"
               title="Start a new chat"
             >
               New chat
