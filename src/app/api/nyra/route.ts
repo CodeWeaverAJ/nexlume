@@ -437,6 +437,247 @@ export function videoCapabilityAsk(message: string): boolean {
 }
 const CAPABILITY_REPLY = "Yes, I can — I can play any video right here inside our chat, from any source: YouTube, Vimeo, Dailymotion, a direct video link, wherever the video lives. So tell me — what video do you want? Name it, and I'll play it for you right here. Or if you'd like, ask me for a suggestion and I'll pick one.";
 
+// --- Hindi / Hinglish language intent ---
+// AJ's phone test (7 Dec 2026): "Hindi aati hai ha tujhr" and
+// "Hindi ma bol" both fell through to the catalog search and came back
+// with random site picks (ChatGPT/Wallhaven/... then Bilibili Manhua/...),
+// because nothing recognised "hindi" as a language question. A language
+// question is NOT a search. These intents run BEFORE the catalog/video
+// search and return words only, in the user's own language/script:
+// Roman Hinglish in -> Hinglish out, Devanagari in -> Devanagari out.
+// "Speak in Hindi" is a commitment to keep talking Hindi until the user
+// switches back — that persistence is hindiMode() below, which looks at
+// the recent history as well as this message.
+const DEVANAGARI_RE = /[\u0900-\u097F]/;
+const HINDI_SPEAK_RE = /\b(bol|bolo|bolna|bolo na|baat karo|baat kar|baat|bolke|bolo please|speak|talk|say|sakti|sakta|sakte)\b/;
+const HINDI_KNOWS_RE = /\b(aati|aata|aata hai|aati hai|jaante|jaanta|jaanti|samajh|seekh|sikh|pata|sakti|sakta|sakte)\b|do you know|can you (speak|talk)|tumhe.*aati|tujhe.*aati/;
+// Words that carry no request of their own in a language question —
+// stripped out before deciding whether anything substantive is left.
+const HINDI_FILLER = new Set([
+  "hindi", "hind", "aati", "aata", "hai", "ha", "h", "bol", "bolo", "bolna",
+  "me", "mein", "main", "ma", "men", "mai", "m", "mein", "men", "me", "tujhe",
+  "tumhe", "tujhr", "tum", "tu", "tujh", "mujhe", "kya", "do", "you", "know",
+  "can", "could", "please", "ooy", "oye", "hey", "hi", "hello", "aapko",
+  "aap", "ko", "ki", "se", "the", "a", "an", "in", "speak", "talk", "say",
+  "baat", "karo", "kar", "bolo", "na", "to", "bhi", "hi", "aur", "kya",
+  "hindi", "hind", "chahiye", "batao", "bata", "sunao", "sunao", "bolo",
+  "sakti", "sakta", "sakte", "ho", "hun", "hain", "hai", "rahi", "rahe",
+]);
+/** True when the message is essentially "do you know Hindi?" or
+ *  "speak in Hindi" — and nothing else. A message that ALSO asks for a
+ *  site/video/song/news in Hindi (e.g. "hindi me ek gana sunao") is NOT
+ *  language-only: it falls through to the normal search, in Hindi mode. */
+export function hindiLanguageIntent(message: string): boolean {
+  const lower = message.toLowerCase();
+  const hasHindi = /\bhindi\b/.test(lower) || /हिंदी|हिन्दी/.test(message);
+  if (!hasHindi) return false;
+  // A substantive request topic means "in Hindi", not "about Hindi".
+  if (/\b(site|website|tool|tools|video|videos|song|songs|gana|gaana|gaane|movie|movies|film|news|khabar|khabren|manga|manhwa|manhua|book|books|kitaab|game|games|khel|song|music|geet)\b/.test(lower)) return false;
+  if (/\b(find|search|dikhao|dikhado|dhoond|dhoondho|play|chalao|bajao|suggest|recommend|batao.*(site|video|song|gana|movie|news))\b/.test(lower)) return false;
+  if (!HINDI_SPEAK_RE.test(lower) && !HINDI_KNOWS_RE.test(lower) && !/हिंदी|हिन्दी/.test(message) && !/^(hindi|हिंदी|हिन्दी)[?.!]*$/.test(lower.trim())) return false;
+  // After stripping language filler, nothing substantive may remain.
+  const rest = lower
+    .replace(/[^\p{L}\p{N} ]/gu, " ")
+    .split(/\s+/)
+    .filter((t) => t && !HINDI_FILLER.has(t) && !/^हिंदी$|^हिन्दी$/.test(t));
+  return rest.length === 0;
+}
+/** Is this conversation in Hindi right now? True for a Hindi message,
+ *  for a recent "speak in Hindi" request, or for Devanagari text —
+ *  until the user writes a plain English message with no Hindi in it. */
+export function hindiMode(message: string, history: { role: string; text: string }[]): boolean {
+  if (DEVANAGARI_RE.test(message)) return true;
+  if (hindiLanguageIntent(message)) return true;
+  if (/\bhindi\b/.test(message.toLowerCase())) return true;
+  const recent = history.filter((h) => h.role === "user").slice(-3).map((h) => h.text);
+  if (recent.some((t) => hindiLanguageIntent(t) && HINDI_SPEAK_RE.test(t.toLowerCase()))) {
+    // Still Hindi until the user switches back with a plain English
+    // message that carries a real request and no Hindi words.
+    const lower = message.toLowerCase();
+    if (!/\bhindi\b/.test(lower) && !DEVANAGARI_RE.test(message) && !/\b(mujhe|tujhe|batao|chahiye|kya|kaise|kahan|kab|kyun)\b/.test(lower)) return false;
+    return true;
+  }
+  return false;
+}
+const HINDI_KNOWS_HINGLISH = [
+  "Haan, mujhe Hindi aati hai. Batao, kya chahiye?",
+  "Haan, Hindi aati hai mujhe — bolo, kya karna hai?",
+  "Haan, bilkul aati hai. Batao, kya chahiye tumhe?",
+] as const;
+const HINDI_KNOWS_DEVANAGARI = [
+  "हाँ, मुझे हिंदी आती है। बताओ, क्या चाहिए?",
+  "हाँ, हिंदी आती है मुझे — बोलो, क्या करना है?",
+  "हाँ, बिल्कुल आती है। बताओ, तुम्हें क्या चाहिए?",
+] as const;
+const HINDI_SPEAK_HINGLISH = [
+  "Theek hai, ab se Hindi mein hi baat karte hain. Batao, kya chahiye?",
+  "Chalo, Hindi mein hi baat karte hain. Bolo, kya karna hai?",
+  "Theek hai — ab se Hindi. Batao, kya chahiye?",
+] as const;
+const HINDI_SPEAK_DEVANAGARI = [
+  "ठीक है, अब से हिंदी में ही बात करते हैं। बताओ, क्या चाहिए?",
+  "चलो, हिंदी में ही बात करते हैं। बोलो, क्या करना है?",
+  "ठीक है — अब से हिंदी। बताओ, क्या चाहिए?",
+] as const;
+const HINDI_KNOWS_GUARDED_HINGLISH = "Haan, Hindi aati hai. Ab seedha batao, kya chahiye?";
+const HINDI_KNOWS_GUARDED_DEVANAGARI = "हाँ, हिंदी आती है। अब सीधे बताओ, क्या चाहिए?";
+const HINDI_SPEAK_GUARDED_HINGLISH = "Theek hai, Hindi mein baat karte hain. Batao, kya chahiye?";
+const HINDI_SPEAK_GUARDED_DEVANAGARI = "ठीक है, हिंदी में बात करते हैं। बताओ, क्या चाहिए?";
+function hindiReply(message: string, band: MoodBand, seed: number): string {
+  const dev = DEVANAGARI_RE.test(message);
+  const speak = HINDI_SPEAK_RE.test(message.toLowerCase());
+  if (band === "guarded" || band === "wary") {
+    if (speak) return dev ? HINDI_SPEAK_GUARDED_DEVANAGARI : HINDI_SPEAK_GUARDED_HINGLISH;
+    return dev ? HINDI_KNOWS_GUARDED_DEVANAGARI : HINDI_KNOWS_GUARDED_HINGLISH;
+  }
+  if (speak) return dev ? HINDI_SPEAK_DEVANAGARI[seed % HINDI_SPEAK_DEVANAGARI.length] : HINDI_SPEAK_HINGLISH[seed % HINDI_SPEAK_HINGLISH.length];
+  return dev ? HINDI_KNOWS_DEVANAGARI[seed % HINDI_KNOWS_DEVANAGARI.length] : HINDI_KNOWS_HINGLISH[seed % HINDI_KNOWS_HINGLISH.length];
+}
+/** Hinglish words for a request topic, so "hindi me ek gana sunao"
+ *  still searches as "song" instead of matching "hindi" in the catalog. */
+function translateHindiRequest(message: string): string {
+  return message
+    .replace(/\bhindi\b/gi, " ")
+    .replace(/\b(gaana|gana|gaane|geet)\b/gi, " song ")
+    .replace(/\b(film|filmein)\b/gi, " movie ")
+    .replace(/\b(khabar|khabren|samachar)\b/gi, " news ")
+    .replace(/\b(kitaab|kitabein)\b/gi, " book ")
+    .replace(/\b(khel)\b/gi, " game ")
+    .replace(/\b(mujhe|tujhe|batao|chahiye|dikhao|dikhado|sunao|bajao|chalao|karo|karna|hai|aati|aata|me|mein|main|ma|kya|ek|accha|achha|best|top)\b/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// --- Any-language matching + intent detection (AJ, 7 Dec 2026) ---
+// It is not Hindi-only: Freya must reply in the user's language —
+// English in English, Hinglish in Hinglish, Devanagari in Devanagari,
+// Spanish in Spanish, and so on — and she must answer the INTENT
+// (question, request, joke, insult, greeting), not treat every message
+// as a site search. General talk must never fall through to random
+// site picks; only a real site/video/song/news request gets picks.
+export type LangCode = "en" | "hinglish" | "hi" | "es" | "fr" | "de" | "pt" | "it" | "ur";
+const LANG_WORDS: Record<Exclude<LangCode, "en" | "hinglish" | "hi">, string[]> = {
+  es: ["hola", "gracias", "por favor", "qué", "que", "como", "cómo", "donde", "dónde", "cuando", "puedes", "hablar", "español", "espanol", "necesito", "quiero", "buenos", "buenas", "amigo"],
+  fr: ["bonjour", "merci", "s'il vous plaît", "français", "francais", "comment", "pouvez", "parler", "besoin", "veux", "salut"],
+  de: ["hallo", "danke", "bitte", "deutsch", "sprechen", "kannst", "wie", "geht", "brauch"],
+  pt: ["olá", "ola", "obrigado", "obrigada", "português", "portugues", "falar", "pode", "preciso", "quero"],
+  it: ["ciao", "grazie", "italiano", "parlare", "puoi", "come", "voglio", "buongiorno"],
+  ur: ["salam", "shukriya", "urdu", "aap", "mujhe", "kya", "bolo"],
+};
+const HINGLISH_MARKERS = /\b(mujhe|tujhe|tumhe|batao|chahiye|kya|kaise|kahan|kab|kyun|tum|tu|meri|mera|apna|accha|achha|theek|haan|nahi|nahin|bolo|bol|aati|aata|hai|ho|kar|karo|sunao|dikhao|samajh|pata|zaroor|kitni|kitna|achhi|achha|rahi|rahe|sakti|sakta)\b/;
+const LANG_NAME_TO_CODE: Record<string, LangCode> = {
+  hindi: "hinglish", hinglish: "hinglish", english: "en", spanish: "es", french: "fr", german: "de",
+  portuguese: "pt", italian: "it", urdu: "ur", punjabi: "hinglish", bengali: "hinglish",
+  tamil: "hinglish", telugu: "hinglish", marathi: "hinglish", gujarati: "hinglish",
+};
+const LANG_DISPLAY: Record<LangCode, string> = {
+  en: "English", hinglish: "Hinglish (Roman Hindi)", hi: "Hindi (Devanagari)",
+  es: "Spanish", fr: "French", de: "German", pt: "Portuguese", it: "Italian", ur: "Urdu",
+};
+/** Language the user names in a "can you talk in X?" / "speak in X"
+ *  request, or null. */
+export function languageSwitchTarget(message: string): LangCode | null {
+  const m = message.toLowerCase().match(/(?:talk|speak|chat|reply|answer|bol|bolo|baat)\b[^?.!]{0,20}?\b(?:in|mein|me|main|en|auf)?\s*(spanish|french|german|portuguese|italian|hindi|hinglish|english|urdu|punjabi|bengali|tamil|telugu|marathi|gujarati)\b/);
+  if (m) return LANG_NAME_TO_CODE[m[1]] ?? null;
+  const m2 = message.toLowerCase().match(/\b(?:in|mein|me)\s+(spanish|french|german|portuguese|italian|hindi|hinglish|english|urdu)\b/);
+  if (m2) return LANG_NAME_TO_CODE[m2[1]] ?? null;
+  return null;
+}
+/** Detect the language/script of this message: Devanagari, Hinglish,
+ *  Spanish/French/German/Portuguese/Italian/Urdu by marker words, else
+ *  English. A language-switch request returns its TARGET language. */
+export function detectLanguage(message: string, history: { role: string; text: string }[] = []): LangCode {
+  const target = languageSwitchTarget(message);
+  if (target) return target;
+  if (DEVANAGARI_RE.test(message)) return "hi";
+  const lower = message.toLowerCase();
+  if (/\bhindi\b/.test(lower) || HINGLISH_MARKERS.test(lower)) return "hinglish";
+  for (const [code, words] of Object.entries(LANG_WORDS)) {
+    if (words.some((w) => lower.includes(w))) return code as LangCode;
+  }
+  // Ambiguous short message ("hi", "thanks") — stay in the language the
+  // user last asked for, if any.
+  const recent = history.filter((h) => h.role === "user").slice(-3).map((h) => h.text);
+  for (let i = recent.length - 1; i >= 0; i--) {
+    const t = languageSwitchTarget(recent[i]);
+    if (t) return t;
+    if (DEVANAGARI_RE.test(recent[i])) return "hi";
+    if (/\bhindi\b/.test(recent[i].toLowerCase()) || HINGLISH_MARKERS.test(recent[i].toLowerCase())) return "hinglish";
+  }
+  return "en";
+}
+const LANG_SWITCH_REPLY: Record<LangCode, string> = {
+  en: "Yes, of course — I can talk in English. What do you need?",
+  hinglish: "Haan, bilkul — main Hinglish mein baat kar sakti hoon. Batao, kya chahiye?",
+  hi: "हाँ, बिल्कुल — मैं हिंदी में बात कर सकती हूँ। बताओ, क्या चाहिए?",
+  es: "¡Sí, claro! Puedo hablar en español. ¿Qué necesitas?",
+  fr: "Oui, bien sûr ! Je peux parler en français. De quoi as-tu besoin ?",
+  de: "Ja, klar! Ich kann auf Deutsch sprechen. Was brauchst du?",
+  pt: "Sim, claro! Posso falar em português. O que você precisa?",
+  it: "Sì, certo! Posso parlare in italiano. Di cosa hai bisogno?",
+  ur: "جی ہاں، میں اردو میں بات کر سکتی ہوں۔ آپ کو کیا چاہیے؟",
+};
+const LANG_KNOWS_REPLY: Record<LangCode, string> = {
+  en: "Yes, I can speak English — that's my main language. What do you need?",
+  hinglish: "Haan, mujhe Hindi aati hai. Batao, kya chahiye?",
+  hi: "हाँ, मुझे हिंदी आती है। बताओ, क्या चाहिए?",
+  es: "Sí, hablo español. ¿Qué necesitas?",
+  fr: "Oui, je parle français. De quoi as-tu besoin ?",
+  de: "Ja, ich spreche Deutsch. Was brauchst du?",
+  pt: "Sim, eu falo português. O que você precisa?",
+  it: "Sì, parlo italiano. Di cosa hai bisogno?",
+  ur: "جی ہاں، میں اردو بول سکتی ہوں۔ آپ کو کیا چاہیے؟",
+};
+/** True when the message asks whether Freya knows / can speak a language
+ *  ("do you know Hindi?", "tum hindi mein baat kar sakti ho?",
+ *  "can you talk in Spanish?"). Answered in that language, words only. */
+export function languageQuestionIntent(message: string): LangCode | null {
+  const lower = message.toLowerCase();
+  const target = languageSwitchTarget(message);
+  if (target && /\b(can you|could you|do you|tum|tujhe|kya|sakti|sakta|able|know|jaante|aati|aata)\b/.test(lower)) return target;
+  if (/\b(do you know|can you speak|can you talk|do you speak)\b/.test(lower) && /\b(hindi|spanish|french|german|english|urdu)\b/.test(lower)) {
+    return languageSwitchTarget(message) ?? "en";
+  }
+  if (/हिंदी|हिन्दी/.test(message) && /(आती|जानते|बोल|सकती|सकते)/.test(message)) return "hi";
+  return null;
+}
+/** True only for a real site/video/song/news request. General talk —
+ *  questions, jokes, greetings, feelings, language chat — is NOT a
+ *  request and must never get catalog picks. */
+export function hasSearchIntent(message: string): boolean {
+  const lower = message.toLowerCase();
+  if (/https?:\/\//.test(lower)) return true;
+  if (/\b(video|videos|song|songs|music|movie|movies|film|films|news|manga|manhwa|manhua|anime|novel|novels|book|books|game|games|cricket|football|recipe|recipes|travel|flight|hotel|job|jobs|image|images|wallpaper|wallpapers|photo|photos|ai|chatbot|shopping|sport|sports)\b/.test(lower)) return true;
+  if (/\b(site|website|sites|websites|tool|tools|app|apps|platform|channel)\b/.test(lower)) return true;
+  if (/\b(find|search|show|get|give|suggest|recommend|play|watch|listen|stream|open|download|buy|read)\b/.test(lower)) {
+    const rest = lower.replace(/\b(find|search|show|get|give|suggest|recommend|play|watch|listen|stream|open|download|buy|read|me|my|i|a|an|the|please|for|to|of|some|any|can|you|could|freya|nyra|hey|hi|hello)\b/g, " ").trim();
+    if (rest.length > 0) return true;
+  }
+  return false;
+}
+const GENERAL_FALLBACK: Record<LangCode, string> = {
+  en: "Got it — what would you like me to find for you? A site, a video, a song, or the news?",
+  hinglish: "Samajh gayi. Batao, kya chahiye — koi site, video, gana, ya news?",
+  hi: "समझ गई। बताओ, क्या चाहिए — कोई साइट, वीडियो, गाना, या खबर?",
+  es: "Entendido. ¿Qué quieres que busque — un sitio, un video, una canción o las noticias?",
+  fr: "Compris. Que veux-tu que je trouve — un site, une vidéo, une chanson ou les actualités ?",
+  de: "Verstanden. Was soll ich für dich finden — eine Website, ein Video, ein Lied oder die Nachrichten?",
+  pt: "Entendi. O que você quer que eu encontre — um site, um vídeo, uma música ou as notícias?",
+  it: "Capito. Cosa vuoi che trovi — un sito, un video, una canzone o le notizie?",
+  ur: "سمجھ گئی۔ بتائیں، کیا چاہیے — کوئی سائٹ، ویڈیو، گانا، یا خبریں؟",
+};
+const PICKS_REPLY: Record<LangCode, (names: string) => string> = {
+  en: (n) => `Here are my top picks for that: ${n}. Tap one to open it.`,
+  hinglish: (n) => `Ye lo, mere top picks: ${n}. Kholne ke liye ek par tap karo.`,
+  hi: (n) => `ये लो, मेरे टॉप पिक्स: ${n}। खोलने के लिए एक पर टैप करो।`,
+  es: (n) => `Aquí tienes mis mejores opciones: ${n}. Toca una para abrirla.`,
+  fr: (n) => `Voici mes meilleurs choix : ${n}. Touchez-en un pour l'ouvrir.`,
+  de: (n) => `Hier sind meine besten Tipps: ${n}. Tippe auf einen, um ihn zu öffnen.`,
+  pt: (n) => `Aqui estão minhas melhores opções: ${n}. Toque em uma para abrir.`,
+  it: (n) => `Ecco le mie migliori scelte: ${n}. Tocca una per aprirla.`,
+  ur: (n) => `یہ لو، میرے بہترین انتخاب: ${n}۔ کھولنے کے لیے ایک پر ٹیپ کریں۔`,
+};
+
 // --- "hey whats app" — a whole-message greeting, never a WhatsApp request ---
 const GREETING_RE = /^(hey|hi|hello|yo|hola|namaste|salam)?\s*(what'?s up|whats app|wassup|what up|sup)\s*(nyra|freya|there)?[!.?]*$/i;
 const WHATSAPP_GREETINGS = [
@@ -551,6 +792,13 @@ function conversationReply(opts: {
     return { reply: "No worries at all — apology accepted. What can I do for you?" };
   }
 
+  // --- Hindi language question: words only, in the user's language,
+  //  never site picks. (POST also checks this before conversationReply;
+  //  this branch covers any other caller of conversationReply.)
+  if (hindiLanguageIntent(message)) {
+    return { reply: hindiReply(message, band, seed) };
+  }
+
   // --- Memory: "what's my name?" / "what's my favourite X?" ---
   if (/what'?s my name|who am i|do you know my name|remember my name/.test(lower)) {
     if (facts.name) return { reply: `Of course — you're ${facts.name}. I'd never forget you.` };
@@ -599,6 +847,13 @@ function conversationReply(opts: {
     || /^(good (morning|afternoon|evening))(\s+(freya|nyra))?[!.?]*$/.test(lower)
     || fuzzyGreet;
   if (plainGreet) {
+    // Non-English greeting first: "Hola" alone must answer in Spanish,
+    // not fall through to the English greeting below.
+    if (/^(hola|buenas)/.test(lower)) return { reply: "¡Hola! ¿Qué necesitas? ¿Buscamos un sitio, un video o una canción?" };
+    if (/^(bonjour|salut)/.test(lower)) return { reply: "Bonjour ! Que puis-je trouver pour toi — un site, une vidéo, une chanson ?" };
+    if (/^hallo/.test(lower)) return { reply: "Hallo! Was soll ich für dich finden — eine Website, ein Video oder ein Lied?" };
+    if (/^(ciao|buongiorno)/.test(lower)) return { reply: "Ciao! Cosa posso trovare per te — un sito, un video o una canzone?" };
+    if (/^(olá|ola)/.test(lower)) return { reply: "Olá! O que você quer que eu encontre — um site, um vídeo ou uma música?" };
     if (cold) return { reply: "Hi. What do you want?" };
     if (lower.startsWith("good morning")) return { reply: pick([
       `Good morning${name}! Hope today treats you well. What shall we start with?`,
@@ -610,6 +865,24 @@ function conversationReply(opts: {
       `Hi${name}! I was just waiting for you — ask me for a website, a song, or today's news.`,
       warm ? `Well, look who it is${name}! Missed you. What shall we get into?` : `Hey${name}! Good to see you again. What do you need?`,
     ], seed) };
+  }
+
+  // --- "How are you?" in other languages, and non-English greetings ---
+  // ("Hola, ¿cómo estás?" must be a how-are-you reply in Spanish, not
+  // the generic fallback — the English-only checks above miss it.)
+  if (/cómo estás|como estas|comment (ça|ca) va|wie geht es dir|come stai|como (você|voce) está|como estas/.test(lower)) {
+    if (/cómo estás|como estas/.test(lower)) return { reply: "¡Muy bien, gracias! ¿Y tú, cómo estás? ¿Qué necesitas?" };
+    if (/comment (ça|ca) va/.test(lower)) return { reply: "Très bien, merci ! Et toi, comment ça va ?" };
+    if (/wie geht es dir/.test(lower)) return { reply: "Mir geht es gut, danke! Und dir?" };
+    if (/come stai/.test(lower)) return { reply: "Bene, grazie! E tu, come stai?" };
+    return { reply: "Tudo bem, obrigada! E você, como está?" };
+  }
+  if (/^(hola|bonjour|hallo|ciao|olá|ola|salut|buongiorno|buenas)[!.?, ]/.test(lower) || /^(hola|bonjour|hallo|ciao|olá|ola|salut)$/.test(lower.trim())) {
+    if (lower.startsWith("hola") || lower.startsWith("buenas")) return { reply: "¡Hola! ¿Qué necesitas? ¿Buscamos un sitio, un video o una canción?" };
+    if (lower.startsWith("bonjour") || lower.startsWith("salut")) return { reply: "Bonjour ! Que puis-je trouver pour toi — un site, une vidéo, une chanson ?" };
+    if (lower.startsWith("hallo")) return { reply: "Hallo! Was soll ich für dich finden — eine Website, ein Video oder ein Lied?" };
+    if (lower.startsWith("ciao") || lower.startsWith("buongiorno")) return { reply: "Ciao! Cosa posso trovare per te — un sito, un video o una canzone?" };
+    return { reply: "Olá! O que você quer que eu encontre — um site, um vídeo ou uma música?" };
   }
 
   // --- "How are you?" ---
@@ -679,9 +952,18 @@ function conversationReply(opts: {
     if (band === "wary") return { reply: "Thanks. What do you need?" };
     return { reply: "Aw, you're sweet. I like you too — now, what shall we find today?" };
   }
+  // --- Compliments, English + Hinglish ("tum kitni achhi ho?") ---
+  if (/(you are|you'?re|tum)\s+(so\s+)?(nice|sweet|great|awesome|amazing|best|achhi|achha|acche|achhe|badiya|pyaari|pyaara)\b/.test(lower) || /kitni achhi|kitna achha|kitne achhe/.test(lower)) {
+    if (cold) return { reply: "Okay." };
+    if (/achhi|achha|acche|achhe|badiya|pyaari|pyaara|kitni|kitna/.test(lower)) return { reply: "Arre, shukriya! Tum bhi kam nahi ho. Batao, kya chahiye?" };
+    return { reply: "Aw, thank you! You're sweet too — now, what shall we find today?" };
+  }
 
-  // --- Jokes ---
-  if (has("tell me a joke", "make me laugh", "a joke", "something funny")) {
+  // --- Jokes (English + Hinglish: "ek joke sunao", "mujhe hasao") ---
+  if (has("tell me a joke", "make me laugh", "a joke", "something funny") || /joke sunao|mujhe hasao|hasao|ek joke|chutkula/.test(lower)) {
+    if (/joke sunao|mujhe hasao|hasao|ek joke|chutkula/.test(lower)) {
+      return { reply: "Programmer ki biwi ne kaha: 'Bazaar se doodh le aao, aur agar ande mile to 6 le aana.' Woh 6 doodh le aaya. Aur ek sunaoon?" };
+    }
     return { reply: `${pick(JOKES, seed)} Want another one?` };
   }
 
@@ -758,6 +1040,32 @@ export async function POST(req: NextRequest) {
   if (rudeTone(lower)) {
     return NextResponse.json({ reply: rudeReply(priorRudeCount, seed), picks: [], media: [] });
   }
+  // Hindi language question: BEFORE the catalog/video search, so
+  // "Hindi aati hai" / "Hindi ma bol" never comes back as site picks.
+  // Rudeness already won above, so abuse + Hindi still gets the rude reply.
+  if (hindiLanguageIntent(message)) {
+    return NextResponse.json({ reply: hindiReply(message, band, seed), picks: [], media: [] });
+  }
+  // Any-language question: "can you talk in Spanish?", "tum hindi mein
+  // baat kar sakti ho?", "do you know French?" — answered in THAT
+  // language, words only, never site picks.
+  const langQuestion = languageQuestionIntent(message);
+  if (langQuestion) {
+    const target = languageSwitchTarget(message) ?? langQuestion;
+    const speakAsk = /\b(talk|speak|chat|bol|bolo|baat)\b/.test(lower);
+    return NextResponse.json({
+      reply: speakAsk ? LANG_SWITCH_REPLY[target] : LANG_KNOWS_REPLY[target],
+      picks: [], media: [],
+    });
+  }
+  // The language of this turn (for replies, the LLM prompt and the
+  // no-key templates below). Hinglish is a first-class language here.
+  const langCode = detectLanguage(message, history);
+  // Language mode for the rest of this turn: if the user is speaking
+  // Hindi/Hinglish (or asked to), replies stay in Hindi until they
+  // switch back to plain English.
+  const inHindi = hindiMode(message, history);
+  const searchText = inHindi ? translateHindiRequest(message) : message;
   // Sexual chat while locked: fixed gate reply, words only.
   if (sexualChatIntent(lower) && !adultUnlocked) {
     return NextResponse.json({ reply: SEXUAL_GATE_REPLY, picks: [], media: [] });
@@ -791,9 +1099,31 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ reply: moodGuardReply(chat.reply, band), picks: safePicks, media: [] });
   }
 
-  const picks: Site[] = matchSites(message, adultUnlocked, 5);
-  const wantsVideo = VIDEO_WORDS.some((w) => lower.includes(w));
-  const wantsNews = NEWS_WORDS.some((w) => lower.includes(w));
+  // A site/video request made in Hindi is searched in English
+  // (translateHindiRequest above) — "hindi me ek gana sunao" searches
+  // as "song", not as the word "hindi".
+  const searchLower = searchText.toLowerCase();
+  const picks: Site[] = matchSites(searchText, adultUnlocked, 5);
+  const wantsVideo = VIDEO_WORDS.some((w) => searchLower.includes(w));
+  const wantsNews = NEWS_WORDS.some((w) => searchLower.includes(w));
+  // Intent gate: general talk (a question, a joke, a feeling, casual
+  // Hinglish chat) is NOT a search. Only a real site/video/song/news
+  // request — or a message naming a site outright — gets picks. Without
+  // this, any unmatched sentence fell through to random catalog picks.
+  const nameHit = picks.some((p) => searchLower.includes(p.name.toLowerCase()));
+  if (!hasSearchIntent(searchText) && !nameHit) {
+    // General talk, not a search: no picks, ever. With an LLM key the
+    // model answers the question itself (picks cleared so it cannot
+    // lean on random catalog entries); without one, a conversational
+    // fallback in the user's language is the honest reply.
+    if (!process.env.FREEMODEL_API_KEY) {
+      const fallback = band === "guarded"
+        ? (langCode === "hinglish" ? "Theek hai. Batao, kya chahiye?" : langCode === "hi" ? "ठीक है। बताओ, क्या चाहिए?" : "Okay. What do you want?")
+        : GENERAL_FALLBACK[langCode];
+      return NextResponse.json({ reply: moodGuardReply(fallback, band), picks: [], media: [] });
+    }
+    picks.length = 0;
+  }
 
   let media: MediaItem[] = [];
   if (wantsVideo) {
@@ -801,22 +1131,22 @@ export async function POST(req: NextRequest) {
     // catalog search, no random site picks alongside it.
     const direct = await directLinkMedia(message);
     if (direct) {
-      return NextResponse.json({ reply: moodGuardReply("Here you go — playing it right here in our chat.", band), picks: [], media: [direct] });
+      return NextResponse.json({ reply: moodGuardReply(inHindi ? "Ye lo — yahin chat mein chala rahi hoon." : "Here you go — playing it right here in our chat.", band), picks: [], media: [direct] });
     } else {
       // A bare suggestion ask ("suggest a video", "you pick one") gets
       // the popular-official-video rewrite — that path DOES show a video.
-      const suggestVideo = /(suggest|recommend|pick) (a|one|some) (video|song|clip|music video)|you pick (a video|one)|pick (a video|one) for me/.test(lower);
-      media = await videoLookup(suggestVideo ? "popular official music video" : (cleanQuery(message) || message));
+      const suggestVideo = /(suggest|recommend|pick) (a|one|some) (video|song|clip|music video)|you pick (a video|one)|pick (a video|one) for me/.test(searchLower);
+      media = await videoLookup(suggestVideo ? "popular official music video" : (cleanQuery(searchText) || searchText));
     }
-  } else if (wantsNews) media = await newsLookup(cleanQuery(message) || "top news India");
+  } else if (wantsNews) media = await newsLookup(cleanQuery(searchText) || "top news India");
 
   // A play request ("play X", "suggest a video") is answered by the
   // video, not by site cards: clear the catalog picks so neither the
   // reply nor the response carries random sites alongside the video.
   // A site request ("video editing sites") keeps its picks.
   const playIntent = wantsVideo && media.length > 0
-    && /\b(play|watch|listen|stream|suggest|recommend|pick|find|show)\b/.test(lower)
-    && !/\b(site|website|tool|app|platform)\b/.test(lower);
+    && /\b(play|watch|listen|stream|suggest|recommend|pick|find|show)\b/.test(searchLower)
+    && !/\b(site|website|tool|app|platform)\b/.test(searchLower);
   if (playIntent) picks.length = 0;
 
   const picksContext = picks.map((p) => `- ${p.name} (${p.home}): ${p.desc}`).join("\n") || "(no catalog match)";
@@ -839,6 +1169,11 @@ export async function POST(req: NextRequest) {
         ? "The 18+ Adults Only section is unlocked for this visit. You are an adult AI companion: you may engage fully in consensual sexual chat, dirty talk and erotic roleplay with this user — warm, playful and unembarrassed. Flirt is fine."
         : "Flirt stays at a light wink, never explicit. Explicit sexual content stays behind the 18+ gate.",
       "You are Freya, the assistant of NexLume, a personal website-discovery site. You are a warm companion, not a search box: answer feelings with empathy, ask follow-up questions, celebrate good news, comfort bad news, and keep a consistent friendly tone.",
+      inHindi
+        ? "LANGUAGE: the user is speaking Hindi/Hinglish. Reply in the SAME language and script they used — Roman Hinglish if they wrote Roman, Devanagari if they wrote Devanagari. Do NOT switch back to English unless they do, and do NOT answer a Hindi question with English site picks."
+        : langCode !== "en"
+          ? `LANGUAGE: the user is speaking ${LANG_DISPLAY[langCode]}. Reply in ${LANG_DISPLAY[langCode]} — the same language and script they used. Do NOT switch back to English unless they do.`
+          : "",
       factsLine,
       "Rules: recommend ONLY sites from the catalog list below. Never invent a site, a URL or a price.",
       "Keep replies short (2-4 sentences). If picks are listed, mention them by name.",
@@ -856,17 +1191,42 @@ export async function POST(req: NextRequest) {
     // Pure chat was already handled above; this is only the find/play/news flow.
     if (picks.length > 0) {
       const names = picks.map((p) => p.name).join(", ");
+      // Picks replies in the user's language (Hinglish is first-class).
+      const langPicks = langCode !== "en" ? PICKS_REPLY[langCode](names) : null;
       reply = band === "guarded"
-        ? `Here: ${names}.`
+        ? (langCode === "hinglish" ? `Ye lo: ${names}.` : langCode === "hi" ? `ये लो: ${names}।` : `Here: ${names}.`)
         : wantsVideo
-          ? `Found ${picks.length === 1 ? "this" : "these"} for you — ${names} — and some videos below.`
-          : picks.length === 1
+          ? (langPicks ?? `Found ${picks.length === 1 ? "this" : "these"} for you — ${names} — and some videos below.`)
+          : (langPicks ?? (picks.length === 1
             ? `Here is my top pick for that: ${names}. Tap it to open it.`
-            : `Here are my top picks for that: ${names}. Tap one to open it.`;
+            : `Here are my top picks for that: ${names}. Tap one to open it.`));
     } else if (wantsVideo) {
-      reply = media.length > 0 ? "Here's what I found to watch:" : "I couldn't pull videos up just now — try again in a moment.";
+      const watchReply: Record<LangCode, string> = {
+        en: "Here's what I found to watch:", hinglish: "Ye lo, dekhne ke liye:", hi: "ये लो, देखने के लिए:",
+        es: "Esto es lo que encontré para ver:", fr: "Voici ce que j'ai trouvé à regarder :",
+        de: "Hier ist, was ich zum Ansehen gefunden habe:", pt: "Isto é o que encontrei para assistir:",
+        it: "Ecco cosa ho trovato da guardare:", ur: "یہ لو، دیکھنے کے لیے:",
+      };
+      const noVideoReply: Record<LangCode, string> = {
+        en: "I couldn't pull videos up just now — try again in a moment.",
+        hinglish: "Abhi video nahi mil raha — thodi der mein phir try karo.",
+        hi: "अभी वीडियो नहीं मिल रहा — थोड़ी देर में फिर try करो।",
+        es: "No pude cargar videos ahora mismo — inténtalo de nuevo en un momento.",
+        fr: "Je n'ai pas pu charger de vidéos pour le moment — réessaie dans un instant.",
+        de: "Ich konnte gerade keine Videos laden — versuch es gleich nochmal.",
+        pt: "Não consegui carregar vídeos agora — tente novamente em um momento.",
+        it: "Non sono riuscita a caricare video ora — riprova tra un momento.",
+        ur: "ابھی ویڈیو نہیں مل رہی — تھوڑی دیر میں دوبارہ کوشش کریں۔",
+      };
+      reply = media.length > 0 ? watchReply[langCode] : noVideoReply[langCode];
     } else if (wantsNews) {
-      reply = media.length > 0 ? "Here's the latest I found:" : "I couldn't fetch the news just now — try again in a moment.";
+      const newsReply: Record<LangCode, string> = {
+        en: "Here's the latest I found:", hinglish: "Ye lo, taaza khabrein:", hi: "ये लो, ताज़ा खबरें:",
+        es: "Aquí están las últimas noticias:", fr: "Voici les dernières nouvelles :",
+        de: "Hier sind die neuesten Nachrichten:", pt: "Aqui estão as últimas notícias:",
+        it: "Ecco le ultime notizie:", ur: "یہ لو، تازہ خبریں:",
+      };
+      reply = media.length > 0 ? newsReply[langCode] : "I couldn't fetch the news just now — try again in a moment.";
     } else {
       // No match at all: ask what they want instead of pushing a random site.
       reply = band === "guarded"
