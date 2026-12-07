@@ -4,7 +4,7 @@ import "./globals.css";
 import { LangProvider } from "../components/LangProvider";
 import { Header, MobileNav } from "../components/Header";
 import { Footer } from "../components/Footer";
-import { FloatingNyra } from "../components/NyraChat";
+import { FloatingFreya } from "../components/NyraChat";
 import { BackToTop } from "../components/BackToTop";
 import { MainShell } from "../components/MainShell";
 
@@ -57,7 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <MainShell>{children}</MainShell>
           <Footer />
           <MobileNav />
-          <FloatingNyra />
+          <FloatingFreya />
           <BackToTop />
         </LangProvider>
       </body>

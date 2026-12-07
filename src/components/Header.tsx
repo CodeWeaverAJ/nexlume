@@ -14,6 +14,7 @@ export function Header() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuLevel, setMenuLevel] = useState<"root" | "categories">("root");
+  const [langOpen, setLangOpen] = useState(false);
   const [sections, setSections] = useState<SectionMeta[]>([]);
   const [, force] = useState(0);
   // Read at render: Header re-renders on every navigation (usePathname), so
@@ -22,7 +23,7 @@ export function Header() {
   const signedIn = Boolean(session);
 
   // Close the menu on every navigation.
-  useEffect(() => { setMenuOpen(false); setMenuLevel("root"); }, [pathname]);
+  useEffect(() => { setMenuOpen(false); setMenuLevel("root"); setLangOpen(false); }, [pathname]);
   // Tell the floating NYRA button to hide while the phone menu is open
   // (canonical: the launcher is not shown while the menu is open).
   useEffect(() => {
@@ -70,9 +71,9 @@ export function Header() {
         >
           {menuOpen ? <XIcon size={18} /> : <MenuIcon size={18} />}
         </button>
-        <Link href="/" className="mr-1 flex min-w-0 items-center gap-2">
-          <NexMark size={26} />
-          <span className="font-display truncate text-sm font-black uppercase tracking-[0.05em] text-[var(--text)] sm:text-lg">Nexlume</span>
+        <Link href="/" className="flex min-w-0 shrink-0 items-center gap-1.5">
+          <NexMark size={24} />
+          <span className="font-display truncate text-[13px] font-black uppercase tracking-[0.05em] text-[var(--text)] sm:text-lg">Nexlume</span>
         </Link>
         <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
           {link("/discover", t("discover"), <CompassIcon size={16} />)}
@@ -85,13 +86,32 @@ export function Header() {
         {/* Right-side controls live in the bar on every size again —
           * the 7da89ad move into the hamburger was only ever meant
           * for the Freya page, and the homepage bar looked unfinished
-          * with the right half empty. Compact on phones (icon-only
-          * Freya under 420px, short language select) so it fits 390px. */}
-        <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-1.5">
-          <select aria-label={t("language")} value={lang} onChange={(e) => setLangCode(e.target.value as never)}
-            className="w-[3.5rem] min-w-0 shrink-0 truncate rounded-full border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-xs text-[var(--text)] sm:w-auto sm:text-sm">
-            {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
-          </select>
+          * with the right half empty. Slim on phones (small gaps,
+          * compact controls) so the bar breathes at 390px instead of
+          * looking forcefully filled — the language control is a
+          * globe + 2-letter code opening a dropdown, never the
+          * truncated "E…" select. */}
+        <div className="ml-auto flex min-w-0 items-center gap-0.5 sm:gap-1.5">
+          <div className="relative shrink-0">
+            <button type="button" onClick={() => setLangOpen((v) => !v)} aria-label={t("language")} aria-expanded={langOpen}
+              className="flex items-center gap-1 rounded-full border border-[var(--border)] px-2 py-1.5 text-xs font-bold text-[var(--text)] hover:bg-[var(--surface2)]">
+              <GlobeIcon size={14} /><span className="uppercase">{lang}</span>
+            </button>
+            {langOpen && (
+              <>
+                <button type="button" aria-label="Close language menu" className="fixed inset-0 z-40 cursor-default" onClick={() => setLangOpen(false)} />
+                <div className="absolute right-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] py-1 shadow-xl">
+                  {LANGS.map((l) => (
+                    <button key={l.code} type="button" onClick={() => { setLangCode(l.code as never); setLangOpen(false); }}
+                      className={`flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-[var(--surface2)] ${l.code === lang ? "font-bold text-[var(--accent)]" : "text-[var(--text)]"}`}>
+                      <span>{l.label}</span>
+                      {l.code === lang && <span aria-hidden="true">✓</span>}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
           <button type="button" onClick={toggleTheme} aria-label={theme === "dark" ? t("lightMode") : t("darkMode")}
             className="shrink-0 rounded-full border border-[var(--border)] p-1.5 text-[var(--muted)] hover:text-[var(--text)]">
             {theme === "dark" ? <SunIcon size={15} /> : <MoonIcon size={15} />}
@@ -105,7 +125,7 @@ export function Header() {
               {(session?.email ?? "A").charAt(0).toUpperCase()}
             </Link>
           ) : (
-            <Link href="/profile" className="font-display shrink-0 rounded-xl border border-[var(--accent)] px-2.5 py-1.5 text-xs font-extrabold text-[var(--text)] hover:bg-[var(--accent-soft)] sm:px-3 sm:text-sm">
+            <Link href="/profile" className="font-display shrink-0 rounded-xl border border-[var(--accent)] px-2 py-1.5 text-xs font-extrabold text-[var(--text)] hover:bg-[var(--accent-soft)] sm:px-3 sm:text-sm">
               {t("signIn")}
             </Link>
           )}

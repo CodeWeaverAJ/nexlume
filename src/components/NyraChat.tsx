@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useLang } from "./LangProvider";
 import { adjustMood, isAdultUnlocked, lsGet, lsSet, setAdultUnlocked } from "../lib/store";
-import { LockIcon, PlayIcon, ExternalIcon, ChatIcon, XIcon, ArrowUpIcon, MusicIcon, NewsIcon, SparkleIcon, CompassIcon } from "./Icons";
+import { LockIcon, PlayIcon, ExternalIcon, ChatIcon, ArrowUpIcon, MusicIcon, NewsIcon, SparkleIcon, CompassIcon } from "./Icons";
 import { BackButton } from "./BackButton";
 import { AdultUnlockModal } from "./AdultGate";
 import { SiteLogo, clampWords } from "./SiteLogo";
@@ -179,7 +179,7 @@ function useKeyboard() {
   return state;
 }
 
-export function NyraChat({ compact = false, full = false, onClose }: { compact?: boolean; full?: boolean; onClose?: () => void }) {
+export function NyraChat() {
   const { t } = useLang();
   // Canonical empty state: no seeded greeting message — when there are no
   // messages the chat shows the Claude-style greeting + starter cards.
@@ -196,6 +196,19 @@ export function NyraChat({ compact = false, full = false, onClose }: { compact?:
   const [inputFocused, setInputFocused] = useState(false);
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
+  // Alive-chatting phase: "thinking" (three dots + "Thinking…", orb
+  // breathing) then "streaming" (reply reveals word by word, like
+  // ChatGPT/Claude) — never an instant full paste, which read as a
+  // pasted script. `typing` is the busy flag (input/send disabled);
+  // `phase` drives what the user sees. `streamingIdx` is the message
+  // currently being revealed. `streamActive` lets New chat / unmount
+  // stop a stream mid-flight instead of writing into a cleared chat.
+  const [phase, setPhase] = useState<"idle" | "thinking" | "streaming">("idle");
+  const [streamingIdx, setStreamingIdx] = useState<number | null>(null);
+  const streamTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const streamTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const streamActive = useRef(false);
+  useEffect(() => () => { if (streamTimer.current) clearInterval(streamTimer.current); if (streamTimeout.current) clearTimeout(streamTimeout.current); }, []);
   const [locked, setLocked] = useState(() => (typeof window === "undefined" ? true : !isAdultUnlocked()));
   const [showUnlock, setShowUnlock] = useState(false);
   // The one video currently playing, as "messageIndex:itemIndex" — starting
@@ -209,12 +222,14 @@ export function NyraChat({ compact = false, full = false, onClose }: { compact?:
   // First scroll is instant, later ones smooth: the restored chat used
   // to animate in on load, so a screenshot (or the user) caught the
   // first card half cut off mid-animation with its thumbnail missing.
+  // While a reply is streaming the scroll is instant too — a smooth
+  // scroll per revealed word would queue up and lag behind the text.
   const firstScroll = useRef(true);
   useEffect(() => {
-    const behavior = firstScroll.current ? "auto" : "smooth";
+    const behavior = firstScroll.current || phase === "streaming" ? "auto" : "smooth";
     firstScroll.current = false;
     endRef.current?.scrollIntoView({ behavior, block: "end" });
-  }, [messages, typing]);
+  }, [messages, typing, phase]);
 
   // ── Phone keyboard tracking (artifact App.tsx, via useKeyboard) ──
   // While the keyboard is open the chat is sized to the visible area,
@@ -245,6 +260,11 @@ export function NyraChat({ compact = false, full = false, onClose }: { compact?:
     const history = [...messages, { role: "user" as const, text: msg }];
     setMessages(history);
     setTyping(true);
+    setPhase("thinking");
+    const started = Date.now();
+    let reply = "Hmm, I lost that thought. Try asking again?";
+    let picks: SiteLite[] = [];
+    let media: MediaItem[] = [];
     try {
       const res = await fetch("/api/nyra", {
         method: "POST",
@@ -258,12 +278,86 @@ export function NyraChat({ compact = false, full = false, onClose }: { compact?:
         }),
       });
       const data = await res.json();
-      setMessages((prev) => [...prev, { role: "nyra", text: data.reply ?? "Hmm, I lost that thought. Try asking again?", picks: data.picks ?? [], media: data.media ?? [] }]);
+      reply = data.reply ?? reply;
+      picks = data.picks ?? [];
+      media = data.media ?? [];
     } catch {
-      setMessages((prev) => [...prev, { role: "nyra", text: "My connection dropped for a second — but I'm still here. Try asking again?" }]);
-    } finally {
-      setTyping(false);
+      reply = "My connection dropped for a second — but I'm still here. Try asking again?";
     }
+    // Thinking beat: she never answers instantly — at least ~700ms of
+    // "Thinking…" even when the server is fast, so the reply feels
+    // written, not pasted. Then the text streams in word by word.
+    // (If the fetch itself was slow, the beat is already spent and
+    // the stream starts at once — never fake long delays.)
+    const wait = Math.max(0, 700 - (Date.now() - started));
+    streamTimeout.current = setTimeout(() => deliver(reply, picks, media, history.length), wait);
+  }
+
+  /** Reveal a reply the way a real assistant does: append an empty
+   *  message, then stream the text in word by word; the picks and
+   *  media cards only appear once the text has finished, so nothing
+   *  pops in all at once. Under prefers-reduced-motion the whole
+   *  reply appears at once — motion is the point here, and a user
+   *  who asked for less of it gets none of it. */
+  function deliver(reply: string, picks: SiteLite[], media: MediaItem[], idx: number) {
+    const reduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const words = reply.split(/\s+/).filter(Boolean);
+    setMessages((prev) => [...prev, { role: "nyra", text: reduced ? reply : "", picks: reduced ? picks : [], media: reduced ? media : [] }]);
+    if (reduced || words.length <= 1) {
+      setStreamingIdx(null);
+      setPhase("idle");
+      setTyping(false);
+      return;
+    }
+    streamActive.current = true;
+    setStreamingIdx(idx);
+    setPhase("streaming");
+    // Two words a tick for long replies, so even a long answer
+    // finishes in ~2s — snappy, never a slow crawl.
+    const step = words.length > 60 ? 2 : 1;
+    let shown = 0;
+    streamTimer.current = setInterval(() => {
+      if (!streamActive.current) {
+        if (streamTimer.current) clearInterval(streamTimer.current);
+        streamTimer.current = null;
+        return;
+      }
+      shown = Math.min(words.length, shown + step);
+      const text = words.slice(0, shown).join(" ");
+      setMessages((prev) => {
+        const next = [...prev];
+        if (next[idx] && next[idx].role === "nyra") next[idx] = { ...next[idx], text };
+        return next;
+      });
+      if (shown >= words.length) {
+        if (streamTimer.current) clearInterval(streamTimer.current);
+        streamTimer.current = null;
+        streamActive.current = false;
+        setMessages((prev) => {
+          const next = [...prev];
+          if (next[idx] && next[idx].role === "nyra") next[idx] = { ...next[idx], picks, media };
+          return next;
+        });
+        setStreamingIdx(null);
+        setPhase("idle");
+        setTyping(false);
+      }
+    }, 35);
+  }
+
+  /** New chat: clear the conversation and stop any stream mid-flight,
+   *  so its interval never writes into the cleared chat. */
+  function clearChat() {
+    streamActive.current = false;
+    if (streamTimer.current) clearInterval(streamTimer.current);
+    if (streamTimeout.current) clearTimeout(streamTimeout.current);
+    streamTimer.current = null;
+    streamTimeout.current = null;
+    setMessages([]);
+    setPlayingKey(null);
+    setStreamingIdx(null);
+    setPhase("idle");
+    setTyping(false);
   }
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -300,71 +394,50 @@ export function NyraChat({ compact = false, full = false, onClose }: { compact?:
   // open the height is the visible area instead (vvHeight, nothing
   // above the chat to subtract), so the composer sits flush just
   // above the keys with no dead gap underneath and the message column
-  // shrinks to fit. The compact mini-chat window is 80dvh. The old
-  // card height is kept only as a fallback.
-  const fullHeight = "h-[100dvh]";
+  // shrinks to fit. `freya-live` while a reply is being prepared or
+  // streamed in: the orbs breathe (see globals.css), so she feels
+  // alive instead of a static ball.
   return (
     <div
-      className={`flex flex-col ${compact ? "h-[80dvh]" : full ? fullHeight : "h-[calc(100dvh-180px-env(safe-area-inset-bottom))] min-h-[420px] lg:h-[calc(100dvh-128px)]"}`}
-      style={!compact && keyboardOpen && vvHeight !== null ? { height: Math.max(240, vvHeight - (full ? 0 : 84)), minHeight: 0 } : undefined}
+      className={`flex flex-col h-[100dvh] ${phase !== "idle" ? "freya-live" : ""}`}
+      style={keyboardOpen && vvHeight !== null ? { height: Math.max(240, vvHeight), minHeight: 0 } : undefined}
     >
       {/* Chat header: ONE row, stable layout. Back in a bordered
         * circle (the bare grey "←" was easy to miss), a smaller 32px
         * orb, just "Freya" — no subtitle row any more (AJ: remove
         * "Your intelligent companion." everywhere here). "New chat"
-        * is ALWAYS rendered and visible on the full page: tapping it
-        * with no messages is a harmless no-op, and because it always
-        * occupies its space the lock pill never jumps position
-        * between states. The lock pill is
-        * a calm muted pill now — the red outline read as an error.
-        * Unlocking is NOT a single tap: it opens the
-        * age-confirmation step (date of birth + explicit 18+
+        * is ALWAYS rendered and visible: tapping it with no messages
+        * is a harmless no-op, and because it always occupies its
+        * space the lock pill never jumps position between states.
+        * The lock pill is a calm muted pill now — the red outline
+        * read as an error. Unlocking is NOT a single tap: it opens
+        * the age-confirmation step (date of birth + explicit 18+
         * confirmation). */}
-      <div className={`border-b border-[var(--border)] px-3 py-2 sm:px-4 ${full ? "" : "py-3"}`}>
-        <div className={`flex items-center ${compact ? "gap-2" : "gap-2.5"}`}>
-          {!compact ? (
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text)]">
-              <BackButton iconOnly />
-            </span>
-          ) : (
-            <span className="shrink-0 text-[var(--lavender)]"><ChatIcon size={22} /></span>
-          )}
+      <div className="border-b border-[var(--border)] px-3 py-2 sm:px-4">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text)]">
+            <BackButton iconOnly />
+          </span>
           <div className="nyra-orb nyra-orb-sm" style={{ width: 32, height: 32 }} aria-hidden="true" />
           <div className="min-w-0 flex-1">
-            <p className={`font-display truncate font-black text-[var(--lavender)] ${compact ? "text-lg" : "text-lg"}`}>Freya</p>
+            <p className="font-display truncate font-black text-[var(--lavender)] text-lg">Freya</p>
           </div>
-          {!compact ? (
-            <button
-              type="button"
-              onClick={() => { if (messages.length > 0) { setMessages([]); setPlayingKey(null); } }}
-              className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[var(--border)] px-2.5 py-1 text-[11px] font-semibold text-[var(--muted)] hover:text-[var(--text)]"
-              title="Start a new chat"
-            >
-              New chat
-            </button>
-          ) : messages.length > 0 && (
-            <button
-              type="button"
-              onClick={() => { setMessages([]); setPlayingKey(null); }}
-              className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[var(--border)] px-2 py-1 text-[11px] font-semibold text-[var(--muted)] hover:text-[var(--text)]"
-              title="Clear this chat"
-            >
-              Clear chat
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => { if (messages.length > 0) clearChat(); }}
+            className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[var(--border)] px-2.5 py-1 text-[11px] font-semibold text-[var(--muted)] hover:text-[var(--text)]"
+            title="Start a new chat"
+          >
+            New chat
+          </button>
           <button
             type="button"
             onClick={() => { if (locked) { setShowUnlock(true); } else { setAdultUnlocked(false); setLocked(true); } }}
             className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2 py-1 text-[11px] font-semibold ${locked ? "border-[var(--border)] text-[var(--muted)]" : "border-[var(--accent)] text-[var(--accent)]"}`}
             title={locked ? "Adults Only is locked for this visit" : "Adults Only unlocked for this visit — tap to lock again"}
           >
-            <LockIcon size={12} /> {compact ? null : locked ? "18+ locked" : "18+ unlocked"}
+            <LockIcon size={12} /> {locked ? "18+ locked" : "18+ unlocked"}
           </button>
-          {compact && onClose && (
-            <button type="button" onClick={onClose} aria-label="Close chat" className="shrink-0 rounded-full p-1 text-[var(--muted)] hover:text-[var(--text)]">
-              <XIcon size={18} />
-            </button>
-          )}
           {showUnlock && <AdultUnlockModal onUnlocked={() => { setShowUnlock(false); setLocked(false); }} onClose={() => setShowUnlock(false)} />}
         </div>
       </div>
@@ -445,10 +518,25 @@ export function NyraChat({ compact = false, full = false, onClose }: { compact?:
               )
             ))
           )}
-          {typing && (
+          {/* Thinking: three bouncing dots + a "Thinking…" status,
+            *  like a real assistant working on the reply — never a
+            *  silent instant paste. Streaming: the reply reveals
+            *  word by word in its bubble above, with a small
+            *  "Typing…" status underneath it, so the writing is
+            *  visible the whole way through. */}
+          {phase === "thinking" && (
             <div className="flex items-start gap-2">
               <div className="nyra-orb nyra-orb-xs mt-3 shrink-0" aria-hidden="true" />
-              <div className="bubble-nyra typing-dots" aria-label="Freya is typing"><span /><span /><span /></div>
+              <div className="bubble-nyra flex items-center gap-2.5">
+                <span className="typing-dots typing-dots-sm"><span /><span /><span /></span>
+                <span className="text-xs font-semibold text-[var(--muted)]">Thinking…</span>
+              </div>
+            </div>
+          )}
+          {phase === "streaming" && streamingIdx !== null && (
+            <div className="flex items-center gap-2 pl-11 text-xs font-semibold text-[var(--muted)]" aria-live="polite">
+              <span className="typing-dots typing-dots-sm"><span /><span /><span /></span>
+              Typing…
             </div>
           )}
           <div ref={endRef} />
@@ -490,39 +578,31 @@ export function NyraChat({ compact = false, full = false, onClose }: { compact?:
 }
 
 /** Floating Freya button — a 46px (52px desktop) lavender circle with
- *  ONLY a clean chat-bubble glyph, no text, no orb, at right-4 /
- *  bottom calc(96px + safe-area) on phones (above the 5-tab bottom nav)
- *  and bottom-5 on desktop. Small on purpose: at 54px it competed
- *  with the bottom nav and covered content. The old abstract Y mark
- *  read as the letter "Y" and looked wrong, so it is gone. Open state
- *  shows a black X. Hidden on the Freya page itself and while the
- *  phone menu is open. The window sits above it: bottom calc(164px +
- *  safe-area), w min(94vw, 420px), max-h 85dvh — bigger than the old
- *  370px / 70vh card, which felt cramped — rounded-2xl, lavender/60
- *  border. Keyboard fix: when the on-screen keyboard opens, the mini
- *  window is lifted by that gap (--kb), otherwise the composer and
- *  the newest reply hide behind the keyboard (the exact bug in AJ's
- *  phone screenshot, where the orb overlapped a Visit button and the
- *  reply was never visible). The launcher itself HIDES while the
- *  keyboard is open (unless the window is open): lifted by --kb it
- *  used to land mid-screen, right on top of the hero headline, while
- *  typing in the search box. */
-export function FloatingNyra() {
-  const [open, setOpen] = useState(false);
+ *  ONLY a clean chat-bubble glyph, no text, at right-4 / bottom
+ *  calc(96px + safe-area) on phones (above the 5-tab bottom nav) and
+ *  bottom-5 on desktop. Small on purpose: at 54px it competed with
+ *  the bottom nav and covered content. The old abstract Y mark read
+ *  as the letter "Y" and looked wrong, so it is gone.
+ *
+ *  It is a plain LINK to /freya now. The mini chat window it used to
+ *  open is DELETED (AJ, 7 Dec): it broke user interaction — its
+ *  header was cut off at the top, starter cards hid behind the
+ *  composer, the big purple X floated over page content — and it was
+ *  unnecessary. Freya lives only on her own full page. Same
+ *  hide-on-scroll-down / hide-while-menu-open / hide-while-keyboard-
+ *  open behaviour as before, and it still toggles the kb-open class
+ *  that hides the fixed chrome while the phone keyboard is open. */
+export function FloatingFreya() {
   const [menuOpen, setMenuOpen] = useState(false);
   // Hide the launcher while scrolling down, show it on scroll up:
   // a fixed button can never cover an interactive element (e.g. a
   // bookmark star) while the page is at rest after scrolling down.
   const [scrollHidden, setScrollHidden] = useState(false);
   const pathname = usePathname();
-  // Keyboard tracking (shared hook): `kb` lifts the launcher/window
-  // by the keyboard height when it overlays; `keyboardOpen` hides the
-  // fixed chrome via the kb-open class. The launcher itself is HIDDEN
-  // while the keyboard is open (unless the mini window is open, when
-  // it is the ✕ that closes it) — lifted by --kb it used to land
-  // mid-screen, right on top of the hero headline, while typing in
-  // the search box.
-  const { kb, keyboardOpen } = useKeyboard();
+  // Keyboard tracking (shared hook): `keyboardOpen` hides the fixed
+  // chrome via the kb-open class — bottom tab bar, back-to-top —
+  // otherwise it floats over the keyboard and hides content.
+  const { keyboardOpen } = useKeyboard();
   useEffect(() => {
     let last = window.scrollY;
     let raf = 0;
@@ -543,26 +623,14 @@ export function FloatingNyra() {
     return () => window.removeEventListener("nexlume:menu", onMenu);
   }, []);
   useEffect(() => {
-    // Phone keyboard open: hide the fixed chrome — bottom tab bar,
-    // back-to-top — via the kb-open class, otherwise it floats over
-    // the keyboard and hides the newest messages.
     document.documentElement.classList.toggle("kb-open", keyboardOpen);
     return () => { document.documentElement.classList.remove("kb-open"); };
   }, [keyboardOpen]);
   if (pathname === "/freya" || pathname === "/nyra" || menuOpen) return null;
   return (
-    <>
-      <button type="button" onClick={() => setOpen((v) => !v)} aria-label={open ? "Close Freya chat" : "Chat with Freya"}
-        className={`fixed right-4 z-50 flex h-[46px] w-[46px] items-center justify-center rounded-full bg-[var(--lavender)] text-black shadow-[0_12px_30px_-8px_rgb(192_132_252/0.8)] transition-all duration-200 bottom-[calc(96px+env(safe-area-inset-bottom)+var(--kb,0px))] sm:right-6 lg:bottom-[calc(20px+var(--kb,0px))] lg:h-[52px] lg:w-[52px] ${((scrollHidden || keyboardOpen) && !open) ? "pointer-events-none translate-y-[130px] opacity-0" : ""}`}
-        style={{ ["--kb" as string]: `${kb}px` }}>
-        {open ? <span className="text-xl font-black">✕</span> : <ChatIcon size={24} />}
-      </button>
-      {open && (
-        <div className="fixed right-4 z-50 w-[min(94vw,420px)] overflow-hidden rounded-2xl border border-[var(--lavender)]/60 bg-[var(--surface)] bottom-[calc(164px+env(safe-area-inset-bottom)+var(--kb,0px))] max-h-[85dvh] sm:right-6 lg:bottom-[calc(92px+var(--kb,0px))]"
-          style={{ ["--kb" as string]: `${kb}px` }}>
-          <NyraChat compact onClose={() => setOpen(false)} />
-        </div>
-      )}
-    </>
+    <Link href="/freya" aria-label="Chat with Freya"
+      className={`fixed right-4 z-50 flex h-[46px] w-[46px] items-center justify-center rounded-full bg-[var(--lavender)] text-black shadow-[0_12px_30px_-8px_rgb(192_132_252/0.8)] transition-all duration-200 bottom-[calc(96px+env(safe-area-inset-bottom))] sm:right-6 lg:bottom-5 lg:h-[52px] lg:w-[52px] ${scrollHidden || keyboardOpen ? "pointer-events-none translate-y-[130px] opacity-0" : ""}`}>
+      <ChatIcon size={24} />
+    </Link>
   );
 }

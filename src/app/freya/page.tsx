@@ -5,5 +5,5 @@ import { NyraChat } from "../../components/NyraChat";
  *  padding, no bottom tab bar (MainShell + MobileNav both hide their
  *  chrome here). Only the slim chat header: back + orb + "Freya". */
 export default function NyraPage() {
-  return <NyraChat full />;
+  return <NyraChat />;
 }
