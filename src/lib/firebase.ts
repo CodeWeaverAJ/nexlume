@@ -1,5 +1,5 @@
 // Firebase Auth for NexLume Google sign-in (project nexlume-afde3).
-// The firebaseConfig values are public client identifiers by design —
+// The firebaseConfig values now come from env vars (no secrets in the repo) —
 // the security boundary is the server-side JWKS verification in
 // /api/auth/google, never this config. Popup only: no signInWithRedirect
 // fallback (the redirect path broke in storage-partitioned browsers:
@@ -10,13 +10,13 @@ import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from "firebase/auth";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCbXZMyVpscpFEBf-k5WusYEDhOlP5rssk",
-  authDomain: "nexlume-afde3.firebaseapp.com",
-  projectId: "nexlume-afde3",
-  storageBucket: "nexlume-afde3.firebasestorage.app",
-  messagingSenderId: "392604769572",
-  appId: "1:392604769572:web:38d58f44ac99c0bd2aa7b1",
-  measurementId: "G-EZJW5DPDHZ",
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
 };
 
 function app(): FirebaseApp {
