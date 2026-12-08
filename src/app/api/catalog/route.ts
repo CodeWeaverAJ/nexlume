@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { publicSections, visibleSites, searchSites, sectionById, codingSites, dailySite, sectionGroups } from "../../../lib/catalog";
 
-export const runtime = "nodejs";
+// Perf (8 Dec 2026 — AJ: site lags): edge runtime, not Node. This route
+// is pure data (catalog.json + URL parsing, no Node APIs), but the Node
+// runtime made every call pay a ~1s cold start on Workers — and the
+// Cache-Control header alone did not get edge hits, so repeat calls
+// stayed slow. Edge starts in milliseconds.
+export const runtime = "edge";
 export const dynamic = "force-dynamic";
 
 /**
