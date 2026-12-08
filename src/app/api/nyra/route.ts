@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { matchSites, featuredSites, scrubAdult, visibleSites, ADULT_SECTION_ID } from "../../../lib/catalog";
 import type { Site } from "../../../lib/catalog";
 
@@ -7,9 +8,19 @@ export const dynamic = "force-dynamic";
 
 type MediaItem = { kind: "video" | "news"; title: string; url: string; embedUrl?: string; snippet?: string; source?: string; thumbnailUrl?: string; thumbRatio?: "16:9" | "4:3" };
 
-const FREEMODEL_URL = "https://freemodel.in/v1/chat/completions";
-const PRIMARY_MODEL = "claude-haiku-5.5";
-const FALLBACK_MODEL = "deepseek-v4.1-flash-1017";
+// Workers AI — Freya's LLM. No external API key anywhere: the model is
+// called through the Cloudflare AI binding declared in wrangler.jsonc
+// ("ai": { "binding": "AI" }), which Cloudflare injects at deploy time.
+// Primary: Llama 3.1 8B Instruct (fast variant) — the current, cheap,
+// multilingual chat model (English, Hindi/Hinglish, Spanish, French,
+// German and more); ~35 Neurons per short reply, so the free daily
+// 10,000-Neuron allowance covers roughly 280 chats a day and resets at
+// 00:00 UTC. Fallback: the plain Llama 3.1 8B Instruct name. (Gemma 3
+// 12B was NOT used — Cloudflare deprecated it 30 May 2026 — and the
+// 70B models were NOT used — they cost ~3x the Neurons per reply.)
+// FreeModel is NOT used here: AJ said leave FreeModel for now (8 Dec 2026).
+const WORKERS_AI_PRIMARY_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";
+const WORKERS_AI_FALLBACK_MODEL = "@cf/meta/llama-3.1-8b-instruct";
 // Video search, in order. Verified live 6 Dec 2026 from this VM:
 // yt.chocolatemoo53.com returns real results (Alan Walker — Faded,
 // videoId 60ItHLz5WEA; Bohemian Rhapsody, fJ9rUzIMcZQ). It is the ONLY
@@ -291,19 +302,49 @@ async function newsLookup(query: string): Promise<MediaItem[]> {
   return [];
 }
 
-async function callFreeModel(key: string, system: string, messages: { role: string; content: string }[]): Promise<string | null> {
-  for (const model of [PRIMARY_MODEL, FALLBACK_MODEL]) {
+/** The Workers AI binding, or null when it is not available (plain
+ *  `next start` locally, or any environment without the binding).
+ *  getCloudflareContext() throws outside a Cloudflare request context,
+ *  so this is guarded — a missing binding just means no LLM this turn
+ *  and the template fallbacks below answer instead. */
+function workersAIBinding(): { run: (model: string, input: unknown) => Promise<unknown> } | null {
+  try {
+    const env = getCloudflareContext().env as unknown as {
+      AI?: { run: (model: string, input: unknown) => Promise<unknown> };
+    };
+    if (env?.AI && typeof env.AI.run === "function") return env.AI;
+  } catch { /* not running on Cloudflare — no binding */ }
+  // OpenNext also exposes bindings on process.env in some setups.
+  const viaProcess = (process.env as unknown as {
+    AI?: { run: (model: string, input: unknown) => Promise<unknown> };
+  }).AI;
+  if (viaProcess && typeof viaProcess.run === "function") return viaProcess;
+  return null;
+}
+
+/** Call Workers AI chat. Returns the model's text, or null when the
+ *  binding is absent / the call fails / the reply is empty — callers
+ *  fall back to the no-key templates. No key, no account ID, no secret. */
+async function callWorkersAI(system: string, messages: { role: string; content: string }[]): Promise<string | null> {
+  const ai = workersAIBinding();
+  if (!ai) return null;
+  const input = {
+    messages: [{ role: "system", content: system }, ...messages],
+    max_tokens: 320,
+    temperature: 0.8,
+  };
+  for (const model of [WORKERS_AI_PRIMARY_MODEL, WORKERS_AI_FALLBACK_MODEL]) {
     try {
-      const res = await fetchWithTimeout(FREEMODEL_URL, 15000, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-        body: JSON.stringify({ model, messages: [{ role: "system", content: system }, ...messages], max_tokens: 320, temperature: 0.8 }),
-      });
-      if (!res.ok) continue; // 429/5xx -> try the fallback model
-      const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-      const text = data.choices?.[0]?.message?.content?.trim();
+      const out = (await ai.run(model, input)) as
+        | { response?: string; choices?: { message?: { content?: string } }[] }
+        | string
+        | null;
+      const text =
+        typeof out === "string"
+          ? out.trim()
+          : out?.response?.trim() || out?.choices?.[0]?.message?.content?.trim() || "";
       if (text) return text;
-    } catch { /* try fallback model */ }
+    } catch { /* try the fallback model, then the templates */ }
   }
   return null;
 }
@@ -1145,17 +1186,13 @@ export async function POST(req: NextRequest) {
   // request — or a message naming a site outright — gets picks. Without
   // this, any unmatched sentence fell through to random catalog picks.
   const nameHit = picks.some((p) => searchLower.includes(p.name.toLowerCase()));
+  let isGeneralTalk = false;
   if (!hasSearchIntent(searchText) && !nameHit) {
-    // General talk, not a search: no picks, ever. With an LLM key the
-    // model answers the question itself (picks cleared so it cannot
-    // lean on random catalog entries); without one, a conversational
-    // fallback in the user's language is the honest reply.
-    if (!process.env.FREEMODEL_API_KEY) {
-      const fallback = band === "guarded"
-        ? (langCode === "hinglish" ? "Theek hai. Batao, kya chahiye?" : langCode === "hi" ? "ठीक है। बताओ, क्या चाहिए?" : "Okay. What do you want?")
-        : GENERAL_FALLBACK[langCode];
-      return NextResponse.json({ reply: moodGuardReply(fallback, band), picks: [], media: [] });
-    }
+    // General talk, not a search: no picks, ever. The LLM (Workers AI,
+    // below) answers the question itself with picks cleared so it cannot
+    // lean on random catalog entries; without the binding, a
+    // conversational fallback in the user's language is the honest reply.
+    isGeneralTalk = true;
     picks.length = 0;
   }
 
@@ -1186,9 +1223,12 @@ export async function POST(req: NextRequest) {
   const picksContext = picks.map((p) => `- ${p.name} (${p.home}): ${p.desc}`).join("\n") || "(no catalog match)";
   const sectionsContext = visibleSites(adultUnlocked).length + " sites across Movies, AI Tools, Novels, Manga, Manhwa, Manhua, Music, Games, News, Learning, Shopping and more.";
 
-  const apiKey = process.env.FREEMODEL_API_KEY;
+  // Workers AI (no key): the model answers with the full NYRA
+  // personality + mood guidance in the system prompt, in the user's
+  // language/script. When the binding is absent (plain `next start`)
+  // callWorkersAI returns null and the templates below answer instead.
   let reply: string | null = null;
-  if (apiKey) {
+  {
     const factsLine = [
       facts.name ? `The user is called ${facts.name} — use their name sometimes, warmly.` : "",
       facts.favourites && Object.keys(facts.favourites).length > 0
@@ -1217,7 +1257,7 @@ export async function POST(req: NextRequest) {
       picksContext,
     ].filter(Boolean).join("\n");
     const histMsgs = history.slice(-8).map((h) => ({ role: h.role === "user" ? "user" : "assistant", content: h.text }));
-    reply = await callFreeModel(apiKey, system, [...histMsgs, { role: "user", content: message }]);
+    reply = await callWorkersAI(system, [...histMsgs, { role: "user", content: message }]);
   }
 
   if (!reply) {
@@ -1263,9 +1303,15 @@ export async function POST(req: NextRequest) {
       reply = media.length > 0 ? newsReply[langCode] : "I couldn't fetch the news just now — try again in a moment.";
     } else {
       // No match at all: ask what they want instead of pushing a random site.
-      reply = band === "guarded"
-        ? "I don't have that. Ask for a site, a song, or the news."
-        : "Hmm, I don't have a site for that one — but I can find movies, AI tools, manga, songs or news. What are you in the mood for?";
+      // General talk (no search intent) gets the conversational fallback,
+      // not the "don't have a site" line — it was never a search.
+      reply = isGeneralTalk
+        ? (band === "guarded"
+          ? (langCode === "hinglish" ? "Theek hai. Batao, kya chahiye?" : langCode === "hi" ? "ठीक है। बताओ, क्या चाहिए?" : "Okay. What do you want?")
+          : GENERAL_FALLBACK[langCode])
+        : band === "guarded"
+          ? "I don't have that. Ask for a site, a song, or the news."
+          : "Hmm, I don't have a site for that one — but I can find movies, AI tools, manga, songs or news. What are you in the mood for?";
     }
   }
 
