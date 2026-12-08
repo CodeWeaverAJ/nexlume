@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { publicSections, visibleSites, searchSites, sectionById, codingSites, dailySite, sectionGroups } from "../../../lib/catalog";
 
-// Perf (8 Dec 2026 — AJ: site lags): edge runtime, not Node. This route
-// is pure data (catalog.json + URL parsing, no Node APIs), but the Node
-// runtime made every call pay a ~1s cold start on Workers — and the
-// Cache-Control header alone did not get edge hits, so repeat calls
-// stayed slow. Edge starts in milliseconds.
-export const runtime = "edge";
+// The catalog route MUST stay on the Node runtime: switching it to
+// "edge" on 8 Dec 2026 broke it live (HTTP 500 on every call — the
+// catalog module does not run under the edge runtime here), so it was
+// reverted the same day. Do not switch it to edge again without
+// proving the 500 is fixed live first.
+export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
