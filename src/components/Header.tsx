@@ -37,7 +37,7 @@ export function Header() {
   // Load the group list once, the first time the menu opens.
   useEffect(() => {
     if (!menuOpen || groups.length > 0) return;
-    fetch("/api/catalog")
+    fetch("/api/catalog?meta=1")
       .then((r) => r.json())
       .then((d) => { setGroups(d.groups ?? []); })
       .catch(() => {});

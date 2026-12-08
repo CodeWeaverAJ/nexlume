@@ -22,7 +22,7 @@ export function Footer() {
     const s = currentSession();
     setEmail(s?.email ?? null);
     if (s) currentDisplayName().then(setDisplayName);
-    fetch("/api/catalog")
+    fetch("/api/catalog?meta=1")
       .then((r) => r.json())
       .then((d) => {
         const secs = (d.sections ?? []) as { id: string; count: number }[];

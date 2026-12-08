@@ -75,7 +75,7 @@ export function HeroSearch() {
     return () => clearInterval(id);
   }, [q]);
   useEffect(() => {
-    fetch("/api/catalog")
+    fetch("/api/catalog?meta=1")
       .then((r) => r.json())
       .then((d) => setSections(d.sections ?? []))
       .catch(() => {});

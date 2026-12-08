@@ -25,6 +25,23 @@ export async function GET(req: NextRequest) {
   // The adult section meta (title only, no site names) so the UI can show a locked card.
   if (!adultUnlocked) sectionsMeta.push({ id: "adult", title: "Adults Only", count: 29 });
 
+  // Perf (8 Dec 2026 — AJ: site lags): the catalog data is static, but
+  // every response was force-dynamic with no cache headers, so each
+  // /api/catalog call cost ~1s TTFB on Workers and the home page fired
+  // it 3x on load (search, dice, footer) for meta it could have got
+  // in 2KB. Responses are now edge-cached for 1h (stale-while-
+  // revalidate a day) — the URL carries adultUnlocked/q/section, so
+  // each variant caches separately. Random picks are never cached.
+  const cacheable = (data: unknown) =>
+    NextResponse.json(data, { headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400" } });
+
+  // ?meta=1 — sections + groups only (~2KB): for the header menu, the
+  // search category list, the dice section names and the footer count.
+  // Those components used to download the whole 237-site catalog.
+  if (sp.get("meta") === "1") {
+    return cacheable({ sections: sectionsMeta, groups: groupsMeta });
+  }
+
   const q = sp.get("q");
   const section = sp.get("section");
   const slugs = sp.get("slugs");
@@ -36,7 +53,7 @@ export async function GET(req: NextRequest) {
   if (daily) {
     const d = dailySite(daily, adultUnlocked, freeOnly);
     const sectionTitle = sectionById.get(d.site.sectionId)?.title ?? d.site.sectionId;
-    return NextResponse.json({ site: d.site, sectionTitle, dayNumber: d.dayNumber, poolSize: d.poolSize, sections: sectionsMeta, groups: groupsMeta });
+    return cacheable({ site: d.site, sectionTitle, dayNumber: d.dayNumber, poolSize: d.poolSize, sections: sectionsMeta, groups: groupsMeta });
   }
 
   let sites = pool;
@@ -65,9 +82,10 @@ export async function GET(req: NextRequest) {
   if (random) {
     let rpool = random === "all" ? pool : random === "coding" ? codingSites : pool.filter((s) => s.sectionId === random);
     if (freeOnly) rpool = rpool.filter((s) => s.free);
-    if (rpool.length === 0) return NextResponse.json({ sites: [], sections: sectionsMeta, groups: groupsMeta });
+    if (rpool.length === 0) return cacheable({ sites: [], sections: sectionsMeta, groups: groupsMeta });
     const pick = rpool[Math.floor(Math.random() * rpool.length)];
+    // Random pick: never cached — a cached roll would land on the same site.
     return NextResponse.json({ sites: [pick], sections: sectionsMeta, groups: groupsMeta });
   }
-  return NextResponse.json({ sites, sections: sectionsMeta, groups: groupsMeta });
+  return cacheable({ sites, sections: sectionsMeta, groups: groupsMeta });
 }

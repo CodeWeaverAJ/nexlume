@@ -33,7 +33,7 @@ export function DiceRoller({ initialSection, showLudoLink = true }: { initialSec
   const { face, tumble } = useDiceTumble(720);
 
   useEffect(() => {
-    fetch(`/api/catalog?adultUnlocked=${isAdultUnlocked() ? 1 : 0}`)
+    fetch(`/api/catalog?meta=1&adultUnlocked=${isAdultUnlocked() ? 1 : 0}`)
       .then((r) => r.json())
       .then((d) => setSections((d.sections ?? []).filter((s: SectionMeta) => s.id !== "adult")))
       .catch(() => {});
@@ -57,14 +57,16 @@ export function DiceRoller({ initialSection, showLudoLink = true }: { initialSec
     const target = sectionId ?? initialSection;
     setRolling(true);
     setPick(null);
-    // Shuffle names while the dice tumbles: a few random candidates.
-    const candidates = (await Promise.all([0, 1, 2, 3].map(() => fetchRandom(target)))).filter((s): s is SiteLite => Boolean(s));
-    let winner = candidates[candidates.length - 1] ?? null;
-    // Never repeat the previous pick (guard: up to 10 tries).
-    for (let tries = 0; tries < 10 && winner && winner.slug === prevSlug.current; tries++) {
+    // One random pick, one retry if it repeats the previous site.
+    // Perf (8 Dec 2026 — AJ: site lags): the old roll fired 4 parallel
+    // random fetches plus up to 10 sequential retries — each ~1s on
+    // Workers — so a roll took seconds. One pick + one retry is the
+    // same no-repeat guarantee in practice, in ~1s.
+    let winner = await fetchRandom(target);
+    if (winner && winner.slug === prevSlug.current) {
       winner = (await fetchRandom(target)) ?? winner;
     }
-    const names = candidates.length > 0 ? candidates.map((c) => c.name) : [sectionTitle(target)];
+    const names = winner ? [winner.name] : [sectionTitle(target)];
     let ni = 0;
     const shuffleId = setInterval(() => { setShuffleName(names[ni++ % names.length]); }, 120);
     const value = 1 + Math.floor(Math.random() * 6);
