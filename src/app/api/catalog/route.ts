@@ -42,7 +42,7 @@ export async function GET(req: NextRequest) {
 
   // ?meta=1 — sections + groups only (~2KB): for the header menu, the
   // search category list, the dice section names and the footer count.
-  // Those components used to download the whole 237-site catalog.
+  // Those components used to download the whole 238-site catalog.
   if (sp.get("meta") === "1") {
     return cacheable({ sections: sectionsMeta, groups: groupsMeta });
   }

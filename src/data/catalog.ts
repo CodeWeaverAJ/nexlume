@@ -1,5 +1,5 @@
 // NexLume catalog — extracted 2026-12-02 from the live find-hub-live artifact
-// via its published getcatalog action. 237 real sites, 25 sections. Do not invent entries.
+// via its published getcatalog action. 238 real sites, 25 sections. Do not invent entries.
 import catalogJson from "./catalog.json";
 
 export type Site = {

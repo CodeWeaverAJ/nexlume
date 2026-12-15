@@ -3467,6 +3467,27 @@
           "github": "TheAlgorithms/Python",
           "stars": 227000,
           "added": "2026-12-07"
+        },
+        {
+          "slug": "free-for-dev",
+          "name": "free-for.dev",
+          "home": "https://github.com/ripienaar/free-for-dev",
+          "fresh": "https://github.com/ripienaar/free-for-dev",
+          "search": "https://github.com/search?q={q}",
+          "desc": "The giant list of free tiers for developers - hosting, domains, email, CI/CD, AI APIs and more, with what each free plan actually gives you.",
+          "tags": [
+            "Free tiers",
+            "Resources",
+            "Dev tools"
+          ],
+          "free": true,
+          "badge": "new",
+          "badgeText": "",
+          "init": "FF",
+          "sectionId": "repos",
+          "github": "ripienaar/free-for-dev",
+          "stars": 145604,
+          "added": "2026-12-15"
         }
       ]
     },
@@ -4546,5 +4567,5 @@
       }
     ]
   },
-  "totalSites": 237
+  "totalSites": 238
 }
